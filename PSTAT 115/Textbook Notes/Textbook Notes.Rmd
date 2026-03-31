@@ -1,0 +1,260 @@
+---
+title: "Textbook Notes"
+author: "Felix Ngo"
+date: "2026-01-05"
+output:
+  pdf_document: default
+  html_document: default
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(dplyr)
+library(knitr)
+library(tidyverse)
+library(kableExtra)
+```
+
+# Chapter 1 Intro to Bayesian
+
+## Meaning of Probability
+
+| Interpreting probability
+| - In Bayesian philosophy, a probability measures the relative plausibility of an event
+| - The frequentist philosophy is so named for its interpretation of probability as the long-run relative frequency of a repeatable event
+|
+| The difference will be in interpretation.
+|
+| Example: coin flip, a Bayesian would conclude that Heads and Tails are equally likely.
+| In contrast, a frequentist would conclude that if we flip the coin over and over, roughly 1/2 of these flips will be Heads.
+|
+| Example: Election polls, if the pollster says Candidate A has a prob of 0.9 to win
+|
+| - Strict frequentist will say that the pollster is wrong and the candidate will either win or lose, so the win probability must either be 1 or 0. 
+| Less extreme in a long-run hypothetical repetition of the election, candidate A would win roughly $90\%$ of the time
+|
+| - Bayesian would interpret to mean that based on election models, the relative plausibility of wining is high. The candidate is 9 times more likely to win than to lose.
+|
+
+## Balance
+
+| A Bayesian would interpret events in context, whereas frequentist would strictly look at the data; the Bayesian would account for other parameters.
+|
+| **A common critique** is that Bayesian philosophy is that it's too subjective. Thus it's important to strive for balance between prior experience and that data.
+
+## Asking questions
+
+| A Bayesian analysis assesses the uncertainty of the hypothesis in light of the observed data. A Bayesian hypothesis test seeks to answer: In light of the observed data, what's the chance that the hypothesis is correct?
+| 
+| A frequentist analysis assesses the uncertainty of the observed data in light of an assumed hypothesis. Seeks to answer: If in fact the hypothesis is incorrect, what's the chance I'd have observed this, or even more extreme, data? More in line with the p-value system.
+|
+| The reason the p-value is so commonly misinterpreted is: It's more natural to study the uncertainty of a yet-unproven hypothesis than the uncertainty of data we have already observed.
+
+## Unit 1: Bayesian foundations
+
+| Unit 1 develops foundation
+| - fundamental Bayesian models
+| - Beta-Binomial model determines the probability of an outcome based on  binary categorical variable Y for whether or not outcome will happen based on $n$ samples
+| - Gamma-Poisson model for exploring rates of instances
+
+
+## Unit 2: Posterior Simulation & Analysis
+
+| Motivating questions: 
+| When our Bayesian models of $Y$ become too complicated to mathematically specify, how can we approximate them? And once we've either specified or approximated a model, how can we make meaning of and draw formal conclusions from it?
+|
+| We use Bayes' Rule to mathematically specify each fundamental Bayesian model. As we generalize the tools to broader settings things get complicated. We may never be able to specify the model, but we can approximate.
+| 
+| **Markov chain Monte Carlo** simulation techniques to approximate otherwise out-of-reach Bayesian models.
+| We must be able to make meaning of and draw formal conclusions from the results. **Posterior analysis** is the process of asking "what does this all mean?" Revolves around 3 major elements: posterior estimation, hypothesis testing, and prediction.
+
+## Unit 3: Bayesian regression and Classificaiton
+
+| Motivating question
+| We're not always interested in the lone behavior of variable $Y$. Rather, we might want to understand the relationship between $Y$ and a set of $p$ potential predictor variables $(X_1, X_2, \ldots, X_p)$. How do we build a Bayesian model of this relationship? And how do we know whether ours is a good model?
+|
+|
+| Bayesian modeling tools fall into two categories
+| - modeling and predicting a **quantitative** response variable $Y$ is a **regression task**
+| - modeling and predicting a **categorical** response variable $Y$ is a **classification task**
+
+## Unit 4: Hierarchical Bayesian models
+
+| Motivating question
+| What if the structure of our data violates the assumptions of independence behind the Unit 3 regression and classification models? Specifically, suppose we have multiple observations per random "group" in our dataset. How do we tweak our Bayesian models to not only acknowledge, but harness, this structure?
+|
+| We expad the flexibility of our Bayesian modeling toolbox by accommodating hierarchical or grouped data. 
+
+
+# Chapter 2 Bayes' Rule
+
+| Chapter example: Fake news articles,
+| - 40% of articles are fake
+| - 60% of articles are real
+| 
+| How do we measure the probability of an exclamation point in a title indicates that the article is fake while balancing prior knowledge and data knowledge?
+
+## 2.1 Building a Bayesian model for events
+
+| We can represent randomness in variables using **probability models**
+| - We will build a prior probability model; a model for interpreting data
+| - Eventually build a posterior probability which summarizes the posterior plausibility of the outcome
+
+### 2.1.1 Prior Probability Model
+
+| There's 0.4 **prior probability** that it's fake and a 0.6 prior probability it's not. 
+| 
+| Let $B$ denote the event that an article is fake and $B^c$ denote the event that it's not fake:
+
+$$
+P(B) = 0.4 \textrm{ and } P(B^c) = 0.6
+$$
+
+```{r table 2.1}
+table2.1 <- data.frame(
+  event <- "probability",
+  B <- 0.4,
+  Bc <- 0.6,
+  Total <- 1
+)
+
+colnames(table2.1) <- c("event", "$B$", "$B^c$", "Total")
+
+kable(table2.1, escape = FALSE, caption = "Table 2.1: Prior model of fake news") %>%
+  kable_styling()
+
+```
+
+### 2.1.2 Conditional probability & likelihood
+
+| - recall that if an article is fake, then there's a roughly $26.7%$ chance it uses exclamation points in the title. 
+| - If an article is real, then there's only a roughly $2.22%$ chance it uses exclamation points.
+|
+| It's clear that the occurrence of exclamation points depends upon or is *conditioned* upon, whether the article is fake.
+| Let event $A$ be the that the article uses an exclamation point
+|
+
+$$
+P(A|B) = 0.2667 \textrm{ and } P(A | B^c) = 0.0222
+$$
+
+| We know that the incoming article used exclamation points, $A$. What we don't know is whether or not the article is fake, $B$ or $B^c$. Thus we compare $P(A|B)$ and $P(A|B^c)$ to ascertain the relative likelihoods of observing data $A$ under different scenarios of the uncertain article status.
+|
+| We'll utilize the following **likelihood function**
+|
+
+$$
+\mathcal{L}(B|A) = P(A|B) \textrm{ and } \mathcal{L}(B^c | A) = P(A|B^c)
+$$
+
+#### Probability vs likelihood
+
+| When $B$ is known, the conditional probability function allows us to compare the probabilities of an unknown event, $A$ or $A^c$, occurring with $B$
+
+$$
+P(A|B) \textrm{ vs } P(A^c | B)
+$$
+
+| When $A$is known, the likelihood function $\mathcal{L}(\cdot | A) = P(A | \cdot)$ allows us to evaluate the relative compatibility of data $A$ with events $B$ or $B^c$
+
+$$
+\mathcal{L}(B|A) \textrm{ vs } \mathcal{L}(B^c | A)
+$$
+
+| Prior probabilities add up to $1$ but the likelihoods do not. 
+| 
+| Likelihood function 
+| - provides a framework to compare the relative compatibility of our exclamation point data with $B$ and $B^c$. Thus, whereas the prior evidence suggested the article is most likely real $(P(b) < P(B^c))$, the data is more consistent with the article being fake $(\mathcal{L}(B(|A) > \mathcal{L}(B^c | A)))$
+
+```{r table2.2}
+table2.2 <- data.frame(
+  event <- c("prior probability", "likelihood"),
+  B <- c(0.4, 0.227),
+  Bc <- c(0.6, 0.0222),
+  Total <- c(1, 0.2889)
+)
+
+colnames(table2.2) <- c("event", "$B$", "$B^c$", "Total")
+
+kable(table2.2, caption = "Table 2.2 Prior probabilities and likelihoods of fake news") %>%
+  kable_styling()
+```
+
+## 2.1.3 Normalizing constants
+
+| **Marginal probability** of observing exclamation points across *all* news articles, $P(A)$, provides an important point of comparison.
+|
+| In calculating the **normalizing constant**, we'll first use our prior model and likelihood function to fill in the table below.
+|
+| The $B$ column which splits fake articles into two groups:
+| - (1) those that are fake and use points, denoted $A \cap B$.
+| - (2) those that are fake and don't use exclamation points, denoted $A^c \cap B$.
+|
+| To determine the probabilities of those joint events, note that $40%$ of articles are fake and $26.67%$ of fake articles use exclamation points. $P(B) = 0.4$ and $P(A|B) = 0.2667$. It follows that across all articles, $26.67%$ of $40%$, or $10.67%$, are fake with exclamation points.
+| The joint probability of observing both $A$ and $B$ is
+
+$$
+P(A \cap B) = P(A|B)P(B) = 0.2667 \cdot 0.4 = 0.1067
+$$
+
+| Since $26.67%$ of fake articles use exclamation points, $73.33%$ do not.
+| The condition probability that an article does not use exclamation points given it's fake is:
+
+$$
+P(A^c | B) = 1 - P(A|B) = 1 - 0.2667 = 0.7333
+$$
+
+| It follows that $73.33%$ of $40%$, or $29.33%$, of all articles are fake without exclamation points:
+
+$$
+P(A^c \cap B) = P(A^c | B)P(B) = 0.7333 \cdot 0.4 = 0.2933
+$$
+
+| The total probability of observing a fake article is the sum of its parts:
+
+$$
+P(B) = P(A \cap B) + P(A^c \cap B) = 0.1067 + 0.2933 = 0.4
+$$
+
+| We can similarly break down real articles into those that do and those that don't use exclamation points. $2.22%$ of $60%$ are real and use exclamation, and $97.78%$ of $60%$ are real without exclamation points:
+
+$$
+\begin{aligned}
+P(A \cap B^c) = P(A|B^c)P(B^c) = 0.0222 \cdot 0.6 = 0.0133 \\
+P(A^c \cap B^c) = P(A^c | B^c) = 0.9778 \cdot 0.6 = 0.5867
+\end{aligned}
+$$
+
+```{r jointtable}
+jointTable <- data.frame(
+  B <- c(0.1067, 0.2933, 0.4),
+  Bc <- c(0.0133, 0.5867, 0.6),
+  Total <- c(0.12, 0.88, 1)
+)
+
+colnames(jointTable) <- c("B", "$B^c$", "Total")
+rownames(jointTable) <- c("A", "$A^c$", "Total")
+
+kable(jointTable, caption="Joint Probability Table") %>%
+  kable_styling()
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

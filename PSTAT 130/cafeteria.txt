@@ -1,0 +1,70 @@
+92698698   01/26/2024 Pizza   5 $21.65  Cash     Visitor
+fe2110d0   10/15/2023 Pasta   2 $16.56  Cash     Student
+fa5a91ca   06/18/2023 Pizza   2 $7.36   Meal PlanStudent
+464458b4   08/18/2023 Sandwich3 $23.38  Card     Faculty
+af908e3c   09/23/2023 Salad   2 $13.64  Card     Faculty
+0c8e29e3   07/02/2023 Pasta   3 $26.30  Card     Faculty
+7f2984f5   07/31/2023 Burger  1 $9.20   Meal PlanStudent
+4944051b   03/26/2024 Pizza   20$86.60  Card     Visitor
+9b689c88   11/22/2023 Burger  3 $29.23  Cash     Faculty
+a2f963a3   01/02/2024 Salad   2 $13.64  Cash     Faculty
+ad81f8bd   07/26/2023 Pizza   8 $34.64  Card     Visitor
+a8c01f05   03/27/2024 Pizza   3 $11.69  Cash     Faculty
+a0d4de3d   07/06/2023 Pizza   4 $14.72  Cash     Student
+a5769411   12/13/2023 Sandwich2 $14.72  Meal PlanStudent
+70d9c9f8   12/03/2023 Sandwich1 $7.36   Card     Student
+bb7bee03   04/09/2024 Pizza   3 $11.04  Meal PlanStudent
+4b8c5bdc   10/30/2023 Salad   1 $7.58   Cash     Visitor
+2cf6bf75   12/28/2023 Burger  1 $9.20   Meal PlanStudent
+8a16a06c   01/28/2024 Sushi   2 $25.98  Card     Visitor
+87e5f0fe   07/24/2023 Sushi   1 $11.04  Cash     Student
+d499da99   12/04/2023 Burger  1 $9.20   Meal PlanStudent
+d31edf1a   12/24/2023 Burger  3 $29.23  Card     Faculty
+ce7607ad   09/06/2023 Pasta   5 $48.71  Card     Visitor
+56b60afc   02/05/2024 Sandwich1 $7.36   Card     Student
+f6802cdb   06/28/2023 Burger  1 $9.20   Meal PlanStudent
+f76c8ede   03/20/2024 Salad   3 $20.46  Card     Faculty
+b966442a   04/11/2024 Pasta   2 $19.49  Card     Visitor
+f79efd70   05/29/2024 Pasta   3 $26.30  Card     Faculty
+5da36f1b   05/13/2024 Salad   4 $30.31  Cash     Visitor
+03902c5d   02/22/2024 Sushi   1 $11.04  Meal PlanStudent
+746cdb77   12/31/2023 Sandwich2 $14.72  Cash     Student
+ac1e86d8   10/07/2023 Pizza   10$43.30  Card     Visitor
+d289f0ab   12/06/2023 Burger  1 $9.20   Meal PlanStudent
+1bbc91f7   02/16/2024 Burger  3 $29.23  Card     Faculty
+066803ee   06/24/2023 Burger  2 $18.40  Meal PlanStudent
+8fb864e4   07/05/2023 Burger  1 $9.20   Card     Student
+38ab854c   12/15/2023 Sandwich3 $22.08  Meal PlanStudent
+d2e82f38   05/06/2024 Sushi   8 $103.92 Card     Visitor
+4d5c55c7   11/14/2023 Sandwich1 $8.66   Cash     Visitor
+23c86d30   11/24/2023 Sushi   1 $11.04  Card     Student
+4dead645   03/04/2024 Pasta   2 $17.54  Card     Faculty
+18e19331   07/23/2023 Sushi   4 $46.76  Card     Faculty
+22bae10e   12/19/2023 Sushi   2 $23.38  Card     Faculty
+aba4fc03   03/14/2024 Sandwich18$140.29 Card     Faculty
+f22b5b98   05/30/2024 Salad   2 $15.16  Cash     Visitor
+be055787   12/01/2023 Sandwich3 $23.38  Card     Faculty
+6a35df59   07/10/2023 Burger  2 $19.49  Card     Faculty
+7d45d8ef   05/26/2024 Sandwich2 $17.32  Card     Visitor
+f396ea37   07/13/2023 Sandwich1 $7.79   Card     Faculty
+5edb0d3c   10/15/2023 Salad   4 $30.31  Card     Visitor
+f3579560   02/03/2024 Burger  1 $9.20   Meal PlanStudent
+196f4dfa   08/08/2023 Sushi   1 $11.04  Meal PlanStudent
+8b621d41   07/07/2023 Burger  3 $32.48  Card     Visitor
+5bd20c98   07/31/2023 Sandwich2 $17.32  Cash     Visitor
+30974b2b   09/26/2023 Sushi   4 $51.96  Cash     Visitor
+d918b3e5   02/09/2024 Sushi   2 $25.98  Card     Visitor
+a9ab364a   02/12/2024 Burger  2 $21.65  Cash     Visitor
+98de8ebb   01/25/2024 Burger  3 $32.48  Card     Visitor
+c96b5edb   01/10/2024 Pasta   10$87.68  Card     Faculty
+203c8c25   03/14/2024 Pasta   2 $17.54  Cash     Faculty
+11906f50   10/16/2023 Sushi   8 $93.53  Cash     Faculty
+350843f0   11/06/2023 Burger  3 $32.48  Card     Visitor
+dea45c19   01/30/2024 Salad   2 $13.64  Card     Faculty
+25c61c45   01/04/2024 Salad   1 $7.58   Card     Visitor
+00b9d4a3   10/04/2023 Sandwich1 $7.79   Cash     Faculty
+250a4578   12/05/2023 Sandwich9 $77.94  Card     Visitor
+402adf9c   12/25/2023 Pizza   30$116.91 Card     Faculty
+a93b12cd   02/02/2024 Burger  1 $9.20   Meal PlanStudent
+03cde2e3   11/26/2023 Burger  2 $21.65  Cash     Visitor
+3ce915e7   07/20/2023 Salad   2 $13.64  Card     Faculty

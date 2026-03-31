@@ -1,0 +1,304 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Lecture 2 PSTAT 134 Histograms and Resampling},
+  pdfauthor={Felix Ngo},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Lecture 2 PSTAT 134 Histograms and Resampling}
+\author{Felix Ngo}
+\date{2026-01-08}
+
+\begin{document}
+\maketitle
+
+\section{Population Vs. Sample}\label{population-vs.-sample}
+
+Let \(\mathcal{U} = \{U_1, U_2, \ldots, U_N\}\) be all individuals in
+the population.\\
+\(N\) can be finite or infinite\\
+- Small \(N\): e.g.~average age of last years Nobel laureates.\\
+- Large \(N\): e.g.~average height of all adults in the US.\\
+- Infinite \(N\): e.g.~dice rolls, physical experiments, simulations.\\
+\strut \\
+If \(N\) is small, we can measure all units\\
+If \(N\) is large or infinite, we take a sample of size \(n\) from the
+population\\
+If we can measure all units, we can compute statistical properties
+exactly. If not, we can only estimate them from the sample
+
+\subsection{Data: Random Sample}\label{data-random-sample}
+
+- Denote \(n\) integers between \(1\) and \(N\) with equal probability
+as
+
+\[
+j_1, j_2, \ldots, j_n
+\]
+
+- Then, random sampling is defined as:
+
+\[
+u_1 = U_{j1}, u_2 = U_{j2}, \ldots, u_n = U_{jn}
+\]
+
+We can have repeats in the probabilities and repeats in the sampling.\\
+So we assume random sampling is with replacement for simplicity.
+
+\subsection{Data: Measurements from a Random
+Sample}\label{data-measurements-from-a-random-sample}
+
+- Let \(x_i\) be the value of the variable of interest for unit
+\(u_i\)\\
+\strut ~~~~~~~~\(u_i\) is a characteristic of that variable\\
+\strut \\
+- Population - census measurements (from unique individuals)
+
+\[
+\mathcal{X} = (X_1, X_2, \ldots, X_N)
+\]
+
+- Observed data - measurements can have repeats
+
+\[
+x = (x_1, x_2, \ldots, x_n)
+\]
+
+\subsection{Data are Distributions}\label{data-are-distributions}
+
+- We put a hat on variables if we're estimating it:\\
+- Population distribution \(F\) vs.~empirical distribution \(\hat{F}\)\\
+- Sample statistic estimates a population parameter. e.g., \(\bar{x}\)
+estimates \(\mu\)\\
+- We can show if \(\mu = E_F(X)\), then
+
+\[
+\mu_{\hat{F}} = E_{\hat{F}}(X) = \bar{x}
+\]
+
+\subsection{Histogram as Probability
+Functions}\label{histogram-as-probability-functions}
+
+Taking the Histogram density:
+
+\subsubsection{Properties of Histograms}\label{properties-of-histograms}
+
+- \texttt{counts} is a scaled discrete distribution (pmf)
+
+\[
+\sum_{b=1}^B \textrm{counts}_b = n \Rightarrow \sum_{b=1}^B \hat{p}(x_b) = 1
+\]
+
+where \(\hat{p}(x_b) =\) counts\(_b/n\)\\
+\strut \\
+- \texttt{fhat} is a piecewise constant continuous distribution (pdf)
+
+\[
+\int_{-\infty}^\infty \hat{f}(y) dy = 1 \Rightarrow \sum_{b=1}^B \hat{f}(x_b) \cdot \Delta x_b = 1
+\]
+
+\subsection{Estimating Probability
+Distributions}\label{estimating-probability-distributions}
+
+We can estimate a continuous pdf with a discrete approximation:\\
+- pdf: \(f(x)\)\\
+- approx pdf: \(\hat{f}(x)\)
+
+We can then create a pmf: \textbar{} - pmf: \(f(x) \cdot \Delta\)
+\textbar{} - approx pmf: \(\hat{p}\)
+
+\subsection{CDF of a continuous
+distribution}\label{cdf-of-a-continuous-distribution}
+
+Empirical CDF: \(\hat{F}(x)\)\\
+Theoretical CDF of F: \(F \sim N(3,1)\)
+
+\section{Cumulative Distribution Function
+(CDF)}\label{cumulative-distribution-function-cdf}
+
+- Histograms depended on bin width and bin edges we define\\
+- CDF does not depend on binning\\
+- For discrete distributions (pmf):
+
+\[
+F(x) = P(X \le x) = \sum_{x_i \le x} p(x_i)
+\]
+
+- For continuous distributions (pdf):
+
+\[
+F(x) = P(X \le x) = \int_{-\infty}^x f(z) dz
+\]
+
+- CDF is a non-decreasing function \([0,1]\) as \(x\) goes from
+\(-\infty\) to \(\infty\) and related to pdf/pmf as\\
+\strut ~~~~~~~~- Discrete: \(p(x) = F(x) - F(x^-)\)\\
+\strut ~~~~~~~~- Continuous: \(f(x) = \frac{d}{dx}F(x)\)\\
+\strut \\
+Ordered statistics:\\
+If we take the minimum of \(x_1, x_2, \ldots, x_n\):\\
+\(X_{(1)} = \min(x_1, \ldots, x_n)\)\\
+\(\vdots\)\\
+\(X_{(n)} = \max(x_1, \ldots, x_n)\)
+
+\subsection{Emprical CDF of a discrete
+distribution}\label{emprical-cdf-of-a-discrete-distribution}
+
+- Recall our data \(x_i\), where \(i = 1,2, \ldots n\) and order
+statistic, \(x_{(i)}\)\\
+- We can approximate \(F(x)\) with \(\hat{F}(x)\) at discrete points
+\(x_{(i)}\) as:
+
+\[
+\begin{aligned}
+F(x) = P(X \le x) = \int_{-\infty}^x f(z) dz \\
+\hat{P}(X < x_{(1))}) = 0\\
+\hat{F}(x_{(1)}) = \hat{P}(X \le x_{(1)}) = 1/n \\
+\hat{F}(x_{(2)}) = \hat{P}(X \le x_{(2)}) = 2/n \\
+\vdots \\
+\hat{F}(x_{(n)}) = \hat{P}(X \le x_{(n)}) = n/n = 1
+\end{aligned}
+\]
+
+If we take this approach and draw a graph, that is our empirical CDF.
+
+\subsection{\texorpdfstring{Histogram with \(n\) nonzero
+bins}{Histogram with n nonzero bins}}\label{histogram-with-n-nonzero-bins}
+
+\textbf{Emprical Distribution Function, \(\hat{F}\)}\\
+\strut \\
+Having observed a random sample of size \(n\) from a probability
+distribution \(F\),
+
+\[
+F \to (x_1, x_2, \ldots, x_n)
+\]
+
+the empirical distribution \(\hat{F}\) is defined to be the distribution
+that puts probability \(1/n\) on each value \(x_i, i = 1,2, \ldots, n\).
+In other words, \(\hat{F}\) assigns to a set \(A\) in the sample space
+of \(x\) its empirical probability
+
+\[
+\widehat{\textrm{Prob}} \{A\} = \# \{x_i \in A \} / n
+\]
+
+the proportion of the observed sample
+\(\mathbb{x} = (x_1, x_2, \ldots , x_n)\) occurring in \(A\). We will
+also write Prob\(_{\hat{F}} \{A\}\) to indicate
+\(\widehat{\textrm{Prob}} \{A\}\). The hat symbol always indicates
+quantities calculated from the observed data.\\
+\strut \\
+\strut \\
+Say for example we have 2 observations in our data = 1:\\
+\(y_1, y_2, \ldots, y_n\)\\
+and \(y_1= y_2 = 1\)\\
+\strut \\
+So \(P(y \le y_{(1)}) = 2/n\)
+
+\subsection{Parameter vs.~Statistic}\label{parameter-vs.-statistic}
+
+- A parameter is a numerical characteristic of the population or true
+distribution, e.g., mean, variance, quantiles, etc.\\
+- A statistic is a numerical characteristic of a sample, e.g., sample
+mean, sample variance\\
+- A statistic is used to estimate a parameter\\
+
+\subsubsection{Example: Sample Mean}\label{example-sample-mean}
+
+For a discrete approx \(\hat{F}(x) = \hat{p}(x_i) = 1/n\) of a
+continuous distribution \(F\),\\
+- \(\mu_F = E_F(X)\) is a parameter\\
+- \(\hat{\mu}_{\hat{F}} = E_{\hat{F}}(X)\) is called a plug-in estimator
+
+\[
+\begin{aligned}
+\hat{\mu}_{\hat{F}}
+= E_{\hat{F}}(X)
+= \underbrace{\sum_{i=1}^n x_i \, \hat{p}(x_i)}_{\text{Plugin Estimator}}
+= \underbrace{\frac{1}{n} \sum_{i=1}^n x_i}_{\text{Sample Statistic}}
+= \bar{x}
+\end{aligned}
+\]
+
+Note the \(E_{\hat{F}}\) is expectation under discrete distribution with
+pmf \(\hat{p}(x_i) = 1/n\)
+
+\subsubsection{Example: Sample Variance}\label{example-sample-variance}
+
+-
+\(\sigma^2_F = \text{Var}_F(X) = E_F[(X - \mu_F)^2] \text{ is a parameter}\)\\
+-
+\(\hat{\sigma}^2_{\hat{F}} = \text{Var}_{\hat{F}}(X) = E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2]\)
+is called a plug-in estimator
+
+\[
+\begin{aligned}
+\hat{\sigma}^2_\hat{F} &= \overbrace{E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2] = \sum_{i=1}^n (x_i - \hat{\mu}_{\hat{F}})^2 \cdot \hat{p}(x_i)}^{\text{Plugin Estimator}}\\
+&= \underbrace{\frac{1}{n} \sum_{i=1}^n (x_i - \bar{x})^2 = s^2}_{\text{Sample Statistic}}
+\end{aligned}
+\]
+
+Note that \(\hat{\sigma}^2_\hat{F}\) is using a plugin estimator for
+mean, \(\hat{\mu}_\hat{F}\)
+
+\end{document}

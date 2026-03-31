@@ -1,0 +1,42 @@
+---
+title: "test"
+author: "Felix Ngo"
+date: "2026-02-07"
+output: pdf_document
+header-includes:
+  - \usepackage{amsmath}
+  - \usepackage{booktabs}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{=latex}
+\begin{table}[h]
+\centering
+\caption{Basic Matrix Arithmetic}
+\begin{tabular}{lll} 
+\toprule
+Operation & Property & Equation \\ 
+\midrule
+\textbf{Matrix Addition:} & Commutativity & $A + B = B + A$ \\
+ & Associativity & $(A + B) + C = A + (B + C)$ \\
+ & Zero Matrix & $A + O = A = O + A$ \\
+ & Additive Inverse & $A + (-A) = O, \quad -A = (-1)A$ \\
+\textbf{Scalar Multiplication:} & Associativity & $c(dA) = (cd)A$ \\
+ & Distributivity & $c(A + B) = cA + cB$ \\
+ &  & $(c + d)A = cA + dA$ \\
+ & Unit Scalar & $1A = A$ \\
+ & Zero Scalar & $0A = O$ \\
+\textbf{Matrix Multiplication:} & Associativity & $(AB)C = A(BC)$ \\
+ & Distributivity & $A(B + C) = AB + AC$ \\
+ &  & $(A + B)C = AC + BC$ \\
+ & Compatibility & $c(AB) = (cA)B = A(cB)$ \\
+ & Identity Matrix & $AI = A = IA$ \\
+ & Zero Matrix & $AO = O, \quad OA = O$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+```
+

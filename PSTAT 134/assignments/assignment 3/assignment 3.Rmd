@@ -1,0 +1,305 @@
+---
+title: 'Assignment 3: Linear Algebra and Ridge Regression'
+author: "Felix Ngo"
+date: "2026-02-07"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Linear Algebra Concepts
+
+## 1. According to the definition of a subspace, which of the following subsets of $\mathbb{R}^3$ qualifies as a subspace? (Source: Chapter 1, Example 1.2 and Example 1.3)
+
+| From the def of subspaces:
+| A nonempty subset $0 \ne V \subseteq \mathbb{R}^n$ that satisfies
+| (i) for every $\mathbf{v,w} \in V$, the sum $\mathbf{v} + \mathbf{w} \in V$
+| (ii) for every $\mathbf{v} \in V$ and every $c \in \mathbb{R}$ the scalar product $c \mathbf{v} \in V$
+| 
+| Answer:
+| $\boxed{(c)}$ The set of all solutions $(x,y,z)^\top$ to the homogeneous linear equation $3x + 2y -z = 0$
+| 
+
+## 2. If a set of vectors $v_1, \ldots, v_k \in \mathbb{R}^n$ s linearly independent, which of the following statements must be true? (Source: Chapter 1, Definition 1.9)
+
+| $\boxed{(c)}$ The only linear combination $c_1v_1 + \ldots + c_kv_k$ that equals the zero vector is the trivial one where all $c_i =0$
+
+## 3. Let $u$ and $v$ be vectors in $\mathbb{R}^n$. According to the Pythagorean formula derived from the inner product axioms, which condition holds if and only if $u$ and $v$ are orthogonal? (Source: Chapter 2, Section 2.3, Equation 2.35)
+
+| $\boxed{(a)}$ \$ \| u + v \|\^2 = \|u\|\^2 + \|v\|\^2\$
+
+## 4. According to the Rank-Nullity Theorem, if $A$ is an $m \times n$ matrix, what is the relationship between its rank and nullity? (Source: Chapter 3, Theorem 3.9)
+
+| $\boxed{(a)}$ rank$(A) + \text{nullity}(A) = m$
+
+## 5. A symmetric $n \times n$ matrix $C$ is defined as positive definite if: (Source: Chapter 4, Def 4.1 and Eq 4.2)
+
+| $\boxed{(c)} \quad x^\top C x > 0$ for all non zero vectors $x \in \mathbb{R}^n$
+
+## 6. According to the Fundamental Theorem of Linear Algebra (using the standard dot product), the coimage (or row space) of a matrix $A$ is the orthogonal complement of which subspace? (Source: Chapter 4, Theorem 4.24)
+
+| $\boxed{(b)}$ The kernel (null space) of $A$.
+
+## 7. If $P$ is a projection matrix corresponding to an orthogonal projection onto a subspace (using the dot product), which properties must it satisfy? (Source: Chapter 4, Section 4.6, Equation 4.57 and 4.63)
+
+| $\boxed{(b)} P^2 = P$ and $P$ is symmetric
+
+## 8. According to the Spectral Theorem, if $S$ is a real symmetric matrix, which of the following is guaranteed? (Source: Chapter 5, Theorem 5.29 and Equation 5.31)
+
+| $\boxed{(b)}$ There exists an orthonormal basis of $\mathbb{R}^n$ consisting of eigenvectors of $S$
+
+\newpage
+
+# Ridge Regression Estimator
+
+## Q1. Deriving the Ridge Estimator
+
+$$
+L(\beta) = (y - X\beta)^\top(y-X\beta) = \lambda\beta^\top \beta
+$$
+
+| Where $\lambda >0$ is a tuning parameter
+
+### (a) Expand the expression for $L(\beta)$ and compute the gradient w.r.t $\beta$ (Recall that $\frac{\partial}{\partial \beta} (\beta^\top \beta) = 2\beta$)
+
+$$
+\begin{aligned}
+L(\beta) &= (y - X \beta)^\top (y - X\beta) + \lambda\beta^\top \beta
+\\
+&= (y^\top - X^\top\beta^\top) (y - X\beta) + \lambda \beta^\top \beta
+\\
+&= y^\top y - \underbrace{y^\top X \beta}_{X^\top \beta^\top y} - X^\top \beta^\top y + X^\top \beta^\top X \beta + \lambda \beta^\top \beta
+\\
+&= y^\top y - 2 X^\top \beta^\top y + X^\top \beta^\top X \beta + \lambda \beta^\top \beta
+\end{aligned}
+$$
+
+| Take the gradient:
+
+$$
+\begin{aligned}
+\nabla_\beta (L(\beta)) &= -2X^\top y + 2X^\top X \beta + 2 \lambda \beta
+\\
+&= 2\left[(X^\top X + \lambda I) \beta - X^\top y\right]
+\end{aligned}
+$$
+
+### (b) Set the gradient to $0$ and solve for $\hat{\beta}_{\text{ridge}}$
+
+$$
+\begin{aligned}
+0 &= 2 \left[ (X^\top X + \lambda I) \beta - X^\top y \right]
+\\
+(X^\top X + \lambda I)\beta &= X^\top y
+\\
+\hat{\beta}_{\text{ridge}} &= (X^\top X + \lambda I)^{-1} X^\top y
+\end{aligned}
+$$
+
+## (c) Explain why the matrix $(X^\top X + \lambda I)$ is always invertible (nonsingular) for $\lambda >0$ even if $X$ does not have full column rank
+
+| If $X$ does not have full column rank, then there is at least one eigenvalue = 0.
+| 
+| But the factor $\lambda I$ for $\lambda > 0$ forces any entry where an eigenvalue = 0 to be a positive real number. So now $(X^\top X + \lambda I)$ is always invertible.
+
+\newpage
+
+## Q2. The Ridge "Hat" Matrix
+
+### (a) Sub the expression for $\hat{\beta}_{\text{ridge}}$ from Q1 into $\hat{y}_\lambda = X \hat{\beta}_{\text{ridge}}$ to derive the expression for the ridge hat matrix $H_\lambda$
+
+$$
+\begin{aligned}
+\hat{y}_\lambda &= X(X^\top X + \lambda I)^{-1} X^\top y
+\\
+\text{Let } H_\lambda &= X(X^\top X + \lambda I)^{-1} X^\top
+\\
+\hat{y}_\lambda &= H_\lambda y
+\end{aligned}
+$$
+
+### (b) Show that $H_\lambda$ is symmetric
+
+| Show that $H^\top = H$
+| 
+
+$$
+\begin{aligned}
+H_\lambda^\top &= \left[X(X^\top X + \lambda I)^{-1} X^\top \right]^\top 
+\\
+&= X^\top (X^\top X + \lambda I)^{-1} X
+\\
+\text{Associative property: }
+\\
+&= X(X^TX + \lambda I)^{-1} X^\top = H_\lambda
+\end{aligned}
+$$
+
+### (c) Show that $H_\lambda$ is not idempotent (i.e., show $H_\lambda^2 \ne H$) when $\lambda >0$
+
+$$
+\begin{aligned}
+H^2 &= X(X^\top X + \lambda I)^{-1} X^\top X(X^\top X + \lambda I)^{-1} X^\top
+\\
+\text{Cases: }
+\\
+\lambda =0
+\\
+&= X(X^\top X + 0\cdot I)^{-1}X^\top X(X^\top X + 0\cdot I)^{-1} X^\top
+\\
+&= X(X^\top X)^{-1} \underbrace{X^\top X(X^\top X)^{-1}}_{I} X^\top
+\\
+&= X(X^\top X)^{-1} X^\top
+\\
+\lambda > 0
+\\
+&= X(X^\top X + \lambda I)^{-1} \underbrace{X^\top X(X^\top X + \lambda I)^{-1}}_{\ne I} X^\top
+\\
+\text{Cannot be simplified further}
+\end{aligned}
+$$
+
+| Thus $H$ is not idempotent for $\lambda >0$, only when $\lambda = 0$
+
+### (d) Based on (c), explain why $H_\lambda$ is not a true projection matrix in the geometric sense , unlike the OLS hat matrix
+
+| The Projection matrix $P$ is
+| i. Symmetric
+| ii. Idempotent
+| 
+| The OLS hat matrix satisfies both: $X(X^\top X)^{-1} X^\top$
+| 
+| The Ridge Hat matrix does not and is only symmetric
+
+\newpage
+
+## Q3 SVD and Shrinkage Geometry
+
+### (a) Sub the SVD of $X$ into the formula for $\hat{\beta}_{\text{ridge}}$ derived in Q1. Show that the ridge estimator can be written as
+
+$$
+\hat{\beta}_{\text{ridge}} = \sum_{k=1}^r \frac{\sigma_k}{\sigma_k^2 + \lambda} (p^\top_k y)q_k
+$$
+
+| $X = P\Sigma Q^\top \qquad \hat{\beta}_{\text{ridge}} = (X^\top X + \lambda I)^{-1} X^\top y$
+| 
+
+$$
+\begin{aligned}
+\hat{\beta}_{\text{ridge}} &= (X^\top X + \lambda I)^{-1} X^\top y
+\\
+&= (Q\Sigma \underbrace{P^\top P}_{=I} \Sigma Q^\top + \lambda I)^{-1} Q\Sigma P^\top y
+\\
+&= (Q\Sigma^2 Q^\top + \lambda I)^{-1} Q \Sigma P^\top y
+\\
+\text{Use the fact: } \mathbf{v} = QQ^\top \mathbf{v} + Q_\perp Q_\perp^\top \mathbf{v}
+\\
+&= (Q\Sigma^2 Q^\top + \lambda(QQ^\top + Q_\perp Q_\perp^\top ))^{-1}Q\Sigma P^\top y
+\\
+&= (Q(\Sigma^2 + \lambda I)Q^\top + \lambda Q_\perp Q_\perp^\top)^{-1} Q \Sigma P^\top y
+\end{aligned}
+$$
+
+Since $QQ^\top \text{ and } Q_\perp Q_\perp^\top$ are orthogonal projections onto complementary subspaces, its inverse acts independently on each subspace.
+
+$$
+\begin{aligned}
+&= Q(\Sigma^2 + \lambda I)^{-1} \underbrace{Q^\top Q}_{=I} \ \Sigma P^\top y + \frac{1}{\lambda}Q_\perp \ \underbrace{Q_\perp^\top Q}_{=0} \ \Sigma P^\top y
+\\
+&= Q(\Sigma^2 + \lambda I)^{-1} \Sigma P^\top y
+\\
+&= Q (\sum_{k=1}^r \frac{1}{\sigma_k^2 + \lambda})\Sigma P^\top y
+\\
+&= \sum_{k=1}^r \frac{\sigma_k}{\sigma_k^2 + \lambda} (p^\top_k y)q_k
+\end{aligned}
+$$
+
+### (b) Compare this to the OLS estimator (where $\lambda = 0$). How does the term $\frac{\sigma_k}{\sigma_k^2 + \lambda}$ affect the influence of small singular values (small $\sigma_k$) compared to the OLS term $\frac{1}{\sigma_k}$?
+
+| OLS estimator:
+
+$$
+\sum_{k=1}^r \frac{1}{\sigma_k} (p^\top_k y)q_k
+$$
+
+| For smaller singular values $\sigma$, the term increases heavily, so when $\sigma_k \approx 0$ then $\frac{1}{\sigma_k} \approx \infty$. So OLS is very unstable when the weight of the directions, $\sigma$ are small
+
+| Ridge estimator:
+
+$$
+\sum_{k=1}^r \frac{\sigma_k}{\sigma_k^2 + \lambda} (p^\top_k y) q_k
+$$
+
+| The ridge estimator penalizes or dampens smaller $\sigma$ values. As $\sigma_k \approx 0$ then $\frac{\sigma_k}{\sigma_k^2 + \lambda} \approx \frac{\sigma_k}{\lambda}$
+
+### (c) Conclude why this is called a "shrinkage" estimator.
+
+| Ridge regression keeps the same eigen directions as OLS, but it shrinks the coefficient magnitudes in each direction.
+| 
+| - For small $\sigma_k$ magnitude directions, the magnitude explodes in the OLS estimator, but in the ridge regression estimator that change is dampened
+| 
+| - For large $\sigma_k$ magnitude directions, there is barely any change .
+| 
+| Ridge pulls the estimator towards the origin where the data is weak or ill-conceived to prevent it from blowing up.
+
+\newpage
+
+## Q4 Effective Degrees of Freedom
+
+### (a) Using the cyclic property of the trace (trace(ABC) = trace(BCA)) and the SVD of $X$ Show that:
+
+$$
+df(\lambda) = \mathrm{trace}(H_\lambda) = \sum_{i=1}^p \frac{\sigma_i^2}{\sigma_i^2 + \lambda}
+$$
+
+| So from the hat matrix we have
+
+$$
+\begin{aligned}
+H_\lambda &= X(X^\top X + \lambda I)^{-1} X^\top 
+\\
+&= P \Sigma Q^\top \underbrace{(Q \Sigma P^\top P \Sigma Q^\top + \lambda I)^{-1} Q \Sigma P^\top}_{\text{From Q3}}
+\\
+&= P \Sigma \underbrace{Q^\top Q}_{=I} \ (\Sigma^2 + \lambda I)^{-1} \Sigma P^\top
+\\
+&= P \Sigma (\Sigma^2 + \lambda I)^{-1} \Sigma P^\top
+\end{aligned}
+$$
+
+| We take the trace:
+
+$$
+\begin{aligned}
+tr(H_\lambda) &= tr\left(P \Sigma (\Sigma^2 + \lambda I)^{-1} \Sigma P^\top\right)
+\\
+\text{From the cylcic property of the trace:}
+\\
+&= tr \left(\Sigma^2 (\Sigma^2 + \lambda I)^{-1} \underbrace{P^\top P}_{=I} \right)
+\\
+\Sigma^2 (\Sigma^2 + \lambda I)^{-1}  \text{ Is diagonal so,}
+\\
+&= \sum_{i=1}^p \frac{\sigma_k^2}{\sigma_k^2 + \lambda}
+\end{aligned}
+$$
+
+### (b) What is the limit of $df(\lambda)$ as $\lambda \to 0$? What is the limit as $\lambda \to \infty$?
+
+| The limit of $df(\lambda)$ as $\lambda \to 0$ is $r$ since $\sum^r_{i=1} \frac{\sigma_i^2}{\sigma_i^2 + 0} = \sum^r_{i=1} 1$
+| 
+| The limit of $df(\lambda)$ as $\lambda \to \infty$ is 0 since $\sum_{i=1}^r \frac{\sigma_i^2}{\sigma_i^2 + \infty} = \sum_{i=1}^r 0$
+
+### (c) Interpret $df(\lambda)$ in terms of model complexity
+
+| The $\sigma_i^2$ represents the model's magnitude towards a direction and $\lambda$ is the penalty that shrinks the weight of directions with small magnitudes.
+| 
+| So each term $\frac{\sigma_i^2}{\sigma_i^2 + \lambda}$ is the contribution the $i^{\text{th}}$ direction where $\lambda$ penalizes directions with smaller magnitudes
+| 
+| Therefore,
+| For small $\sigma_i$, the contribution of the direction tends to 0. So smaller magnitude directions contribute less.
+| For big $\sigma_i$, the contribution of the direction tends to 1. So bigger magnitude directions still contribute about the same.
+| 
+| Thus, $df(\lambda)$ measures the total contribution and counts the effective number of active directions. The $\lambda$ reduces the total model complexity by shrinking the contributions of directions with smaller $\sigma_i$ or magnitude while leaving the contributions of directions with larger $\sigma_i$ or magnitude about the same.

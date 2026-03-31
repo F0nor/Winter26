@@ -1,0 +1,190 @@
+---
+title: "Lecture 13 PSTAT 115 Normal Model"
+author: "Felix Ngo"
+date: "2026-02-25"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## The Normal Model
+
+* 2- parameter model
+  * $\mu$ (mean)
+  * $\sigma^2$ (variance)
+  
+* Need $P(\mu, \sigma^2)$ prior
+
+* Get $P(\mu, \sigma^2 | y)$ posterior
+  
+* Need $p(\mu, \sigma^2)$
+
+* Central Limit Theorem:
+  * If we have $n$ i.i.d observations, then the sample mean converges to the normal distribution
+  * $Y_1, \ldots, Y_n \sim i.i.d \to \bar{Y} = \frac{\sum Y_1}{n} \to normal$
+  
+* Separate parameters for the mean and the variance (intuitive)
+
+* Symmetric with mode = median = mean = $\mu$
+
+* Approximately $95%$ of the population lies within two standard deviations of the mean
+
+* Density:
+
+$$
+p(y | \mu, \sigma^2) = \frac{1}{\sqrt{2\pi \sigma^2}} e^{-\frac{1}{2}(\frac{y - \mu}{\sigma})^2}, -\infty < y < \infty
+$$
+
+
+* $X \sim N(\mu_x, \sigma^2)$ and $Y \sim N(\mu_y, \sigma^2)$ with $X$ and $Y$ independent then
+
+$$
+aX + bY \sim N(a\mu_x  + b\mu_y, a^2\sigma^2_x + b^2 \sigma_y^2)
+$$
+
+* In R: `dnorm, rnorm, pnorm, qnorm`
+  * Warning: the argument to the norm functions in R is $\sigma$ not $\sigma^2$
+
+### The Central Limit Theorem
+
+![CLT.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/CLT.png)
+
+| As we go to $n = 45$ the distribution looks more and more normal. The mean is the same (the vertical line). The thing that changes is that as $n$ gets bigger our distribution gets more concentrated around the mean.
+
+## Bayesian Inference in the Normal Mode
+
+* Assume $y_1, \ldots, y_n \sim N(\mu, \sigma^2)$ with $\sigma^2$ a known constant
+
+* Let's start with a non-informative prior: $p(\mu) \propto \ const$
+
+* What is the posterior distribution $p(\mu | y_1, \ldots, y_n, \sigma^2)$?
+
+* The Sampling distribution prior distribution and posterior distribution are all normal
+
+* Assume the prior is $p(\mu) \sim N(\mu_0, \tau^2)$ where $\mu_0$ is our prior mean and $\tau^2$ is our prior variance
+
+
+### Example: Normal w/ Single Observation
+
+$$
+\begin{aligned}
+P(y | \mu, )
+\end{aligned}
+$$
+
+
+### Example: Normal w/ $n$ observations
+
+$$
+\begin{aligned}
+P(\mu | y_1, \ldots y_n, \sigma^2) = \left[ \prod_{i=1}^n \frac{1}{\sqrt{2 \pi \sigma^2} e^{- \frac{(y_i - \mu)^2}{2 \sigma^2}}} \right] \times 
+\\
+= \left( \frac{1}{\sqrt{2 \pi \sigma^2})} \right)^n e^{-\sum_{i=1}^n \frac{(y_i - \mu)^2}{2 \sigma^2}} \text{ (expand the square)}
+\\
+\propto e^{-\frac{(\sum y_i^2 - 2 \mu \sum y_i + n \mu^2)}{2 \sigma^2}}
+\\
+\propto e^{-\frac{\sum y_i^2}{2\sigma^2}} e^{\frac{2 \mu \sum y_i - n \mu^2}{2 \sigma^2}}
+\\
+\propto e^{\frac{-n\mu^2 + 2 \mu \sum y_i}{2 \sigma^2}}
+\\
+\propto e^{\frac{-n \left(\mu - \frac{2 \sum y_i}{2n} \right)}{2\sigma^2} - \frac{\frac{(2 \sum y_i)^2}{4n^2}}{2 \sigma^2}}
+\end{aligned}
+$$
+
+
+
+| $a =2n$
+| $b = 2 \sum y_i$
+| $x = \mu$
+|
+
+$$
+\begin{aligned}
+E[\mu | y_1, \ldots, y_n = \bar{y}] = \bar{y} = \hat{\mu}_{\text{MLE}}
+\end{aligned}
+$$
+
+
+
+### Normal-Normal Parameters
+
+$$
+\begin{aligned}
+P(\mu | y_1, \ldots, y_n, \sigma^2) \propto L(\mu) p(\mu)
+\\
+\propto e^{-\frac{(\mu - \bar{y})^2}{2 \sigma^2 /n}} e^{- \frac{(\mu - \mu_0)^2}{2\tau^2}}
+\end{aligned} 
+\\ \text{We only need the stuff with } \mu
+\\
+\propto \exp \left[ - \frac{(\mu^2 - 2 \mu \bar{y} + \bar{y}^2)}{2 \sigma^2/n} - \frac{(\mu^2 - 2 \mu \mu_0 + \mu_0^2)}{2 \tau^2} \right]
+\\
+\propto \exp \left[ - \frac{1}{2} \left( \frac{n}{\sigma^2} \mu^2  + \frac{1}{\tau^2} \mu^2 - \frac{2n}{\sigma^2} \bar{y} \mu - \frac{2\mu_0}{\tau^2} \mu \right) \right]
+\\
+\propto \exp \left[ - \frac{1}{2} \left[ (\frac{n}{\sigma^2}  + \frac{1}{\tau^2}) \mu^2 - 2(  \frac{2n \bar{y}}{\sigma^2}  + \frac{\mu_0}{\tau^2} )\right ] \right]
+$$
+
+
+| Mean: $\mu_n = \frac{\frac{n}{\sigma^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} \bar{y} + \frac{\frac{1}{\tau^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2} \mu_0}$ where ${\frac{n}{\sigma^2} + \frac{1}{\tau^2}}$ is $w$ and the other term's denominator is $(1-w)$
+|       So, $\mu_0 = w\hat{\mu}_{\text{MLE}}$
+| 
+| Variance: $\sigma^2_n = \frac{1}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}}$
+|
+
+$$
+P(\mu | y_1, \ldots, y_n, \sigma^2) \sim N(\mu_n, \sigma^2_n)
+$$
+
+| $\frac{n}{\sigma^2}$ is precision of $\bar{y}$
+|
+| $\frac{1}{\tau^2}$ is prior precision
+## A conjugate Prior for the Normal Likelihood
+
+* The normal distribution is conjugate for the normal likelihood
+  * The normal-normal model
+  
+* $Y_i \sim N(\mu, \sigma^2)$ and $\mu \sim N(\mu_0, \tau^2)$ implies that the posterior distribution $p(\mu | y)$ is also normally distributed:
+
+$$
+\mu | y \sim N(\mu_n, \sigma^2_n)
+$$
+
+| where $\mu_n = \frac{\frac{1}{\tau^2} \mu_0 + \frac{n}{\sigma^2} \bar{y}}{\frac{1}{\tau^2} + \frac{n}{\sigma^2}}$ and $\sigma_n^2 = \frac{1}{\frac{1}{\tau^2} + \frac{n}{\sigma^2}}$
+
+## The Posterior Mean and Pseudo-Counts
+
+$$
+\begin{aligned}
+\mu_n &= \frac{\frac{1}{\tau^2} \mu_0 + \frac{n}{\sigma^2} \bar{y}}{\frac{1}{\tau^2} + \frac{n}{\sigma^2}}
+\\
+&= (1-w)\mu_0 + w\bar{y}
+\end{aligned}
+$$
+
+| We think about the normal prior parameters in terms of pseudo-counts
+
+$$
+\tau^2 = \frac{\sigma^2}{\kappa_0} \Rightarrow w = {\frac{n}{\sigma^2} + \frac{1}{\tau^2}}  \frac{n}{n + \kappa_0}
+$$
+
+| $\kappa$ is the number of pseudo observations
+| $n$ and $\kappa_0$ has to have the same units.
+
+* let's reparametrize: $\tau^2 = \frac{\sigma^2}{\kappa_0}$
+
+* Then the posterior variance is $\frac{\sigma^2}{\kappa_0 + n} \to \frac{1}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} = \frac{1}{\frac{n}{\sigma^2} + \frac{\kappa_0 }{\sigma^2}} = \frac{\sigma^2}{\kappa_0 + n}$
+  * $\kappa_0 + n$ means the pseudo observations + the real observations
+
+| If $\tau^2$ is small, we can translate to $\frac{\sigma^2}{\kappa_0}$.
+| As $\tau^2 \to \infty$ (or equivalently as $\kappa_0 \to 0) \Rightarrow p(\mu) \propto \ const$ 
+|
+| $\kappa_0$ are the prior counts and $\mu_0$ is the prior mean.
+
+
+
+
+

@@ -1,0 +1,18 @@
+---
+title: "Lecture 6 PSTAT 134 Linear Algebra pt 2"
+author: "Felix Ngo"
+date: "2026-01-22"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# Midterm:
+
+| You can bring physical notes
+| More conceptual questions, stuff on coding will be about basic stuff: how to get your working directory from shell etc
+|
+| Think about higher tasks; How does it relate to Data Science? In the overall sense.

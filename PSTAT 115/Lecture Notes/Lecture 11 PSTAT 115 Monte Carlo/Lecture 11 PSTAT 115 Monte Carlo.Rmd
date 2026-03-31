@@ -1,0 +1,233 @@
+---
+title: "Lecture 11 PSTAT 115 Monte Carlo"
+author: "Felix Ngo"
+date: "2026-02-18"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+| We are going to sample a lot and plug into the function and average it out
+| 
+
+## Monte Carlo Error
+
+| We are taking averages, and the average value is never the exact value. How much error in our approximation?
+| 
+| We want this expectation of theta / y. If we are generating ind random samples then we can compute the variance of $\bar{\theta}$
+
+-   Reminder: $\bar{\theta} \sum_{i=1}^S \theta^{(S)} / S$ and $S$ is the number of samples.
+
+-   If posterior samples are ind then:
+
+$$
+Var(\bar{\theta}) = \frac{1}{S^2} \sum_{s=1}^S Var(\theta^{(s)}) = \frac{Var(\theta | y_1, \ldots, y_n)}{S}
+$$
+
+| The numerator tells us where we start, but the $\frac{1}{S}$ determines the long run
+| 
+| Similar to Var of $\bar{X}$ is $\sigma^2/n$
+
+-   In general, the Monte Carlo error decreases with $\frac{1}{S}$
+
+-   As $S \to \infty$, $Var(\theta) \to 0$
+
+-   Monte Carlo integration can be very powerful *if* you/we can sample from the posterior!
+
+-   This is a *big* "if"
+
+| The overarching theme, the larger the sample: The smaller the variance and better the approximation. The more you generate, the better your model is.
+| 
+| EX:
+| $Z \sim N(0,1)$
+| $Pr(Z < 0) = 0.5$
+| 
+| $Pr(Z < 0) = \int \mathbf{I}_{[z < 0]} \underbrace{p(z)}_{\text{Norma density}} dz$
+| 
+| $\mathbf{I}_{[z^{(s)} < 0]} \sim Bern(0.5)$
+| 
+| Variance of a Bern: $p(1-p) \leftarrow$ largest for $p=1/2$
+| - As the number of samples increase we see it gets closer to the true value
+| 
+| Want to know: $Pr(Z < 2) \approx 97.5%$ (Think conf interval of 95%, 5% split either tail)
+| - Simulation gets to the true value faster since we start with small variance
+| 
+| 
+
+### Monte Carlo Approximations of a Distribution
+
+![MonteCarlo_Dist.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/MonteCarlo_Dist.png)
+
+## Posterior Inference for Arbitrary Functions
+
+| Assume we want to estimate the posterior mean $E[\gamma \ | y_1, \ldots, y_n]$
+| For example assume that $\gamma = \log \frac{\theta}{1-\theta}$
+| 
+| We are just add the number of successes and divide by trials
+| 
+| Compute $\frac{1}{S}\sum_{i}^S \gamma^{(i)}$ where $S$ is the number of Monte Carlo samples.
+| 
+| **Log-odds of Robert Covington Made**
+| Assume $P(\theta | y) = Beta(527,924)$, the posterior distribution for $\gamma$
+
+```{r, eval=FALSE}
+theta_samples <- rbeta(1000, 527, 924)
+gamma_samples <- log(theta_samples / (1 - theta_samples))
+```
+
+![RCDist.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/RCDist.png)
+
+## Posterior Predictive Model Checking
+
+-   Let $y_{obs}$ represent the observed data $y_1, \ldots, y_n$
+
+-   Let $\tilde{y}$ represent $n$ replicated (e.g. fake) observations generated from the model
+
+-   $p(\tilde{y} | y_{obs}) = \int p(\tilde{y} | \theta) \ p(\theta | y_{obs}) \ d\theta$
+
+-   Generate test quantity from $t(\tilde{y})$
+
+-   Does the test quantity match with the observed data?
+
+    -   If so, good job
+    -   If not, we need to improve
+
+-   If the model fits the data, then fake data generated under the model should look similar to the observed data
+
+-   Discrepancies can be due to model misfit or chance (or both!)
+
+    -   Could be because we're unlucky
+    -   Could be problem with model
+
+-   Monte Carlo Approach
+
+1.  sample $\theta^{(S)} \tilde p(\tilde | \mathbf{Y} = \mathbf{y}_{obs})$ we are drawing from the posterior and $\mathbf{y}$ is $y_1,\ldots,y_{10}$
+
+2.  sample $\tilde{y}^{(s)} = \left( \tilde{y}_1^{(s)}, \ldots, \tilde{y}_{10}^{(s)} \right) \sim i.i.d. \ p(y|\theta^{(s)})$, plug in and draw from sampling model
+
+    -   $\tilde{y}$ has the same number of observations as $y_{obs}$. This is telling me what I believe about the true values of $\theta$.
+    -   What I believe and what the likelihood of $\theta$ is.
+
+3.  Compute $t^{(s)} = t(\tilde{\mathbf{y}}^{(s)})$. We are computing the test statistic.
+
+| We are drawing from the posterior predictive distribution.
+
+### Predictive Checks: An example
+
+-   In the 1990’s there was a survey of 155 women, at least 40 years of age
+
+-   Recorded number of children and educational attainment
+
+-   Bachelor’s degree or higher $(n_1 = 111)$
+
+-   Less than bachelor’s degree $(n_2 = 44)$
+
+| We believe that the number of children are distributed as:
+
+$$
+\begin{aligned}
+Y_{1,1}, \ldots, Y_{n_1,1} | \ \theta_1 &\sim i.i.d. \ Poisson(\theta_1)
+\\
+Y_{1,2}, \ldots, Y_{n_2, 2} | \ \theta_2 &\sim i.i.d. \ Poisson(\theta_2)
+\end{aligned}
+$$ \| Is this realistic? \| - $\theta$ is a positive number, even if a number is really high like $40$ kids then there is a non zero probability \| - We are assuming that women stop having children at age 40. This is not really true especially as the medicine advances and we allow the ability to have children in later years in life safely. \| \| **PPCs Example**
+
+![PPCEx1.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/PPCEx1.png)
+
+| x-axis is the number of women
+| y-axis is the number of children
+| 
+| Left is Pois($\theta_1)$ and Right is Pois($\theta_2$)
+
+## A Bayesian Modeling Process (Overview)
+
+1.  Propose a sampling model or DGP, here $Y \sim Pois(\theta)$
+
+2.  Propose a prior distribution, here $\theta \sim Gamma(a,b)$
+
+    -   Let's say our prior mean is 1.5 children.
+
+3.  Compute the posterior distribution, here $p(\theta \ | Y = y) \sim Gamma(a + y, b+ \nu)$
+
+4.  Simulate test statistics, $T(\tilde{y})^{(s)}$ from the posterior predictive distribution
+
+    -   for s in 1 : num_fake_data
+
+    -   Sample $\theta^{(s)} \sim Gamma (a+y, b+\nu)$
+
+    -   Sample $\tilde{y}^{(s)} \sim i.i.d. \ Pois(\theta^{(s)})$ (same sample size as $y_{obs}$)
+
+    -   Compute $T(\tilde{y}^{(s)})$
+
+5.  Compare the samples $T(\tilde{y}^{(s)})$ to $T(y_{obs})$ True vs. Fake
+
+6.  Identify any model misfit, go back to step 1 and repeat.
+
+| **PPCs Example**
+
+* Let's check the model fit for the "without Bachelor's" group first
+
+* Do $S = 1000$ times
+  * sample $n_2 = 44$ obs $\tilde{y}$ from the posterior predictive distribution
+  * We compute our test statistic each time
+  
+* Let $T(\tilde{y})$ be the fraction of women with no children
+
+```{r, eval=FALSE}
+S <- 1000
+t_s <- numeric(S)
+for(s in 1:S){
+  theta_s <- rgamma(1,a,b) # whatever a and b are for my poster:
+  ytilde_s <- rpois(n=44, theta = theta_s)
+  t_s[s] <- mean(ytilde_s == 0) # compute test stat (proportion of women with no kids)
+}
+
+## then visualize histogram of t_s
+```
+
+
+| `rgamma(1,a,b)` is our posterior
+|
+| 
+
+![PPCsEx2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/PPCsEx2.png)
+
+| As extreme or more extreme as the true fit? No
+|
+| There are a multitude of reasons why women don't want to or can't have children.
+|
+
+
+![PPCEx1.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/PPCEx1.png)
+
+| The gap between 0 and 1 in the left graph is a zero inflated Poisson. It is a misfit. 
+|
+| Instead we can create two groups of women: those who do want to have kids, and those who don't want to have kids.
+| - The former can be modeled with Poisson
+| - 
+|
+| Look at fit for two different test statistics
+|         - Fraction with no children
+|         - Fraction with one child
+
+![PPCEx3.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/PPCEx3.png)
+
+| How can we improve our model?
+
+
+
+
+
+
+
+
+
+
+
+
+
+

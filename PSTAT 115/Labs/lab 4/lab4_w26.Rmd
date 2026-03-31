@@ -1,0 +1,207 @@
+---
+title: "Lab 4"
+author: "PSTAT 115"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+urlcolor: blue
+header-includes:
+ \usepackage{float}
+---
+
+```{r setup, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(echo=TRUE, 
+                      cache=FALSE, 
+                      fig.width=5, 
+                      fig.height=5,
+                      fig.align='center',
+                      fig.pos = 'H')
+library(tidyverse)
+library(ggplot2)
+```
+
+# Objectives
+- Posterior credible intervals 
+- Mixture Priors
+- Sampling
+
+# Computing probability intervals with quantile functions
+
+
+In addition to point summaries, it is nearly always important to report posterior uncentainty. Therefore, as in conventional statistics, an interval summary is desirable. A central interval of posterior probability, which corresponds, in the case of a $100(1-\alpha) \%$ interval, to the range of values above and below which lies exactly $100(\alpha/2)\%$ of the posterior probability.
+
+### Example from lab 3:
+
+\begin{align*}
+p(\theta | y ) &\propto p(\theta) * p(y | \theta)\\
+& =  {n \choose y}p^{y}(1-p)^{n-y} \text{ (in this context $\theta$ is $p$)}\\
+&\propto p^{y}(1-p)^{n-y}\\
+\end{align*}
+
+
+An early study concerning the sex of newborn Germany babies found that of a total of 98 births, 43 were female. Assume we are using the uniform prior.The posterior is a $Beta(44, 56)$ distribution.
+
+* What is the 95\% central interval of the above posterior distribution?
+```{r}
+a_post = 1 + 43
+b_post = 1 + 98 - 43
+alpha = 1 - 0.95
+low = qbeta(alpha/2, a_post, b_post) #We are putting 2.5% in the tail as well as the head 
+high = qbeta(1 - alpha/2, a_post, b_post)
+print(c(low, high))
+# This is going to give us a 95% interval of the posterior distribution
+```
+
+* Visualize the above central interval
+```{r}
+curve(gamma(a_post + b_post)/gamma(a_post)/gamma(b_post) *
+      p^(a_post - 1) * (1-p)^(b_post - 1), from = 0, to = 1, xname = "p", 
+      xlab = "p", ylab = "density")
+abline(v = low, col = "red", lty = 2)
+abline(v = high, col = "red", lty = 2)
+```
+
+| The prob of a woman having a baby is going to be in this interval $95%$ of the time.
+
+# Mixture Prior Example
+
+A website monitors the number of system crashes per week. Let $y$ denote the
+number of crashes observed in a single week, and let $\lambda$ be the crash
+rate per week.
+
+When measuring rare events with low rates, maximum likelihood estimation can be notoriously bad. 
+We’ll tak a Bayesian approach. To construct your prior distribution you talk to two experts. 
+The first expert thinks that $p_1(\lambda)$ with a $\Gamma(2,1000)$ density is a reasonable prior. The second expert thinks that $p_2(\lambda)$ with a $\Gamma(3,500)$ density is a reasonable prior distribution. 
+You decide that each expert is equally credible so you combine their prior distributions into a mixture prior with equal weights: $p(\lambda) = 0.5  p_1(\lambda) + 0.5  p_2(\lambda)$
+Explicitly,
+$$
+p(\lambda)
+=
+0.5\frac{1000^2}{\Gamma(1)}\lambda^{1}e^{-1000\lambda}
++
+0.5\frac{500^3}{\Gamma(3)}\lambda^{2}e^{-500\lambda}.
+$$
+
+Suppose that $y=2$ crashes are observed in one week. Write the posterior distribution up to a proportionality constant by multiplying the likelihood and the prior density.
+
+$$
+\begin{aligned}
+p(\lambda\mid y)
+&\propto L(\lambda;y)\,p(\lambda)\\
+&\propto e^{-\lambda}\lambda^2\left[
+  0.5\frac{1000^2}{\Gamma(2)}\lambda^{1}e^{-1000\lambda}
+  +
+    0.5\frac{500^3}{\Gamma(3)}\lambda^{2}e^{-500\lambda}
+  \right]\\
+&\propto
+0.5\frac{1000^2}{\Gamma(2)}\lambda^{3}e^{-1001\lambda}
++
+  0.5\frac{500^3}{\Gamma(3)}\lambda^{4}e^{-501\lambda}.
+\end{aligned}
+$$
+Each term is a Gamma kernel:
+$$
+  \lambda^{3}e^{-1001\lambda}\ \Rightarrow\ \text{Gamma}(4,1001),\qquad
+  \lambda^{4}e^{-501\lambda}\ \Rightarrow\ \text{Gamma}(5,501).
+$$
+
+Let $K = \int L(\lambda; y)p(\lambda) d\lambda$ be the integral of the proportional posterior.  Then the proper posterior density, i.e. a true density integrates to 1, can be expressed as $p(\lambda \mid y) = \frac{L(\lambda; y)p(\lambda)}{K}$.  Compute this posterior density and clearly express the density as a mixture of two gamma distributions. 
+
+## Integral Trick
+
+$$
+  \begin{aligned}
+  K
+  &=
+    0.5\frac{1000^2}{\Gamma(2)}\int_0^\infty \lambda^{3}e^{-1001\lambda}\,d\lambda
+  \;+\;
+  0.5\frac{500^3}{\Gamma(3)}\int_0^\infty \lambda^{4}e^{-501\lambda}\,d\lambda\\
+  &=
+    0.5\frac{1000^2}{\Gamma(2)}\frac{\Gamma(4)}{1001^{4}}
+  \;+\;
+  0.5\frac{500^3}{\Gamma(3)}\frac{\Gamma(5)}{501^{5}}.
+  \end{aligned}
+$$
+
+Define
+$$
+  A=0.5\frac{1000^2}{\Gamma(2)}\frac{\Gamma(4)}{1001^{4}},
+  \qquad
+  B=0.5\frac{500^3}{\Gamma(3)}\frac{\Gamma(5)}{501^{5}},
+  \qquad K=A+B.
+$$
+The proper posterior density is
+$$
+  p(\lambda\mid y)=\frac{L(\lambda;y)p(\lambda)}{K}
+  =
+    w\,p_U(\lambda)+(1-w)\,p_V(\lambda),
+$$
+where
+$$
+  U\sim \text{Gamma}(4,1001),\qquad V\sim \text{Gamma}(5,501),
+$$
+and the updated mixture weight is
+$$
+  w=\frac{A}{A+B}
+  =
+    \frac{0.5\frac{1000^2}{\Gamma(2)}\frac{\Gamma(4)}{1001^{4}}}
+  {0.5\frac{1000^2}{\Gamma(2)}\frac{\Gamma(4)}{1001^{4}}
+    +
+      0.5\frac{500^3}{\Gamma(3)}\frac{\Gamma(5)}{501^{5}}}.
+$$
+
+
+
+# Sampling
+
+## Why We Need Different Sampling Strategies
+
+- In Monte Carlo methods, we sometimes need to sample from a distribution. The pdf of this distribution can be of any form as long as it is a legal pdf. 
+- For some distributions, such as normal, beta, gamma and so on, we can easily do the sampling using build in functions in R.
+- If not, we need to be more clever about how we generate samples.  There are two common approaches for sampling from a _univariate_ distribution:
+
+  + Inversion Sampling
+
+  + Rejection sampling 
+  
+## Probability Integral Transform
+
+- Suppose that a random variable, Y has a continuous distribution for with CDF is $F_Y$. 
+
+- Then the random variable $U = F_Y(Y)$ has a uniform distribution
+    - This is known as the "probability integral transform PIT"
+
+- By taking the inverse of $F_Y$ we have $F^{-1}(U) = Y$
+
+| We take the inverse of the cdf as a function of $u$ and that will give us our $Y$ samples.
+
+## Inversion Sampling
+
+The inverse transform sampling method works as follows:
+
+1. Generate a random number $u$ from $\text{Unif}[0,1]$
+
+2. Find the inverse of the desired CDF, e.g. $F_{Y}^{-1}(u)$.
+
+3. Compute $y = F_{Y}^{-1}(u)$. $y$ is now a sample from the desired distribution.
+
+As an example, suppose we have our CDF function given by $F_Y(y)=1-e^{-\sqrt y}$. In order to perform an inversion we want to solve for $F(F^{-1}(u))=u$.
+
+$\Rightarrow 1-e^{-\sqrt{F^{-1}(u)}}=u$
+
+$\Rightarrow F^{-1}(u)=(log(1-u))^2$
+
+And with this equation, we can generate $u$ from uniform distribution from $[0,1]$ to get our $y$. We can plot a histogram on our generated $y$ and then add the true density of $y$ to see if everything is good.
+
+```{r}
+set.seed(6666)
+n <- 10^4
+u <- runif(n)
+y <- (log(1-u))^2
+hist(y,freq=F)
+d=seq(0.01,20,0.01)
+lines(d,exp(-sqrt(d))/(2*sqrt(d)),type='l',col='red')
+```
+

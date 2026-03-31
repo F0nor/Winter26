@@ -1,0 +1,4699 @@
+---
+title: "PSTAT 134 Cum Notes"
+author: "Felix Ngo"
+date: "2026-02-10"
+output:
+  pdf_document: default
+  html_document: default
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(kableExtra)
+library(dplyr)
+```
+
+# Lecture 1
+
+## What is Data Science
+
+| - Multi-disciplinary field that uses scientific methods, processes, algorithms, and systems
+| - merger of stats, data analysis, machine learning
+| - composed of techniques and theories drawn from mathematics, stats, cs, and info science
+| 
+| Multidisciplinary:
+| - domain understanding: what questions to ask
+| - Math/stats: data collection, exploration, modeling
+| - machine learning: prediction, classification
+| - computer science: data storage, retrieval, and processing at scale
+| 
+| Data Science process:
+| - end goal may not be clearly defined
+| - may not be best solution; could improve
+| - data may be messy and complex
+| - optimistic assumptions may not hold
+| - data science develops processes
+| - scope of research has broadened: Basic science vs. Practical insights
+| - "Some models are useful": Precise vs Approximate
+| - What is more important? Understanding vs. Prediction
+| 
+| Industry asks more how to use data science applies more practical things. They want you to improve on the status quo.
+| 
+| The holy grail of data science is understanding complex fields and to be able to describe mathematically to fully understand the system. Nowadays, deep learning tools shifts the focus on prediction, no longer picking apart the foundations and understanding but rather on giving something that is useful.
+
+## Google Ads
+
+| Use experience optimization:
+| - Google wants to find how much money they should spend on which platform to receive the best return on their investment: roi
+| 
+| Ideally desktop and mobile rois would be eequal
+| `m.roi` $\approx$ `d.roi`
+| 
+| If the roi = value/cost was higher on mobile than desktop
+| 
+| `m.roi` = $\frac{m.value}{m.cost} > \frac{d.value}{d.cost} =$ `d.roi`
+| 
+| Increasing `m.cost` will lower the `m.roi`
+| So the result is more mobile ads will be implemented and less desktop ads will be implemented.
+
+### Feature Engineering
+
+| Using CPR (Cost per return cost/value) error (`m.cpr - d.cpr`) wasn't good enough, so it was suggested to use `roi`.
+| 
+| The advice given resulted in turning the distribution to have a higher peak in the center around 0. Where the x axis is the error in $\log(1 + roi)$ and the y axis is the density.
+| 
+| The ideal distribution is a sharp peak all closer to 0. In the results, the post experiment varies in reducing error as it is still worse on the left side but is better overall compared to the pre experiment.
+
+# Lecture 2 Histograms and Resampling
+
+## Population Vs. Sample
+
+| Let $\mathcal{U} = \{U_1, U_2, \ldots, U_N\}$ be all individuals in the population.
+| $N$ can be finite or infinite
+| - Small $N$: e.g. average age of last years Nobel laureates.
+| - Large $N$: e.g. average height of all adults in the US.
+| - Infinite $N$: e.g. dice rolls, physical experiments, simulations.
+| 
+| If $N$ is small, we can measure all units
+| If $N$ is large or infinite, we take a sample of size $n$ from the population
+| If we can measure all units, we can compute statistical properties exactly. If not, we can only estimate them from the sample
+
+## Data: Random Sample
+
+| - Denote $n$ integers between $1$ and $N$ with equal probability as
+
+$$
+j_1, j_2, \ldots, j_n
+$$
+
+| - Then, random sampling is defined as:
+
+$$
+u_1 = U_{j1}, u_2 = U_{j2}, \ldots, u_n = U_{jn}
+$$
+
+| We can have repeats in the probabilities and repeats in the sampling.
+| So we assume random sampling is with replacement for simplicity.
+
+## Data: Measurements from a Random Sample
+
+| - Let $x_i$ be the value of the variable of interest for unit $u_i$
+|         $u_i$ is a characteristic of that variable
+| 
+| - Population - census measurements (from unique individuals)
+
+$$
+\mathcal{X} = (X_1, X_2, \ldots, X_N)
+$$
+
+| - Observed data - measurements can have repeats
+
+$$
+x = (x_1, x_2, \ldots, x_n)
+$$
+
+## Data are Distributions
+
+| - We put a hat on variables if we're estimating it:
+| - Population distribution $F$ vs. empirical distribution $\hat{F}$
+| - Sample statistic estimates a population parameter. e.g., $\bar{x}$ estimates $\mu$
+| - We can show if $\mu = E_F(X)$, then
+
+$$
+\mu_{\hat{F}} = E_{\hat{F}}(X) = \bar{x}
+$$
+
+## Histogram as Probability Functions
+
+| Taking the Histogram density:
+
+### Properties of Histograms
+
+| - `counts` is a scaled discrete distribution (pmf)
+
+$$
+\sum_{b=1}^B \textrm{counts}_b = n \Rightarrow \sum_{b=1}^B \hat{p}(x_b) = 1
+$$
+
+| where $\hat{p}(x_b) =$ counts$_b/n$
+| 
+| - `fhat` is a piecewise constant continuous distribution (pdf)
+
+$$
+\int_{-\infty}^\infty \hat{f}(y) dy = 1 \Rightarrow \sum_{b=1}^B \hat{f}(x_b) \cdot \Delta x_b = 1
+$$
+
+## Estimating Probability Distributions
+
+| We can estimate a continuous pdf with a discrete approximation:
+| - pdf: $f(x)$
+| - approx pdf: $\hat{f}(x)$
+
+We can then create a pmf: \| - pmf: $f(x) \cdot \Delta$ \| - approx pmf:
+$\hat{p}$
+
+## CDF of a continuous distribution
+
+![ECDF-Cont](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/ECDF-Cont.png)
+
+| Empirical CDF: $\hat{F}(x)$
+| Theoretical CDF of F: $F \sim N(3,1)$
+| 
+| We cannot use the inverse function to find the x value where the empirical CDF and theoretical CDF do not intersect.
+| - The Empirical CDF is discrete so we are limited by the x
+| - The Empirical CDF is continuous is smooth so we can pull any x
+
+# Cumulative Distribution Function (CDF)
+
+| - Histograms depended on bin width and bin edges we define
+| - CDF does not depend on binning
+| - For discrete distributions (pmf):
+
+$$
+F(x) = P(X \le x) = \sum_{x_i \le x} p(x_i)
+$$
+
+| - For continuous distributions (pdf):
+
+$$
+F(x) = P(X \le x) = \int_{-\infty}^x f(z) dz
+$$
+
+| - CDF is a non-decreasing function $[0,1]$ as $x$ goes from $-\infty$ to $\infty$ and related to pdf/pmf as
+|         - Discrete: $p(x) = F(x) - F(x^-)$
+|         - Continuous: $f(x) = \frac{d}{dx}F(x)$
+| 
+| Ordered statistics:
+| If we take the minimum of $x_1, x_2, \ldots, x_n$:
+| $X_{(1)} = \min(x_1, \ldots, x_n)$
+| $\vdots$
+| $X_{(n)} = \max(x_1, \ldots, x_n)$
+
+## Emprical CDF of a discrete distribution
+
+![ECDF-Discrete](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/ECDF-Discrete.png)
+
+| - Recall our data $x_i$, where $i = 1,2, \ldots n$ and order statistic, $x_{(i)}$
+| - We can approximate $F(x)$ with $\hat{F}(x)$ at discrete points $x_{(i)}$ as:
+
+$$
+\begin{aligned}
+F(x) = P(X \le x) = \int_{-\infty}^x f(z) dz \\
+\hat{P}(X < x_{(1))}) = 0\\
+\hat{F}(x_{(1)}) = \hat{P}(X \le x_{(1)}) = 1/n \\
+\hat{F}(x_{(2)}) = \hat{P}(X \le x_{(2)}) = 2/n \\
+\vdots \\
+\hat{F}(x_{(n)}) = \hat{P}(X \le x_{(n)}) = n/n = 1
+\end{aligned}
+$$
+
+| If we take this approach and draw a graph, that is our empirical CDF.
+
+## Histogram with $n$ nonzero bins
+
+| **Emprical Distribution Function,** $\hat{F}$
+| 
+| Having observed a random sample of size $n$ from a probability distribution $F$,
+
+$$
+F \to (x_1, x_2, \ldots, x_n)
+$$
+
+| the empirical distribution $\hat{F}$ is defined to be the distribution that puts probability $1/n$ on each value $x_i, i = 1,2, \ldots, n$. In other words, $\hat{F}$ assigns to a set $A$ in the sample space of $x$ its empirical probability
+
+$$
+\widehat{\textrm{Prob}} \{A\} = \# \{x_i \in A \} / n
+$$
+
+| the proportion of the observed sample $\mathbb{x} = (x_1, x_2, \ldots , x_n)$ occurring in $A$. We will also write Prob$_{\hat{F}} \{A\}$ to indicate $\widehat{\textrm{Prob}} \{A\}$. The hat symbol always indicates quantities calculated from the observed data.
+| 
+| 
+| Say for example we have 2 observations in our data = 1:
+| $y_1, y_2, \ldots, y_n$
+| and $y_1= y_2 = 1$
+| 
+| So $P(y \le y_{(1)}) = 2/n$
+
+## Parameter vs. Statistic
+
+| - A parameter is a numerical characteristic of the population or true distribution, e.g., mean, variance, quantiles, etc.
+| - A statistic is a numerical characteristic of a sample, e.g., sample mean, sample variance
+| - A statistic is used to estimate a parameter
+| 
+
+### Example: Sample Mean
+
+| For a discrete approx $\hat{F}(x) = \hat{p}(x_i) = 1/n$ of a continuous distribution $F$,
+| - $\mu_F = E_F(X)$ is a parameter
+| - $\hat{\mu}_{\hat{F}} = E_{\hat{F}}(X)$ is called a plug-in estimator
+
+$$
+\begin{aligned}
+\hat{\mu}_{\hat{F}}
+= E_{\hat{F}}(X)
+= \underbrace{\sum_{i=1}^n x_i \, \hat{p}(x_i)}_{\text{Plugin Estimator}}
+= \underbrace{\frac{1}{n} \sum_{i=1}^n x_i}_{\text{Sample Statistic}}
+= \bar{x}
+\end{aligned}
+$$
+
+| Note the $E_{\hat{F}}$ is expectation under discrete distribution with pmf $\hat{p}(x_i) = 1/n$
+
+### Example: Sample Variance
+
+| - $\sigma^2_F = \text{Var}_F(X) = E_F[(X - \mu_F)^2] \text{ is a parameter}$
+| - $\hat{\sigma}^2_{\hat{F}} = \text{Var}_{\hat{F}}(X) = E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2]$ is called a plug-in estimator
+
+$$
+\begin{aligned}
+\hat{\sigma}^2_{\hat{F}} 
+&= 
+\overbrace{E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2] = \sum_{i=1}^n (x_i - \hat{\mu}_{\hat{F}})^2 \cdot \hat{p}(x_i)}^{\text{Plugin Estimator}}
+\\
+&=\underbrace{\frac{1}{n} \sum_{i=1}^n (x_i - \bar{x})^2 = s^2}_{\text{Sample Statistic}}
+\end{aligned}
+$$
+
+| Note that $\hat{\sigma}^2_{\hat{F}}$ is using a plugin estimator for mean, $\hat{\mu}_{\hat{F}}$
+| 
+
+## Uncertainty Qualification
+
+| - If we know the population distribution $F$, repeatedly sample from it and compute the statistic of interest. We are doing this with an assumed distribution.
+| - This would give us the sampling distribution of the statistic.
+| 
+| We don't have the luxury of continuously sampling i.i.d samples from the true distribution.
+| We can't have the same population do the exact same thing/replicate the data to form the same distribution in the real world.
+| 
+| Think of the data as a distribution and sample from it, sampling from the data.
+| 
+| Can we quantify uncertainty of a statistic from one dataset?
+| - However, typically $F$ is unknown
+| - We sample from the empirical distribution $\hat{F}$ in place of $F$
+| 
+| This is the idea of bootstrap
+| 
+| Each time we draw from the theoretical CDF, the empirical varies a little bit and when we aggregate it all together in a graph it sort of bends or follows the theoretical distribution.
+| If we keep sampling a lot it will resemble a continuous function.
+| 
+
+## Real world vs bootstrap world
+
+| Real world:
+
+$\overbrace{F}^{\text{Unknown prob dist}} \to \overbrace{x}^{\text{Observed Random Sample}} = (x_1, x_2, \ldots x_n) \to  \underbrace{\hat{\theta}}_{\text{Stat of Interest}} = s(x)$
+\| \| Bootstrap world: \|
+$\overbrace{\hat{F}}^{\text{Empirical dist}} \to \overbrace{x^*}^{\text{Bootstrap Sample}} = (x_1^*, x_2^*, \ldots x_n^*) \to  \underbrace{\hat{\theta}^*}_{\text{Bootstrap replication}} = s(x^*)$
+
+## Inverse Transform Sampling
+
+| Given $U \sim \text{Uniform}(0,1)$ and a CDF $F$ of some dist,
+| What transformation $g(U) = X$ yields $X \sim F$?
+| 
+| We are trying to find out what the $g$.
+| $g$ is supposed to be the inverse of the distribution imposed on $X$.
+| 
+| Assume $F$ is invertible and non-decreasing
+| $X = g(U) = F^{-1}(U)$ gives $X \sim F$
+
+### Inverse Transform Sampling: Empirical Distribution
+
+| Similarly $X = \hat{F}^{-1}(U)$ yields $X \sim \hat{F}$ with $\hat{p}(x_i) = 1/n$
+| equivalently sampling observations from $x_1, \ldots, x_n$ at random with replacement yields $X \sim \hat{F}$
+
+## Bootstrap Algorithm
+
+| Given dataset $D$ with $n$ observations
+| 
+| **Inverse Transform Sampling**
+| 1. For $i=1,2,\ldots,n$
+|         a. Sample $u_i$ from Uniform$(0,1)$
+|         b. $y_i^* = \hat{F}^{-1} (u_i)$
+| 2. Return $D^* = y_1^*, y_2^*, \ldots, y_n^*$
+| 
+| Almost like reshuffling?
+| We have $x_1, x_2,\ldots, x_n$
+| Then we could have $x_1^*, x_2^*, \ldots x_n^* \\ \parallel \ \ \parallel \\ x_n \ \ x_2 \ldots$
+| 
+| Generate samples from a distribution when only knowing the CDF
+| 
+| **Sampling with Replacement**
+| 1. For $i=1,2,\ldots,n$
+|         a. Sample a random integer $i\in[1,n]$
+|         b. $y_i^* = y_{(i)}$
+| 2. Return $D^* = y_1^*, y_2^*, \ldots, y_n^*$
+| 
+| Basically taking the original dataset and picking an observation at random.
+| 
+| 
+| Resampling from Empirical Data distribution
+| - with less observations we have bigger steps but the band width is similar to resampling from population distribution
+| 
+
+![ECDF-RepeatSample](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/ECDF-RepeatSample.png)
+
+## Resampling from Empirical (data) distribution
+
+![ECDF-Bootstrap-Data.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/ECDF-Bootstrap-Data.png)
+
+### Repeated Estimation from Resampled Data
+
+| - Imagine if you had non-representative data
+| - You can use bootstrap to quantify uncertainty of your estimate
+| - Bootstrap doesn't work well with small sample sizes
+| - It may not capture the true variability of the population
+| 
+| In practice: AI model training
+| - resampling is widely used in AI model training
+| - We are generating data based on other data
+| - In context of image vision, taking an image and manipulating it and taking it as another image
+| - It helps in creating diversity in training sets, but it has limits
+| - In some ways it doesn't add a whole lot of information, compared to a whole new image.
+
+![ECDF-Bootstrap-Data.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/ECDF-Bootstrap-Data.png)
+
+## AI model collapse
+
+| AI models collapse when trained on recursively generated data.
+| 
+| LLM and other image generative data create data, and compared to the data generated from humans, the data is faster but results in a degenerative process if trained on.
+| The data generative models create is polluted data and causes mis-perception of reality.
+| 
+| Early model collapse
+| - The model begins losing information about the tails of the distribution
+| - If we create a model and train on data and the data it outputs won't measure the true distribution. The data that is observed is usually areas of concentrated observations, so the generative data will not produce observations based on the tails of the dataset, biasing the empirical distribution heavily after generations.
+| 
+| Late model collapse
+| - The model converges to a distribution that carries little resemblance to the original one, often with substantially reduced variance.
+| - The model will be limited by the data and will not resemble the original distribution.
+
+# Lecture 3 Permutations and Bootstrap
+
+## Data as a Distribution
+
+| We can make use of resampling methods to analyze data
+| - **Uncertainty quantification**: use bootstrapped data to estimate variability of statistics.
+| - **Permutation testing**: use resampling to create null distributions from test statistics
+
+## Multivariate Mean and Covariance
+
+| Let $X = (X_1, X_2, \ldots, X_p)^\top$ be a $p$-dimensional random vector
+| Mean vector is defined as (a column vector):
+
+$$
+\mu = E(X) = ( E (X_1) \ldots E(X_p))^\top = (\mu_1 \ldots \mu_p)^\top
+$$
+
+| Covariance matrix $\Sigma = (\Sigma_{jk})^1$ is defined as
+
+$$
+\begin{aligned}
+\Sigma = E\left[(X - \mu)(X-\mu)^\top \right] 
+\\
+= (E \left[(X_j - \mu_j) (X_k - \mu_k) \right]) 
+\\
+= (\Sigma_{jk}),
+\end{aligned}
+$$
+
+| Where $j,k = 1,2,\ldots,p$
+| The Covariance: $\Sigma = \text{Cov}(X) = E(E(x-\mu)(x-\mu)^\top)$
+| The mean vector is $E(X) = \begin{pmatrix} \mu_1 \\ \mu_2 \\ \vdots \\ \mu_n\end{pmatrix}$
+
+## Sample Mean and Covariance
+
+| Data matrix $X$ has $n \times p$ (i.e. $n$ observations of $p$ measurements).
+| 
+| Sample mean vector is
+| $\bar{x}= \begin{pmatrix}\bar{x}_1 \\ \bar{x}_2  \\ \vdots \\ \bar{x}_p \end{pmatrix}$
+| 
+| 
+| Sample covariance matrix $\mathbf{S} = (S_{jk})$
+
+$$
+S_{jk} = \frac{1}{n} \sum_{i=1}^n (x_{ij} - \bar{x}_j) (x_{ik} - \bar{x}_k)
+$$
+
+| where $j,k = 1,2, \ldots, p$
+
+### Test Scores Data
+
+| 5 tests: mechanics, vectors, algebra, analysis, and statistics $(n = 88)$
+| First two tests were closed book, next three were open.
+| Score data as an $88 \times 5 \ \ (n \times p)$ data matrix $X$
+| The $i^{th}$ row of $X$ is for student $i$:
+| $\mathbb{x}_i = (x_{i1}, x_{i2}, \ldots, x_{i5})$
+| 
+| Covariance matrix $G = (G_{jk})$ is
+| 
+| $G_{jk} = \frac{1}{88} \sum_{i=1}^n(x_{ij} - \bar{x}_j)(x_{ik} - \bar{x}_k)$
+
+### Single Factor Model
+
+| If only one factor $\mathbb{v} = (v_1, v_2, v_3, v_4, v_5)^\top$ affects all test scores
+| - $\mathbb{v}$ is fixed and each student's scores can be modeled as
+
+$$
+\mathbf{x}_i = q_i\mathbf{v},
+$$
+
+| where $q_i$ is a student-specific factor (e.g., "IQ")
+| In matrix form:
+
+$$
+\mathbf{X} = \mathbf{qv}^\top
+$$ \| where $\mathbf{q} = (q_1, q_2, \ldots, q_n)^\top$ is an
+$n \times 1$ vector of factors \| and $\mathbf{X}$ is a matrix
+$n \times p$. \| How do we estimate and evaluate this model
+
+### Eigenvalues and Eigenvectors of Covariance Matrix
+
+| - High correlations among test scores suggest underlying factors affecting student performance. PCA can help identify these factors.
+| - Covariance matrix $\mathbf{G}$ has $5$ eigenvalues and eigenvectors.
+| - Eigenvalues $(\hat{\lambda}_i)$: amount of variance explained by each PC
+| - Eigenvectors $\mathbf{\hat{v}}_i$: direction of each PC
+
+### Estimating the Single Factor Model
+
+| Single common factor can be extracted from principal Component Analysis (PCA) estimates. If the single factor model holds exactly, then:
+| - First eigenvector $\mathbf{\hat{v}}_1$ of covariance matrix of $\mathbf{X} = \mathbf{qv}^\top$ is $\mathbf{v}$
+| - Only $\hat{\lambda}_1$ is positive; others are zero
+| - If all variance is explained by the first PC:
+
+$$
+\hat{\theta} = \frac{ \hat{\lambda}_1}{ \sum_{i=1}^5 \hat{\lambda}_i}  = 1
+$$
+
+| In practice we rarely see $\hat{\theta} =1$; real data is more complex
+
+#### Task 1: Correctness of Single Factor Model
+
+| We see that the proportion explained by PCA: $\hat{\theta} 0.619$ for the covariance matrix $\mathbf{G}, \hat{\lambda}_1 = 679.2$
+| - This is quite a lot for some models. This only explains some of the variance. If it is good enough, a single factor model is good enough.
+| Adding more factors can improve fit but increases complexity (is it necessary?)
+| 
+| Trade-off between model simplicity and accuracy is key in statistical modeling.
+| Is $q_i$ really an IQ? Probably not, but it captures overall student ability to first order.
+| - It gives us a framework to explain the data
+| 
+| We may say what affects the test scores is that the difficulty of the test and the intellectual aptitude of the students contribute most.
+| 
+| Recall,
+| - $q_i$ is some factor of the individual
+
+### Bootstrap Estimate of $\hat{\theta}$
+
+| Can we put an interval around it?
+| We get are sample dataset we can do the same procedure to get $\hat{\theta}$ and get $\hat{\theta}^{*}$
+| Bootstrap data set is matrix $\mathbf{X}^*$ of size $88 \times 5$
+| 
+| How accurate is $\hat{\theta} = 0.619$ as an estimate of $\hat{\theta}$
+| 
+| Compute the column means of $\mathbf{X}*, \bar{x}^*_j = \frac{1}{88} \sum_{i=1}^{88} = \sum_{i=1}^{88} x_{ij}^* \ \ j = 1,2,3,4,5$
+| 
+| Bootstrap matrix $\mathbf{G}^*$ is
+
+$$
+\mathbf{G}_{jk}^* = \frac{1}{88} \sum_{i=1}^{88} (x_{ij}^* - \bar{x}_j^*) ( x_{ik}^* - \bar{x}_k^*) \ \ j, k = 1,2,3,4,5
+$$
+
+| Compute the eigenvalues of $\mathbf{G}^*$, namely $\hat{\lambda}_1^*, \hat{\lambda}_2^*, \ldots, \hat{\lambda}_5^*,$
+
+$$
+\hat{\theta}^* = \frac{\hat{\lambda}_1^*}{\sum_{j=1}^5\hat{\lambda}_j^*}
+$$
+
+| Standard error from $B = 200$ bootstrap replications is $\hat{se}_{200} = 0.047$
+| Means of replications $(0.625)$ is close to original $(0.619)$, indicating low bias.
+| We did a data driven way, not much theoretical done here.
+| - Histogram appears roughly normal
+| - standard confidence interval for $\theta$ uses $\hat{\theta}$ and bootstrap standard error
+| 
+| For the homework:
+| We are going to look at the estimate of the winning probability and put a confidence interval of the winning probabilities.
+| We are looking at the proportion of who were correct with similar probability
+| 
+| For the confidence interval"
+| All the predictions determine which predictions are bad and good
+| 
+| **Interval**:
+| 
+| $\hat{\theta} \pm z^{(1 - 0.05)}\hat{\text{se}} = [0.542, 0.696]$
+| $[\hat{\theta}^*_{(0.05)}, \hat{\theta}^*_{(0.95)}] = [0.545, 0.693]$
+| 
+| The intervals are close
+| 
+| 
+
+## Additional Principle Components
+
+| First PC: $\hat{\mathbf{v}}_1 = (.51,.37,.35,.45,.54)$
+| - represents each student's overall or average performance
+| 
+| Second PC: $\hat{\mathbf{v}}_2 = (-.75, -.21, .08, .30, .55)$
+| - Closed-book tests have negative and open-book have positive weights
+| - measures contrast between open-book and closed book performance
+| - High $z$ score indicates much better performance on open-book tests compared to closed-book tests
+| 
+| Estimating Uncertainty of Principal Components is Challenging. However, Bootstrap Can Help!
+| 
+
+##### Bootstrap Estimates of PCs
+
+![Bootsrap-Estimates](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/BootstrapEst_PCA.png)
+
+| On the right panel, $\hat{\mathbf{v}}_2$ shows empirical distribution of the 200 bootstrap replications. The uncertainty characteristic is very different from the left.
+| 
+| bootstrap is sequential. It computes the first direction and then goes to the next direction
+| 
+| It would be difficult to compute, but with bootstrap we can do this without any theoretical requirement.
+| 
+| Since the second run is dependent on the first, it is difficult to measure the uncertainty for the second run. In the graphic, the panel on the right is influenced by the panel on the left.
+
+### Comparing Bootstrap Standard Errors
+
+| - $\hat{\text{se}}_{200}$ bootstrap standard error with $B = 200$ bootstrap replications
+| - $\tilde{\text{se}}_{B,\alpha}$ with $B=200$ and $\alpha$-cutoff: e.g., $\tilde{\text{se}}_{200, .90}$
+
+## Bootstrap and Monte Carlo Simulation
+
+| - Bootstrap is a Monte Carlo method where we simulate data by resampling from observed data
+|           - a very complicated process like a card game would be hard to model. So it is easier to program a function to play like an individual, but having multiple players with a different set of cards and playing by different rules it would make it really hard. So Monte Carlo simulates multiple versions of these scenarios so we can learn something about these complex models.
+| - Monte Carlo methods use random simulating to approximate complex mathematical or statistical problems
+| - Monte Carlo methods are widely used in various fields, including finance, physics, and machine learning.
+| 
+| - Block Bootstrap: for time series or spatial data, resample blocks of consecutive observations to preserve dependence structure.
+| 
+| -Parametric Bootstrap: assume a parametric model for the data, estimate parameters, and generate bootstrap samples from the fitted model.
+| 
+| - Bayesian Bootstrap: use Bayesian methods to generate bootstrap samples, incorporating prior information about the data.
+
+## Two-Sample Permutation Test
+
+| Comparison of two samples are commonly carried out by hypothesis testing: e.g., two sample t-test
+| 
+| Under the null hypothesis, the two samples are exchangeable
+| 
+| Construct the null distribution of the test statistic by first randomly permuting the labels of the two samples.
+| 
+| How:
+| 
+| - Pool the $m+n$ values
+| - repeat $9999$ times
+|         - Draw a resample of size $m$ without replacement
+|         - Use the remaining $n$ observations for the other sample
+|         - Calculate the difference in means, or another statistic that compares samples.
+| - Plot a histogram of the random statistic values; show the observed statistic.
+| - Calculate the p-value as the fraction of times the random statistics exceed or equal the observed statistic (add 1 to numerator and denominator); multiply by 2 for a two-sided test.
+| 
+| Lecture Note for this:
+| 
+| We are taking everybody and pooling into one group, and then resample them and put them into:
+| - a resampled group 1
+| - a resampled group 2
+| 
+| We do this many times and calculate the difference of the means and that is our statistic. Plotting it as a histogram of the statistic values gives us the null distribution.
+| 
+| looking at the $t$ distribution and we are seeing if our resampled $t$ is in the right tail of the $t$ distribution.
+
+### Example: Verizon Data
+
+| Verizon was an Incumbent Local Exchange Carrier (ILEC)
+| 
+| Competitors were termed Competitive Local Exchange Carriers (CLEC)
+| 
+| When something went wrong, Verizon was responsible for all infrastructure repairs
+| 
+| Government wanted to make sure that whoever had control of the infrastructure they were servicing repairs in the timely manner. So they fined the companies if they didn't do it.
+| - companies could screw their competitors by giving poor maintenance services for infrastructure that their competitors were using.
+| 
+| (New York Public Utilities Commission (PUC)
+| - monitored fairness by comparing repair times: ILEC vs CLEC
+| - compared repair times or Verizon and different CLECs
+| - Similar business structure for energy companies, etc.
+
+![VerizonDataGraphs](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/VerizonDataGraphs.png)
+
+#### Graphics interpretation
+
+| ILEC Histogram, alot more bars on the left side so there are a lot of repairs done fast.
+| 
+| 
+| CLEC Histogram, there are more bars ranging 0-25 and an outlier to the right at 100. The scaling is different.
+| 
+| ILEC has a lot more observations than CLEC so sampled variance will not be a reliable statistic to compare.
+
+#### T-Test
+
+| CLEC and ILEC
+| `t = 1.9834, df = 22.346, p-value = 0.02987`
+| 
+| How reliable is this? We will be doing a permutation test
+
+```{r}
+# # Calculate the observed difference in means
+# observed_diff <- mean(CLEC) - mean(ILEC)
+# 
+# set.seed(123)
+# 
+# # Function to perform permutation test
+# permutation_test <- function(data1, data2, num_permutations = 10000) {
+#   combined <- c(data1, data2)
+#   perm_diffs <- numeric(num_permutations)
+#   for (i in 1:num_permutations) {
+#     permuted <- sample(combined)
+#     perm_clec <- permuted[1:length(data1)]
+#     perm_ilec <- permuted[(length(data1) + 1):length(combined)]
+#     perm_diffs[i] <- mean(perm_clec) - mean(perm_ilec)
+#   }
+#   return(perm_diffs)
+# }
+# 
+# # Perform the permutation test
+# perm_diffs <- permutation_test(CLEC, ILEC)
+# 
+# # Calculate the p-value
+# p_value <- mean(abs(perm_diffs) >= abs(observed_diff))
+# 
+# # Plot the permutation distribution
+# perm_diffs_df <- data.frame(perm_diffs = perm_diffs)
+# ggplot(perm_diffs_df, aes(x = perm_diffs)) +
+#   geom_histogram(binwidth = 0.1) +
+#   geom_vline(aes(xintercept = observed_diff), color = "red", linetype = "dashed") +
+#   labs(x = "Difference in Means", y = "Frequency")
+```
+
+| We are taking the $t^*$ and then sampling the combined and we have our clec$^*$ and do similar to have our ilec$^*$ and when we have that permutation we store it in `perm_diffs`
+| 
+| After performing the permutation test, we calculate the p-value and we compare the means of the observed difference: The permutation difference being greater than the difference in means. On the graph we are looking for the proportion of the permutations that are at or beyond the red dotted line.
+| 
+| The results give
+
+```{r}
+testtable <- data.frame(
+  test = c("t-test", "permutation"),
+  pvalue = c(0.0299, 0.0183)
+)
+colnames(testtable) <- c("test", "p-value")
+kable(testtable) %>%
+  kable_styling()
+
+```
+
+| permutation test is a more robust way to test your p-values
+
+# Lecture 5-6 Linear Algebra For Data Science
+
+## Linear Algebra for Data Science
+
+| - Data often come in tabular form
+| - linear algebra provides tools to manipulate and analyze such data efficiently
+| - many data analysis and solutions can be expressed using linear algebra
+| - software libraries optimize matrix operations for performance and for maintenance
+|         - NVIDIA CUDA has cuBLAS for GPU-accelerated linear algebra
+|         - Intel MKL optimizes linear algebra on Intel CPUs
+|          Google XLA for optimizing linear algebra computations in TensorFlow
+| - Understanding linear algebra is essential for effective data science.
+
+## Single Factor Representation of Data
+
+-   Recall the IQ model for student test scores: i.e.,
+    $\hat{x}_i = q_iv$ - Where student $i's$ test scores $\mathbf{x}_i$
+    is $\mathbf{v}$ scaled by $q_i$
+
+-   Matrix form: for $n$ students, $\mathbf{q} = (q_i \ldots q_n)'$
+
+$$
+\mathbf{X} \stackrel{?}{=} \mathbf{qv}^\top = \begin{pmatrix}
+q_1 \\ \vdots \\ q_n
+\end{pmatrix} (v_1 \ldots v_5)
+$$
+
+-   If $\mathbf{X} \approx \mathbf{qv}^\top$, then single factor model
+    is approximately correct.
+
+## Multiple Factor Representation
+
+-   Extend to multiple factors - Vector $\mathbf{q}$ becomes matrix
+    $\mathbf{Q}$ of size $n \times k$ - Vector $\mathbf{v}$ becomes
+    matrix $\mathbf{V}$ of size $n \times k$
+
+$$
+\mathbf{X} \stackrel{?}{=} \mathbf{QV}^\top
+$$
+
+| $\bullet$ What is the maximum $k$ possible?
+| $\bullet$ If maximum $k$ is used, is the approx exact?
+
+## Rank -$k$ approximation of test scores data
+
+![Rank-kApprox](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/Rank-k_Approx.png)
+
+| Since the data set was 5 dimensional, Rank-5 approximation is exact and we can describe why in linear algebra
+| We can split the matrix $\mathbf{X}$ into 2 matrices
+
+$$
+\mathbf{Q}\mathbf{V}^\top
+$$
+
+| $\mathbf{Q}$ is representing the individuals ($n \times p$)
+| $\mathbf{V}$ is representing the tests
+
+## Matrix Factorization as Representation Learning
+
+| If data matrix $\mathbf{X}$ has $n$ samples and $p$ features,
+| - PCA: $\mathbf{X} = Q_V\mathbf{V}^\top$, where $\mathbf{V}$ has orthonormal columns
+| - ICA: $\mathbf{X} = Q_{W}\mathbf{W}^\top$, where $\mathbf{W}$ has "independent" columns
+| - NMF: $\mathbf{X} = Q_Y\mathbf{Y}^\top$, where $Q_Y$ and $\mathbf{Y}$ are non-negative matrices
+| 
+| Bases $\mathbf{V,W}$ and $\mathbf{Y}$, are calculated by imposing different characteristics.
+| 
+| Each can be viewed as representation learning method
+| 
+| Choice of method depends on data characteristics and analysis data
+
+## Representation Learning in Data Science
+
+| PCA rotates the data to compute transformed features
+| - $\mathbf{V}$ is orthonormal and rotates the data
+| 
+| Other non-linear methods: t-SNE and UMAP
+| 
+| Similar goals: find lower-dim subspace representation of high-dim data
+| This is the first step. Then linear algebra concepts tie it all together
+| 
+| Linear algebra is fundamental for understanding and implementing these techniques
+| 
+| Bases, dimensions, subspaces, etc., are key concepts/terminology in linear algebra
+| 
+| Motivates review of linear algebra for data science applications
+| 
+
+## Linear Algebra Def
+
+| **Subspace**
+| A subspace of $\mathbb{R}^n$ is a nonempty subset $\emptyset \ne \mathbf{V} \subseteq \mathbf{R}^n$ that satisfies
+|         a. for every $\mathbf{v,w} \in \mathbf{V}$, the sum $\mathbf{v + w} \in \mathbf{V}$, and
+|         b. for every $\mathbf{v \in V}$ and every $c \in \mathbb{R}$, the scalar product $c\mathbf{v \in V}$
+| 
+| 
+| **Linear Combination**
+| Let $\mathbf{v_1,\ldots,v_k} \in \mathbf{R}^n$. A sum of th eform
+
+$$
+c_1\mathbf{v_1} + c_2\mathbf{v_2} + \ldots + c_k \mathbf{v_k} = \sum_{i=1}^k c_i\mathbf{v_i},
+$$
+
+| Where the coefficients are any scalars, is known as a linear combination of the vectors.
+| 
+| **Span of Vectors**
+| The span of a collection of vectors $\mathbf{v_1, \ldots, v_k} \in \mathbb{R}^n$ is the subset $\mathbf{V} = \text{span}\{\mathbf{v_1, \ldots, v_k} \} \subset \mathbb{R}^n$ consisting of all possible linear combinations for $c_1, \ldots, c_k \in \mathbb{R}$
+| 
+| **Linear dependence and independence**
+| The vectors are called linearly dependent if there exist scalars not all zero, s.t
+
+$$
+c_1\mathbf{v_1} + \ldots + c_k \mathbf{v_k} = 0
+$$
+
+| Vectors that are not linearly dep are called linearly independent
+| 
+| *Lemma*:
+| Let $\mathbf{v_1, \ldots, v_k}$ be linearly ind. If $\mathbf{v}_{k+1} \not \in \text{span} \{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, then $\mathbf{v}_1, \ldots, \mathbf{v}_{k+1}$ are also linearly ind.
+| 
+| **Basis Vectors**
+| A basis of a subspace $V \subseteq \mathbb{R}^n$ is a finite set of vectors $\mathbf{v}v_1, \ldots, \mathbf{v}_k \in V$ that
+|           (a) spans $V$, and
+|           (b) is linearly ind
+
+## Application to Data Science
+
+| - Suppose data in some subspace $V$
+| - A suitable basis $\mathbf{v}_1, \ldots, \mathbf{v}_k$ exist for the data in $V$
+| - Then the basis vectors span subspace $V$
+| - Basis vectors provide a coordinate system for the subspace
+| 
+| All the data points can be represented by the same set of vectors, only the difference in coefficients differentiates in different data points
+| 
+| Note: basis vectors are linearly ind but *need not be orthogonal*
+| 
+
+## Examples of Basis Vectors for Representing Data
+
+| - Wavelet basis in signal processing
+| - Fourier basis in frequency analysis
+| - Principal component basis in PCA
+| - Ind component basis in ICA
+| - Non-negative basis in NMF
+| - Each basis has unique properties suited for specific applications
+| 
+| Why do these basis vectors matter? How do we choose one set of basis vectors over another? What common characteristics do they share? What are the differences?
+
+## Dimension and Rank
+
+| Thm 1.14 Dimension of a Subspace
+| Suppose the subspace $V \subset \mathbb{R}^n$ has a basis $\mathbf{v}_1, \ldots, \mathbf{v}_k \in V$. **Then every other basis of** $V$ has the same number, $k$, of vectors in it. This number is called the *dimension* of $V$, and written
+| $\text{dim}V = k$, in particular, $0 < k \le n$
+| 
+| If the columns are linearly ind then spanning the subspace $V$ (which we can view as the space where $\theta$ resides) we should have the same number of vectors in the basis.
+| 
+| *Lemma*: Number of Vectors in a spanning Set
+| Suppose $\mathbf{v}_1, \ldots, \mathbf{v}_k$ span a subspace $V \subset \mathbb{R}^n$. Then every set of $m > k$ vectors $\mathbf{w}_1, \ldots \mathbf{w}_m \in V$ is linearly dependent
+| 
+| *Proposition*: Rank
+| The vectors $\mathbf{v}_1, \ldots, \mathbf{v}_k$ form a basis of a subspace $V \subset \mathbb{R}^n$ iff every $\mathbf{x} \in V$ can be written uniquely as a linear combination of the basis vectors:
+
+$$
+\mathbf{x} = c_1\mathbf{v}_1 + \ldots + c_k\mathbf{v}_k = \sum_{i=1}^kc_i\mathbf{v}_i
+$$
+
+## Gaining Intuition about Dim and Rank
+
+| Suppose my data exist in some subspace $V$
+| - If you collect 100 obs $(m=100)$ but they all live in a 3 dim subspace $(k=3)$, this thm guarantees that at least 97 of those obs are "summarizable" by the others
+| - You don't have 100 unique pieces of info; you have 3 pieces of info repeated and combined in 100 different ways. If we find a good representation a smaller number of basis can better represent it.
+| - This is the theoretical basis for Dimensionality Reduction. If you know your data is confined to a small $k$, you can safely "compress" your $m$ vectors down to $k$ without losing any structural information.
+| 
+| **Theorem 1.19**: Summary of Results for $\mathbb{R}^n$
+| 
+| a. Every set of more than $n$ vectors in $\mathbb{R}^n$ is linearly dep
+| b. No set of fewer than $n$ vectors spans $\mathbb{R}^n$. We need at least $n$ vectors to span the space.
+| c. A set of $n$ vectors forms a basis iff it spans $\mathbb{R}^n$
+| d. A set of $n$ vectors form a basis iff it is linearly ind
+| 
+| 
+| **Proposition 1.21**: Dim of Subspaces
+| If $W \subseteq V \subseteq \mathbb{R}^n$ are subspaces, then $0 \le \text{dim} W \le \text{dim} V \le n$. Moreover, $\text{dim} V = \text{W}$ iff $V = W$
+
+## Applying Linear Algebra to Representing Data
+
+| Data matrices can be viewed as collections of vectors in high-dim space
+| 
+| Test scores data: Each students' scores form a vector in $\mathbb{R}^5$
+| 
+| Linear comb of basis vectors can represent data points
+| 
+| PCA components serve as orthogonal basis vectors
+| 
+| 5 components span the entire space $\mathbb{R}^5$
+| 
+| All rows beyond $5$ can be expressed as linear combinations of 5 basis vectors ( exact representation when using all 5 components). 5 components is enough to span across 5 dimensions.
+| The 5 basis vectors can represent any data point
+| 
+| 
+| **Image of a Matrix**
+| 
+| Let $A = (\mathbf{v}_1 \ldots \mathbf{v}_n)$ be an $m \times n$ matrix, whose columns $\mathbf{v}_1, \ldots , \mathbf{v}_n$ form a set of $n$ vectors in $\mathbb{R}^m$. The subspace spanned by its column vectors is known as the image of $A$ and denoted
+
+$$
+\text{img} A= \text{span} \{\mathbf{v}_1, \ldots, \mathbf{v}_n\} \subset \mathbb{R}^m
+$$
+
+| Alternative names appearing in the literature include col space and range. Equivalently, the image of $A$ can be defined as
+
+$$
+\text{img}A = \{A\mathbf{x} | \mathbf{x} \in \mathbb{R}^n\} \subset \mathbb{R}^m
+$$
+
+| Multiply $A$ by some vector $\mathbf{x}$ where $\mathbf{x}$ is any vector in $\mathbb{R}^n$
+| 
+| 
+| **Kernel of a matrix**
+| The kernel, or the null space, of $A$ is denoted by
+
+$$
+\text{ker} A = \{\mathbf{z} \in \mathbb{R}^n | A\mathbf{z} = 0\} \subset \mathbb{R}^n
+$$
+
+| We conclude that a vector $\mathbf{b}$ lies in the image of $A$ iff the linear system $A\mathbf{x} = \mathbf{b}$ has a solution
+| 
+| 
+| **Rank of a matrix**
+| The rank of a matrix $A$ is the dimension of its image:
+
+$$
+\text{rank} A = \text{dim img} A
+$$
+
+| 
+| **Nullity of a Matrix**
+| The nullity of a matrix $A$ is the dimension of its kernel:
+
+$$
+\text{nullity} A = \text{dim ker} A
+$$
+
+| 
+| **Rank and Nullity of a Matrix**
+| Let $A$ be an $m \times n$ matrix. Then
+
+$$
+\text{rank} A + \text{nullity} A = n
+$$
+
+## Rank Factorization of Matrices
+
+| Ex: Matrix as a Sum of Rank One Matrices
+| 
+| $m\times n$ matrix $A$ has $\text{rank} A =1$ iff there are nonzero vectors.
+| so $\mathbf{v} \ne 0$ and $\mathbf{w} \ne 0$ s.t $A = \mathbf{vw}^\top$.
+| More generally we have $\text{rank} A = r > 0$ iff there exist linearly ind vectors $\mathbf{v}_1, \ldots, \mathbf{v}_r \in \mathbb{R}^m, \mathbf{w}_1, \ldots \mathbf{w}_r \in \mathbb{R}^n$ s.t $A$ can be expressed as a sum of $r$ rank one matrices,
+
+$$
+A = \mathbf{v}_1\mathbf{w}_1^\top + \ldots + \mathbf{v}_r\mathbf{w}_r^\top = VW^\top
+$$
+
+| Where the matrices $V = (\mathbf{v}_1 \ldots \mathbf{v}_r) \in \mathcal{M}_{m \times r}, W = (\mathbf{w}_1 \ldots \mathbf{w}_r) \in \mathcal{M}_{n \times r}$ with the indicated columnts both have rank $r$. Moreover, the vectors $\mathbf{v}_1, \ldots, \mathbf{v}_r$ form a basis for $\text{img}A = \text{img}V$
+
+## PCA as a Rank Foactorization of DAta Matrix
+
+| Suppose test scores $\mathbf{X}$ is represented as a sum of rank-one matrices
+
+$$
+\mathbf{X}  = q_1v_1^\top + \ldots + q_r v_r^\top = \sum_{k=1}^r \mathbf{Q}_k\mathbf{V}_k^\top = \mathbf{QV}^\top
+$$
+
+| where, $\mathbf{q}_1, \ldots, \mathbf{q}_r$ are $n$-dim vectors and $\mathbf{v}_1, \ldots, \mathbf{v}_r$ are $p$ dim vectors for $k=1,\ldots, r$. Rank $r$ has a maximum of $\min(n,p) = 5$
+| 
+
+## Matrix Multiplication: Elements of $\mathbf{C}$
+
+| Let $\mathbf{C}$ be an $m \times n$ matrix
+| 
+| The $(i,j)$-th element of the matrix product
+| $\mathbf{C} = \mathbf{AB}$ is given by
+
+$$
+\begin{array}{c c}
+x_1 & y_1 \\
+x_2 & y_2 \\
+\vdots & \vdots \\
+x_n & y_n \\
+x_1 & y_1
+\end{array}
+\quad
+\Rightarrow
+\quad
+=
+\left|
+\sum x_i y_{i+1}
+-
+\sum y_i x_{i+1}
+\right|
+$$
+
+## Linear Algebra 2
+
+## Interpretation of Data Representation 1
+
+| Suppose $\mathbf{X} = \mathbf{QV}^\top$ and is a rank factorization of data matrix $\mathbf{X}$
+| 
+| - $\mathbf{Q}$ is an $n \times k$ matrix, where $n$- individuals and $k$-latent features
+| - $\mathbf{V}$ is an $p \times k$ matrix, where $p$-variables and $k$-latent features
+| 
+| Each row of $\mathbf{Q}$ is one individual in $k$-dimensional latent feature space
+| 
+| Mult. by $\mathbf{V}^\top$ transforms an individual to obseved variable space
+| 
+| Latent individual features (one person) and basis vectors reconstruct the observed data of the individual
+
+![DataRepresentation1-2.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/DataRepresentation1-2.png)
+
+![DataRepresentation2-3.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/DataRepresentation2-3.png)
+
+## Interpretation of Data Representation 2
+
+| Suppose $\mathbf{X} = \mathbf{QV}^\top$ and is a rank factorization of data matrix $\mathbf{X}$
+| 
+| $\mathbf{X}_{i\bullet} = \mathbf{Q}_{i\bullet}\mathbf{V}^\top$
+| The V transpose becomes rows and columns in B. B is taking certain factors from V and takes individuals from A and maps it into data space.
+| 
+
+\|A row of represent components of basis vectors that contributes to a
+single variable $j$. \| Together with all latent individual features in
+$\mathbf{Q}$ we can reconstruct the observed data of variable $j$
+
+## Interpretation of Data Representation 3
+
+| Contribution of latent variable (we have $k$ of them) or representing $\mathbf{X}$
+| 
+| One latent feature (of all individuals) and the corresponding basis vector contribute to all observed data.
+| Together with all latent individual features in $\mathbf{Q}$, we can reconstruct the observed data of variable
+| Add up all of $k$ features and we get the whole matrix $\mathbf{X}$
+| 
+| The corresponding basis vectors is in $\mathbf{B}$
+
+## PCA Visualizing Latent Feature Contributions
+
+| Adding more components, the contributions becomes lighter and lighter.
+
+## NMF Visualizing Latent Feature Contributions
+
+| non-negative matrix factorization
+| The blue values are low values,
+| IT can only add not subtract, so it starts at 0 and adds more and more.
+
+## Covariance Matrix is a Gram Matrix
+
+| The Gram matrix consists of elements that are inner products of vectors $\mathbf{v}_1, \ldots, \mathbf{v}_k \in \mathbb{R}^n$
+
+$$
+G = 
+\begin{pmatrix}
+\langle \mathbf{v}_1, \mathbf{v}_1 \rangle & \langle \mathbf{v}_1, \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_1, \mathbf{v}_k \rangle 
+\\
+\langle \mathbf{v}_2, \mathbf{v}_1 \rangle & \langle \mathbf{v}_2, \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_2, \mathbf{v}_k \rangle
+\\
+\vdots & \vdots & \ddots& \vdots 
+\\
+\langle \mathbf{v}_k, \mathbf{v}_1 \rangle & \langle \mathbf{v}_k, \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_k, \mathbf{v}_k \rangle
+\end{pmatrix}
+$$
+
+| Sample cov matrix $G = \mathbf{X}^\top\mathbf{X}/n$ is a Gram matrix of the column vectors of $\mathbf{X}$ scaled by $1/n$ (assume zero-centered data).
+| 
+| We are assuming $\mathbf{X}$ is centered
+
+### Properties of Gram Matrices
+
+| Span $G$ has eigenvalues $\lambda_2 \ge \lambda_2 \ge \ldots \lambda_k \ge 0$
+| 
+| **Theorem 4.12** Positivity
+| 
+| 
+| All eigenvalues are $+$ or $0$ then $G$ is positive semi-definite
+| All eigenvalues are $+$ then $G$ is positive definite iff $\mathbf{v}_1, \ldots \mathbf{v}_k$ are linearly ind
+| 
+| **Theorem 4.13:** Rank and Kernel of Gram Matrix
+| 
+| Suppose $A$ is an $n \times k$ matrix. If $K$ is any positive definite $n \times n$ matrix, then the Gram matrix $G = A^TKA$ is a poisitve semidefinite $k \times k$ matrix, and is positive definite iff $rank A = k$.
+| 
+| In general, $\text{ker} G = \text{ker} A$ and hence $\text{rank} G = \text{rank}A$
+| 
+| If all column vectors of $X$ are linearly ind (vs dep) then rank $X = p$ (vs rank $X < p$) and Gram matrix $G = X^\top X/n$ is positive definite (vs. positive semidefinite)
+| 
+| 
+
+### Properties of A and Linear Systems
+
+| Consider a linear system $A\mathbf{x} = \mathbf{b}$ for $\mathbf{b} = \mathbb{R}^p$
+| 
+| Suppose $A =\mathbf{X}^\top\mathbf{X}/n$ is a $p \times p$ sample covariance matrix. And $\mathbf{b} =\mathbf{X}^\top y/n$ for response vector $\mathbf{y} \in \mathbb{R}^n$
+| They are going to propagate whether or not you can solve for $\mathbf{x}$. The context of the linear system is very important
+| 
+| **Def 3.11: Nonsingular Matrix**
+| Let $A$ be a square $n \times n$ matrix. Then $A$ is said to be nonsingular if its rank is maximal namely $\text{rank} A = n$
+| 
+| **Theorem 3.13: Rank of Transpose**
+| Let $A$ be a matrix. Then
+
+$$
+\text{rank} A = \text{rank} A^\top
+$$
+
+| As a consequence $0 \le \text{rank} A \le \min\{m,n\}$
+
+## Equivalent Conditions for Nonsingularity
+
+| 
+| **Theorem 3.12: Equivalent Conditions for Nonsingularity**
+| 
+| Let $A$ be a square $n \times n$ matrix. Then the following are equivalent
+| 
+| a. $A$ is non singular
+| b. rank $A =n$
+| c. nullity $A = 0$
+| d. img $A = \mathbb{R}^n$
+| e. ker $A =\{0\}$
+| 
+| **Theorem 3.17: Sol to Linear Systems**
+| 
+| Let $A$ be an $m \times n$ matrix. Then the lienar system $A\mathbf{x} =\mathbf{b}$ for $\mathbf{b} \in \mathbb{R}^m$ is compatible, and so
+
+$$
+m \stackrel{m \times n}{
+\begin{pmatrix}
+A
+\end{pmatrix}
+} 
+\stackrel{}{
+\begin{pmatrix}
+X
+\end{pmatrix}
+}
+=
+\stackrel{v_n}{
+\begin{pmatrix}
+b
+\end{pmatrix}
+}
+$$
+
+| Let $A$ be an $m \times n$ matrix. Then the linear system $A\mathbf{x} =\mathbf{b}$ for $\mathbf{b} \in \mathbb{R}^m$ is compatible, and so has a solution $\mathbf{x}^* \in \mathbb{R}^n$ iff $\mathbf{b} \in \text{img} A$. Moreover, the general sol to the system is given by $\mathbf{x} =\mathbf{x}^* +\mathbf{z}$ where $\mathbf{z} \in \text{ker} A$ is an arbitrary element of the kernel of the coefficient matrix.
+| 
+| **Theorem 3.18 Sol to Linear Systems**
+| 
+| A system $A\mathbf{x} =\mathbf{b}$ has either
+| 
+| a. exactly one sol, when $\mathbf{b} \in$ img $A$ and nullity of A is 0
+| b. inf many solutions, when $\mathbf{b} \in$ img $A$ and nullity $A >0$
+| c. no sol when $\mathbf{b} \not \in$ img $A$. If $\mathbf{b}$ is not in the column space we don't have a sol
+| 
+| Different word for img is column space.
+
+## Norms and Inner Prod Review
+
+| **Definition 2.34 Norm**
+| 
+| Norm on $\mathbb{R}^n$ assigns a nonnegative real number $||\mathbf{v}||$ to each $\mathbf{v} \in \mathbb{R}^n$, subject to the following axioms, valid for every $\mathbf{v}, \mathbf{w} \in \mathbb{R}^n$ and $c \in \mathbb{R}$:
+| 
+| i. Positivity $||\mathbf{v}|| \ge 0$, with $||\mathbf{v}|| = 0$ iff $\mathbf{v} = 0$
+| ii. Homogeneity: $||c\mathbf{v}|| = ||c|| \! ||\mathbf{v}||$
+| iii. Triangle inequality $||\mathbf{v} + \mathbf{w}|| \le ||\mathbf{v}|| + ||\mathbf{w}||$
+| 
+| These norms are important for certain occasions
+| The most important thing to know is the equivalence of norms
+| 
+| **Theorem 2.36: Equiv of Norms**
+| If one is big, the other is big too.
+| 
+| Let $|| \cdot||_a$ and $||\cdot||_b$ be any two norms on $\mathbb{R}^n$. Then there exist positive constants $0 < r^* \le R^*$ s.t
+
+$$
+r^*||\mathbf{v}||_a \le ||\mathbf{v}||_b \le R^* ||\mathbf{v}||_a \text{ for every }\mathbf{v} \in \mathbb{R}^n
+$$
+
+| If you change $\mathbf{v}$ it will change the other norms,
+| 
+| Review chapters 1-4.
+
+# SVD
+
+| SVD is probably the most important matrix factorization in math (subjectively)
+| 
+| SVD can hold up where many matrix factorization methods fails
+| Very stable, numerically.
+| 
+| $V^*$ is the adjoint matrix (think equivalently to transpose)
+| 
+| $\mathbf{X} = \mathbf{U}\Sigma \mathbf{V}^*$
+| 
+| The $\Sigma$ needs to match the inner dimensions of the $\mathbf{U}$ matrix and match in the columns for the $\mathbf{V}^*$
+| 
+| Both $\mathbf{U}$ and $\mathbf{V}$ are orthonormal.
+| 
+| 
+
+$$
+\stackrel{(n \times p)}{(X)}
+= \stackrel{(n \times n)}{(U)}
+\stackrel{(n \times p)}{(\Sigma)}
+\stackrel{(p \times p)}{(V)}
+$$
+
+| - We can partition $U$ into $\tilde{U}$ and $\hat{U}_\text{remainder}$ and $\hat{U}^\top$
+| 
+| - partition $\hat{\Sigma}$ into $\tilde{\Sigma}$ and $\hat{\Sigma}_{\text{remainder}}$
+| 
+| - partition $V^*$ into $\tilde{V}^*$ into $V_{\text{remainder}}$
+| 
+| We can split these two into
+| - Economy SVD
+| 
+| - Truncated SVD
+| 
+| 
+
+## Eigenfaces: SVD
+
+| Each mean-subtracted face is stored as $x_{k_1}, x_{k_2}, \ldots$ in the $X$ matrix. This has the dimensions of $w \times h$ where the width and height are coming from the pixels of the image.
+| 
+| The $\tilde{U}$ has columns that can be considered as eigenfaces. Each column of $\tilde{U}$ is an image.
+| 
+
+## Various SVD forms
+
+| ts = test
+| tr = train
+| $X_{tr} = U_{tr} U_{tr}^T$ This is an identity matrix when $X_{tr}$ is itself an orthogonal projector.
+| $U_{tr}^T X_{tr} = W_{tr}^T$ where $W_{tr}^T = U_{tr}^T X_{tr}= \Sigma_{tr} V_{tr}^T$. These are training coordinates
+| $U_{tr}^T X_{ts} = W_{ts}$
+| $X_{ts} \stackrel{?}{=} U_{tr}(U_{tr}^TX_{ts})$
+| We know $U_{tr}$ is orthonormal so multiplying
+| $U_{tr}$ was trained on many images.
+| The columns of X are images (flattened into a vector), $U$ is the matrix made up of basis images (basis vectors)
+
+## Eigenfaces: Reconstructing Test Image
+
+| Eigenfaces, when given test image of a dog will give the best it can to generate a dog to match it as it is blurry since its basis vectors are using faces and is adding and asubtracting faces to get a dog. It won't get there all the way and won't do as well of a job with faces.
+| 
+| The data determines the basis functions in $U$
+
+## Non-Negative Matrix Factorization
+
+| Images are non negative values, and so we can analyze non negative images with NMF. It computes
+| 
+
+$$
+\underset{W,H}{\min} ||X - WH|| _F \\
+\text{subject to } W \ge 0, H \ge 0
+$$
+
+| It tries to minimize the norm, the difference X and W times H.
+| 
+| Where $W$ is $p \times r$ matrix and $H$ is $r \times n$ matrix consist of non-negative values.
+| Each vectorized image is a column of $X$
+
+### NMF for Image Analysis
+
+$$
+X(:,j) \approx \sum_{k=1}^r W(:,k) H(k,j) = WH(:,j)
+$$
+
+| $X(:,j)$ notation which is equivalent to $X_{\bullet j}$ which is the $j$ facial image
+| 
+| $W(:,k)$ are the facial features, it is separating features of the face into a matrix instead of eigenfaces which captures the direction capturing the variance of faces
+| $H(k,j)$ are the importance of features in $j$th image.
+| 
+| So, $WH(:,j)$ is the approximation of $j$th image.
+
+### NMF for hyperspectral image analysis
+
+| $X(:.j)$ is the spectral signature of $j$th pixel
+| $W(:,k)$ is the spectral signature of $k$th endmember
+| $H(k,j)$ is the abundance of $k$th endmember in $j$th pixel
+
+| Each $j$th pixel is a combination of the land features. From the coefficients we can see what land features make up the image. We can assign the highest contributing land feature to the pixel
+
+### NMF for Document Topic Discovery
+
+| $X(:,j)$ is $j$th document
+| $W(:,k)$ matrix is the $k$th topic, the columns are the topic
+| $H(k,j)$ is the importance of $k$th topic in $j$th document
+| We can use this to count the amount of unique occurrences of word in a document.
+| 
+| In the matrix $X$ the rows correspond to words that we are keeping track of, and the columns are the documents
+| 
+| The rows of $W$ have the same amount as rows in $X$, they are the words mentioned in the documents. The columns are topics. So, in one column, words like burger, burrito, tacos may have non zeroes and some other words like Wi-fi and bathroom may have zeroes so we can infer that this column (topic) is food. Say we are going through reviews as our documents, this would be a food topic and columns with Wi-Fi and bathroom as non zeroes may be amenities topic.
+| 
+| Each column of $H$ is what combination of topics are important for describing one document.
+
+## Summary Part 2
+
+| These basis vectors form a standard representation of the data.
+| 
+| The NMF and Eigenfaces are just ways to interpret the data matrices. The operations are the same and the basis vectors of the data matrices have to be the same as well.
+| 
+| The $\Sigma$ is the diagonal matrix which acts as the scalar to the matrices containing the basis vectors.
+| 
+| U forms the data space and has spans the column space of $X$, whereas $V^\top$ forms the sample space and spans the row space of $X$
+| 
+| Geometrically:
+| - $V^\top$ rotates coordinates
+| - $\Sigma$ stretches the axis
+| - $U$ rotates back into pixel space
+| 
+| The SVD:
+
+$$
+X = \sum_{i=1}^r \sigma_i u_i v_i^\top
+$$
+
+| each term $\sigma_i u_i v_i^\top$ is a rank 1 matrix
+| 
+| - $u$ is the basis image (eigenface)
+| - $v_i$ weights across the sample
+| - $\sigma_i$ is the importance
+
+## Linear Algebra Part 3
+
+## Matrix as Operators
+
+| Multiplication by a matrix $A \in \mathbb{R}^{m \times n}$ can be viewed as a linear operator that maps vectors from one space to another.
+| 
+| That is, $Ax$ maps vector $x$ from $\mathbb{R}^n$ to $\mathbb{R}^m$
+| 
+| Intuitively, if $A$ has more rows than columns, it expands the vector into a higher dimensional space
+| 
+| If $A$ has more columns than rows, it compresses the vector into a lower-dimensional space
+| 
+| Which operation might result in loss of information
+| - The compression operation
+| 
+| 
+
+### Tall Marix as Operators
+
+| When mult by a tall, vectors are mapped into a highe rdim space
+
+-   Assume $A$ is full-rank. Then the mapping is injective. This means
+    every distinct input $x$ yields a unique $b$ in the higher dim
+    subspace
+
+-   Since the mapping is one-to-one we can recover $x$ from $b$
+
+-   Since \$A\^{-1}# does not exist (not square), we can use
+    pseudo-inverse to map back. (Similar to Ordinary Least Squares)
+
+$$
+x = (A^T A)^{-1} A^T b
+$$
+
+### Wide Matrix as Operators
+
+| When mult by a wide $A$ vectors are compressed down to a lower dim space
+
+-   Mapping is non-injective. Null space or ker$(A)$ is non-empty and
+    nullity$(A) > 0$
+
+-   Any $z$ that lies in the null space is wiped out (mapped to zero).
+    Mathematically, if $Ax = b$, then $A(x+z) = b$ for any vector $z$ in
+    the null space
+
+## SVD
+
+| When $\mathbf{A}$ has rank $0 ,< r < \min(m,n)$ we can partition the SVD copmonents
+
+$$
+\mathbf{A} = \mathbf{U \Sigma V}^\top = \begin{bmatrix} U_r & | &  U_0 \end{bmatrix}
+\begin{bmatrix}
+\Sigma_r & 0 \\
+0 & 0
+\end{bmatrix}
+\begin{bmatrix}
+V_r^T \\
+V_0^T
+\end{bmatrix}
+$$
+
+| where $\mathbf{Sigma}_r$ is $r \times r$ and contains the nonzero singular values of $\mathbf{A}$ along its diagonal.
+| 
+
+## Four Fundamental Subspaces
+
+| SVD can help as analyze the obstacles of data analysis on data matrices
+| $U_r$ serves as the basis of $\mathbf{A}$
+| 
+| $V_0$ gives the null space of $\mathbf{A}$
+| The co image of $(A)$ is defined as the img $A^\top$
+| 
+| The coker $A$ = ker $A^\top$
+| 
+| img $A$, coker $A \subset \mathbb{R}^m$ and coimg $A$, ker $A \subset \mathbb{R}^n$
+| 
+| We can perform operations on $A$ and imagine $A$ as the data matrix here.
+
+## Inverse of Square Matrix
+
+| If $A$ is square and nonsingular then the linear system $Ax =b$ has a unique solution given by $x = A^{-1}b$
+| $x$ is unique
+| 
+| Invertible matrix
+| An $n \times n$ matrix has an inverse iff it is nonsingular or rank $A = n$ or equivalently nullity $A = 0$
+| 
+| Inverse of Transpose
+| If $A$ is a nonsingular matrix, so is $A^\top$ and its inverse is denoted by
+
+$$
+A^{-\top} = (A^\top)^{-1} = (A^{-1})^\top
+$$
+
+## Pseudo Inverse of Matrices
+
+| The best way to "invert" non-square matrices by finding the best approx sol to linear systems
+| 
+| Def: left and right inverse of Matrices
+
+-   $\mathbf{B}$ is a left inverse of
+    $\mathbf{A} \in \mathbb{R}^{m \times n}$ iff
+    $\mathbf{BA} = \mathbf{I}_{n \times n}$
+
+-   $\mathbf{C}$ is a right inverse of $\mathbf{A}$ iff
+    $\mathbf{AC} = \mathbf{I}_{m \times m}$
+
+-   A square matrix $\mathbf{A}$ is called invertible iff there exists a
+    matrix $\mathbf{X}$ such that
+
+$$
+\mathbf{AX} = \mathbf{XA} = \mathbf{I}
+$$
+
+| Def: Moore-Penrose Pseudo Inverse
+
+| For any matrix $A$ the Moore-Penrose pseudoinverse of $A$ denoted $A^+ \in \mathbb{R}^{n \times m}$ is a generalization of the usual notion of matrix inverses
+
+-   $\mathbf{AA}^+ \mathbf{A} = \mathbf{A}$
+
+-   $\mathbf{A}^+ \mathbf{AA}^+ = \mathbf{A}^+$
+
+-   $(\mathbf{A}^+ \mathbf{A})^\top = \mathbf{A}^+ \mathbf{A}$
+    (symmetry)
+
+-   
+
+| If we are right mult right inverse to $A$ we get $I$
+
+| If $A$ is invertible we get $V^\top$ we get $A^+ = V \Sigma^+ U^\top$
+| The pseudo-inverse of the diagonal matrix, we know that the inverse of a diagonal matrix exists so
+
+$$
+\mathbf{A}^+ = V\Sigma^+U' = [V_r | V_0] \Sigma^+ [\frac{U_r'}{U_0'}] 
+\\
+= V_r \Sigma^{-1}_r U'_r
+$$
+
+| $V_r$ is $n \times r$
+| $\Sigma^{-1}_r$ is $r \times r$
+| $U'_r$ is $r \times m$
+
+# Lectures 7-8 Movie Recommender
+
+## Recommender Systems and Alternating Least Squares (ALS)
+
+| Represnt ratings as a matrix factorization
+
+$$
+R \approx VY^\top \Rightarrow R = VU^\top + E
+$$
+
+-   Ratings matrix $R$ size $M \times I$ (movies $\times$ users)
+
+-   Movie factors $V$: size $M \times K$ (movie latent characteristics)
+
+-   User factors $U$: size $I \times K$ (user preferences)
+
+-   Latent factors $K$: unobserved characteristics
+
+## Matrix Factorization Model
+
+| Solve for $U$ and $V$ by min squared error
+
+$$
+\underset{U,V}{\min} \| R - VU^\top \|_F^2
+$$
+
+| 
+| Prediction: rating of movie $m$ by user $i$
+
+$$
+\begin{aligned}
+\hat{r}_{mi} = v_my_i^\top = \sum_{k=1}^K v_{mk} u_{ik} 
+\\
+\hat{R} = VU^\top
+\end{aligned}
+$$
+
+| F means frobenius norm
+| Say if you have a matrix $\| A \|_F^2 = \sum_{ij} a_{ij}^2$
+| Sum of all the rows and columns
+
+## Handling Missing Data
+
+| Modified objective (only observed ratings):
+
+$$
+\underset{U,V}{\min} \sum_{m=1}^M \sum_{i=1}^I I_{mi}(r_{mi} - v_mu_i^\top)^2
+$$
+
+| Where $I_{mi} = 1$ if rating $r_{mi}$ is observed, else $0$
+
+| $W_i$ the set of movies rated by use r$i$
+| C
+| 
+| $M$ is the total number of movies
+
+## Alternating Missing Data
+
+| Problem is quadratic in $V$ and $U$ separately
+
+1.  Fix $V$, update $U$ for each user $i$ solve least squares
+
+$$
+u_i = \arg \min_u \sum_{m \in W_i} (r_{mi} - v_mu^\top)^2
+$$
+
+2.  Fix $U$, update $V$: For each movie $m$ solve least squares
+
+$$
+v_m  =\arg \min_v \sum_{i \in W_m}(r_{mi} - vu_{i}^\top)^2
+$$
+
+### What inner dim $K$ to Choose?
+
+| 
+| Suppose $R$ has rank $r =$ rank$(R)$. Recall
+
+$$
+0 \le r \le \min(M,I)
+$$
+
+| $V^\top$ must have rank $r$
+| 
+| Then $\text{rank}(R) = \text{rank}(VU^\top)$
+| - rank of $V$ and rank of $U^\top$ is greater than the rank of the product $VU^\top$
+| 
+| $M$ is movies and $I$ is individuals
+
+### Rank of Matrix Product
+
+| If $A, B$ are matrices of respective sizes $m \times n$ and $n \times k$, so that the matrix product $AB$ is defined, then
+| 
+| img(AB) $\subseteq$ img $A$, and ker$(AB) \supseteq$ ker $B$
+| 
+| This is saying that the resulting matrix has a smaller subspace. It can be as big as matrix $A$ but it cannot be bigger
+| 
+| The kernel space of matrix $AB$ is bigger than kernel $B$
+| 
+| Every vector $\mathbf{w} = AB\mathbf{x} \in \text{img}(AB)$ satisfies $\mathbf{w} = A\mathbf{v}$ for $\mathbf{v} = B\mathbf{x}$ and hence $\mathbf{w} \in \text{img} A$
+| 
+| Similarly if $\mathbf{z} \in \text{ker}B$ then $B\mathbf{z} = \mathbf{0}$ so $AB\mathbf{z} = \mathbf{0}$ and so $\mathbf{z}$ is also in the kernel of $AB$
+
+$$
+\text{rank} (AB) \le \text{rank} A, \ \text{ nullity } (AB) \ge \text{ nullity } B
+$$
+
+| We can choose $r$
+| 
+| For example rank$(U) \le \min(I,K)$
+| If columns of $U$ is linearly independent then
+| $r = \text{rank} (U) = \min(I, K)$
+| $K$ is the latent characteristics
+| 
+| Then we need at least $r$ columns in $U$ to achieve
+| We don't know the rank of $r$, if we have a lot of missing values it is hard to estimate. If all is filled it is doable
+
+### Rank of Ratings Matrix
+
+| If we assume rank $(R) \le \min(M,I)$ is high then that means:
+| - User preferences are complex and diverse
+| - User behavior is complicated
+| - Even if we assume this, the upper bound of $K$ is the number of observations of matrix $R$
+| 
+| If rank $(R)$ is much smaller than $\min(M,I)$
+| - we can use
+| - Can a handful of users explain all behavior?
+| 
+| The column of $K$ will be rank of $r$ We are deciding how many latent factors $(K)$ are needed to explain
+| 
+| In practice, we often choose $K$ much smaller than $\min(M,I)$ to co capture main patterns while avoiding overfitting
+| 
+| Similar to when polynomial fit is overparameterized, overly large $K$ can lead to high variance and poor generalization.
+| 
+| Elements of $U$ and $V$ will get very large positive or negative if we pick an overly large $K$
+| 
+| The limit of $K$ is limited by rank of $r$
+
+## Regularized Matrix Factorization
+
+| If we want to use large $K$
+| Then we regularize
+
+$$
+\min_{U,V}  \left \{\sum_{m=1}^M \sum_{i=1}^I I_{mi} (r_{mi} - v_mu_i^\top)^2 + \lambda_V \sum_{m=1}^M \| v_m \|_2^2 + \lambda_U \sum_{i=1}^I \| u_i \|_2^2 \right \}
+$$
+
+-   $\lambda_V > 0$: Regularization parameter for movie factors
+
+-   $\lambda_U > 0$: Regularization parameter for user factors
+
+| Penalizes large values in $U$ and $V$
+| 
+| When the values in $V$ gets big, the term $\|v_m \|_2^2$ will get big and the solution will guard against that
+| 
+| We are not adding subtracting from $U$ or $V$ but we are fixing $K$ and minimizing to find the best trade off
+| 
+| We force constraints to force the solution to be a certain size
+| 
+
+### Benefits of Regularization
+
+-   Helps prevent overfitting
+
+-   Cross-validation can be used to select $\lambda_U, \lambda_V$
+
+    -   We choose a $\lambda$ to regularize $U$ and $V$.
+    -   We decide on a grid what $\lambda_U$ and $\lambda_V$ can take on
+        -   For every combination we compute the ridge regression
+            solution and our solutions will be as many as grid points.
+            We then compare them which does the best
+
+-   Complexity of $U$ and $V$ is controlled separately from $K$
+
+    -   By choosing large values for $\lambda_U, \lambda_U$ we are
+        forcing smaller values in $U$ and $V$, tend to $0$ as $\lambda$s
+        get bigger
+
+-   Continuous regularization parameters allow smooth control over model
+    complexity (effective degrees of freedom)
+
+-   Computationally more stable updates in ALS
+
+-   Enables use of larger $K$ without overfitting
+
+    -   allows for more complex models
+
+## Regularized ALS: Update Rules
+
+| **Update for user** $i$ (fixing $V$)
+| We are considering $u$ as the coefficient and is of form
+| 
+
+$$
+u_i = (V^\top_{W_i}V_{W_i} + \lambda_UI_K)^{-1} V_{W_i}^\top r_{W_i}
+$$
+
+| Just like plain ridge regression
+| 
+| **Update for movie** $m$ (fixing $U$)
+
+$$
+v_m = (U_{W_m}^\top U_{W_m} + \lambda_V I_K)^{-1}U_{W_m}^\top r_{W_m}
+$$
+
+| Where $r_{W_m}$ contains ratings of movie $m$ by users in $W_m$
+
+## Connection to Ridge Regression
+
+| Standard ridge regression:
+
+$$
+\hat{\beta}= (X^\top X + \lambda I)^{-1}X^\top y
+$$
+
+| Regularized ALS updates have identical form
+
+## Choosing Regularization Parameters
+
+| **Cross-validation approach**
+
+1.  split data into training and validation sets
+
+2.  Grid search over $(\lambda_U, \lambda_V)$
+
+3.  Run ALS on training set for each $\lambda$
+
+4.  Evaluate RMSE on validation set
+
+5.  Choose $(\lambda_U, \lambda_V)$ with lowest validation RMSE
+
+## Analyzing the Latent Factors
+
+-   Movie factors $V$: Each row $v_m$ is movie is a $K$ dimensional
+    vector
+
+-   User factors $U$: Each row $u_i$ is a $K$-dimensional vector
+
+| Answers:
+| - which movies are similar
+| - which users have similar preferences
+| - Can we find groups/clusters of movies or users
+
+### Measuring Similarity
+
+| We are taking the Euclidean norm
+| Distance between users $i$ and $j$:
+
+$$
+d(u_i, u_j) = \| u_i - u_j \|_2 \sqrt{\sum_{k=1}^K(u_{ik} - u_{jk})^2}
+$$
+
+| Cosine similarity between users $i$ and $j$:
+
+$$
+\text{sim}(u_i, u_j) = \frac{u_i \cdot u_j}{\|u_i \| \ \|u_j\|}
+$$
+
+### Clustering Movies or Users
+
+| Rows of $V$ (movies) or $U$ (users) can be clustered using standard clustering algorithms.
+
+-   Identify groups of similar movies based on latent factors.
+
+-   Identify groups of users with similar preferences.
+
+-   Cluster centers can be interpreted as “prototypical” movies/users.
+
+-   Cluster meta-data (e.g., genres or user demographics) can be
+    analyzed for insights.
+
+-   New movies/users can be assigned to clusters based on meta-data.
+
+    -   Based on other information from clusters of other users or
+        movies we can use that info to recommend to new users that we
+        have not recorded yet
+
+-   Identifying highest $V_{u_i}^\top$ for every user can be
+    computationally expensive. Replace $V$ with movie cluster centers
+    and choose one at random from the selected cluster.
+
+    -   One way we can do this not using each movie but use
+        "prototypical" movies/users. We can recommend using cluster
+        level instead of individual recommendations
+
+### How many Clusters?
+
+-   Choosing number of clusters is a model selection problem
+
+-   Could be chosen based on domain knowledge (e.g., known genres)
+
+    -   We could trial and error to test what number of clusters are
+        best. But there may be too many clusters.
+
+-   Could be chosen according to business needs (e.g., number of user
+    segments)
+
+### Output Ratings between 1 and 5
+
+-   Although ratings are between 1 and 5, our model can predict values
+    outside this range.
+
+-   In practice, we can clip predictions to be within valid range:
+
+$$
+\hat{r}_{mi}^{\text{clipped}} = \min(\max(\hat{r}_{mi}, 1), 5)
+$$
+
+|         This ensures that the negative values will be clipped to one. And values that go above 5 gets bounded by 5
+
+-   Alternatively, we can map predictions to valid range (element-wise):
+    $h(x) = \frac{1}{1+e^{-x}}$
+
+$$
+\min_{U,V} \| R-h (VU^\top) \|_F^2 = \sum_{m,i}I_{mi}(r_{mi} - h(v_m u_i^\top))^2
+$$
+
+|         The $\hat{r}_{mi}$ will get mapped between 0 and 1 because of $h(x)$
+
+# Lecture 10-11 Mathematical Programming
+
+Mathematical Programming in Data Science
+
+-   Data science is often about finding the best solution to a problem.
+
+-   Mathematical programming/optimization is a research area for
+    formulating and solving such problems.
+
+-   Key components of a mathematical programming problem:
+
+-   Objective Function: a quantity to be maximized or minimized.
+
+-   defines what “best” means (e.g., profit, cost, error)
+
+-   Decision Variables: one or more variables that determine the
+    outcome.
+
+-   e.g., quantity of products to produce, parameters of a model
+
+-   Constraints: restrictions that qualify possible solutions.
+
+-   e.g., resource capacity, time
+
+## Ex: OLS as Unconstrained optimization
+
+| OLS finds the best-fitting line to minimize $L^2$ norm of residuals:
+
+$$
+\min_{\beta_0, \beta_1} \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2 = \min_\beta \| y - \mathbf{x} \mathbf{\beta} \|_2^2
+$$
+
+| Where data is $(y_i, x_i)$ and $i=1, \ldots, n$
+
+-   Objective function
+    $\| \mathbf{y} - \mathbf{X} \mathbf{\beta} \|_2^2 (L^2$-norm of
+    errors)
+
+-   Decision variables: $\mathbf{\beta} = (\beta_0, \beta_1)'$
+
+-   Constraints: None($\beta_1, \beta_1$ can take any real values)
+
+-   OLS is an unconstrained optimization problem
+
+## An Alt Objective FUnction: Median Regression
+
+| What if objective function is a 1-norm, $\|v\|_1$?
+| We can change the norm so that the sum isnt
+
+$$
+\min_\beta \| \mathbf{y} - \mathbf{X} \mathbf{\beta} \|_1 = \min_{\beta_0, \beta_1}\sum_{i=1}^n | y_i - \beta_0 - \beta_1 x_i|
+$$
+
+| If the norm is infinity that is equiv to taking the norm of the i vector and taking the maximum over i.
+| $\| v \|_\infty = \max_i |v_i|$ or $L^p$-norm
+
+$$
+\|v\|_p = \left(\sum_{i=1}^d |v_i|^p \right)^{1/p}
+$$
+
+| Why is the infinity norm like that? If the $p$ gets larger and larger, approaching infinity, and take the $1/p$ root. The sum will be dominated by the largest element which gets raised to the largest power. Then that's why it is equal to the maximum element in $v$
+| 
+
+## OLS vs Median Regression
+
+| If we define regression problems that minimize the $L^p$ norm, if we take the 1 norm it is called the Median Regression
+| So, minimizing the $L^1$ norm in regression is called median regression.
+| 
+| In the simplest case, there are no predictors (estimating a constant)
+| $\min_\beta \sum_{i=1}^n |y_i - \beta|$
+| Then the solution is $\beta = \text{median}(y_1, \ldots, y_n)$
+| 
+| With OLS
+| $\min_{\beta}\sum(y_i - \beta)^2$
+| Then the solution is $\beta = \text{mean}(y)$
+| 
+| In full regression:
+| $\min_{\beta_0, \beta_1} \sum |y_i - \beta_0 - \beta_1 x_i |$
+| 
+| the fitted lines satisfies: The median of the residuals is zero
+| and more generally: the fitted line gives the conditional median of $Y|X$
+
+![OLSVSMEDIAN.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/OLSVSMEDIAN.png)
+
+| It is also including the outlier (the x)
+| We know from the characterization of the true norm, when it is squared it will have more leverage and influence our fit more.
+| 
+| We can see this looking at the grey points, and we see L1 (Median) is following them closely. Whereas, L2 (OLS) is trying to incorporate the outlier more, and Linf is most influenced by the outlier.
+| 
+
+$$
+\begin{aligned}
+OLS&: \min_\beta \|\mathbf{y} - \mathbf{X}\beta \|_2
+\\
+median&: \min_\beta \| \ldots \|_1
+\\
+Linf&: \min_\beta \| \ldots \|_\infty 
+\\
+&: \min_\beta(\max_i (|\sum_i|))
+\end{aligned}
+$$
+
+| The three regression objectives
+
+$$
+\begin{aligned}
+L^2(OLS)&: \min_\beta \sum_{i=1}^n (y_i - x_i^\top \beta )^2
+\\
+L^1 (median) &: \min_\beta \sum_{i=1}^n | y_i - x_i^\top \beta|
+\\
+L^\infty (Linf) &: \min_\beta \max_i | y_i - x_i^\top \beta | 
+\\
+\end{aligned}
+$$
+
+| In OLS, the residuals get huge weight since errors are squared. So OLS is strongly pulled toward outliers.
+| 
+| In median regression the outliers have less influence since errors grow linearly.
+| 
+| In minimax regression, it minimizes $\max_i | \text{residual}_i |$ so it tries to make the worst residual as small as possible.
+| 
+| Linf is saying choose the $\beta$s that minimize this value
+| 
+| The distance from the data points to the purple line we see that because Linf regression is trying to minimize the *worst* error, the distance to the line including the data labeled x is smaller than that distance.
+| - It tries to make the worst residual as small as possible
+| - It tries to balance the data points
+
+## Objective Function and Norms
+
+-   $L^1$ is robust to extreme points
+
+-   $L^\infty$ is more sensitive to extreme points
+
+-   $\to L^\infty$ - regression tries to minimize the maximum error
+
+-   e.g., minimize
+
+-   useful if you want to promise equally distributed service, e.g., you
+    are contracted to optimize waiting times between callers so that the
+    customer that is abnormally waiting the longest (the outlier) is not
+    going to have so much of a wait difference compared to the rest
+
+-   $L^2$ is a compromise between the two
+
+Choice of objective function is crucial in defining an optimization
+problem
+
+-   Changes the meaning of what is the “best”
+
+-   Changing the objective function leads to different solutions
+
+### What about Constraints?
+
+| What if we add constraints on $\beta$?
+
+-   $\beta_0 = 0$: line must pass through the origin
+
+-   $\beta_1 \ge 0$: only consider non-negative sloped line
+
+-   ex: we are modeling an organism growth and we know that it does not
+    shrink. If we get a $\beta < 0$ then we know that it is just an
+    artifact of our data so we would want to add this constraint to
+    avoid that artifact.
+
+-   $\| \beta \| \le c$: means only consider lines with small
+    coefficients
+
+-   $\| \beta \|_1 \le c$: Lasso constraint
+
+-   $\| \beta \|_2 \le c$: Ridge Constraint
+
+-   $\| \beta \|_\infty \le c$: coefficients are bounded by $c$
+
+## Specifying constrained optimization problems
+
+-   OLS with $\beta_0 = 0$ constraint can be written as
+
+$$
+\min_\beta \|\mathbf{y} - \mathbf{X} \beta \|_2^2 \text{ subject to } \beta_0 = 0
+$$
+
+-   Median regression with $\beta_1 \ge 0$ constraint can be written as
+
+$$
+\min_\beta \|\mathbf{y} - \mathbf{X} \beta \|_1 \text{ subject to } \beta_1 \ge 0
+$$
+
+-   OLS with lasso constraint $\|\beta\|_1 \le c$ can be written as
+
+$$
+\min_\beta \|\mathbf{y} - \mathbf{X} \beta \|_2^2 \text{ subject to } \| \beta_1 \| \le c
+$$
+
+### PCA as optimization
+
+| For centered data (all the means have been removed) matrix $X \in \mathbb{R}^{n \times p}$
+| 
+| First PC loading vector $v_1$ can be obtained by solving,
+| 
+
+$$
+\begin{aligned}
+\max_{v_1} v_1^\top X^\top X v_1,
+\\
+\text{subject to } v_1^\top v_1 = 1 \text{ (length constraint)}
+\end{aligned}
+$$
+
+| The first line is a scalar $v_1^\top X^\top X_{v_1}$. The length constraint is constrained at one. That constraint gives us the maximum length of $v$ and that $v$ is rotating the data matrix
+
+| Second PC loading vector $v_2$ can be obtained by solving
+
+$$
+\begin{aligned}
+\max_{v_2} \ &v_2^\top X^\top X v_2,
+\\
+\text{subject to } &v_2^\top v_2 = 1 \text{ (length constraint)}
+\\
+&v_2^\top v_1 = 0 \text{ (orthogonality constraint)}
+\end{aligned}
+$$
+
+| Maximizing variance in this direction
+| Solving we get the direction of $v_2$
+| 
+| The $k$-th PC loading vector $v_k$ can be obtained by solving,
+
+$$
+\begin{aligned}
+\max_{v_k} \ &v_k^\top X^\top X v_k,
+\\
+\text{subject to } &v_k^\top v_k = 1 \text{ (length constraint)}
+\\
+&v_j^\top v_k = 0, j = 1, \ldots k-1 \text{ (orthogonality constraint)}
+\end{aligned}
+$$
+
+| Connection to SVD of $X = U \Sigma V^\top$:
+| 
+| That transpose of the $U\Sigma V^\top$ would give us
+
+$$
+nS = X'X = (U \Sigma V')' (U\Sigma V') = V\Sigma^2 V'
+$$
+
+| $n$ times the sample variance ($S$)
+| 
+| Taking the col of $V$ we get PC directions, and the diagonal matrix has singular values ordered largest to smallest with rank $r$.
+| The PC directions coincide with the SVD.
+| 
+| Thus, $v_k$ is the $k$-th right singular vector of $X$ corresponding to the $k$-th largest singular value $\sigma_k$
+| 
+| Notes:
+| Its goal is to find direction $v$ where projected data has maximum variance
+| 
+| The projection: $Xv$
+| and the variance of projection: $Var(Xv) = \frac{1}{n}v^\top X^\top Xv$
+| PCA solves $\max_v v^\top X v$ and is subject to $v^\top v = 1$
+| 
+| The solution is $v_k = k$th eigenvector of $X^\top X$ with eigenvalues $\lambda_k$
+| 
+| Computing $X^\top X$ we get
+
+$$
+\begin{aligned}
+X^\top X &= (U \Sigma V^\top)^\top (U \Sigma V^\top)
+\\
+\text{Transpose:}
+\\
+&= V\Sigma^\top \underbrace{U^\top U}_{=I} \Sigma V^\top
+\\
+&= V\Sigma^2 V^\top
+\end{aligned}
+$$
+
+| Compare with eigen decomp
+
+$$
+X^\top X = V \Lambda V^\top
+$$
+
+| So:
+| Eigenvectors:
+| $v_k = k$th column of $V$
+| 
+| Eigenvalues:
+| $\lambda_k = \sigma^2_k$
+| 
+| The sample covariance matrix is:
+
+$$
+S = \frac{1}{n} X^\top X
+$$
+
+| So:
+
+$$
+S = V\frac{\Sigma^2}{n} V^\top
+$$
+
+| Therefore: Eigenvalues of covariance matrix:
+
+$$
+\frac{\sigma^2_k}{n}
+$$
+
+| So the PCA directions: $v_k =k$th right singular vector of $X$
+| 
+| The PC scores: $X v_k = \sigma_k u_k$
+| 
+| Variance explained: $\sigma_k^2 / n$
+| 
+| Geometric interpretation:
+| SVD:
+| Rotates data so axes align with directions of variance.
+| 
+| PCA:
+| Finds those same axes.
+| 
+| So they are identical
+| PCA directions = right singular vectors of $X$
+
+## General Mathematical Programming/Optmization
+
+| **Definition**
+| has the form
+
+$$
+\begin{aligned}
+\mathrm{minimize}_x \quad f_0(x)
+\\
+\text{subject to} \quad f_1(x) \le b_i, i = 1,\ldots, m
+\end{aligned}
+$$
+
+-   Optimization variable: $x = (x_1, \ldots, x_n)$
+
+-   Objective function: $f_0: \mathbb{R}^n \to \mathbb{R}$
+
+-   Constraints: $f_i : \mathbb{R}^n \to \mathbb{R}, i = 1, \ldots, m$
+
+-   Constraint limits/bounds: $b_1, \ldots , b_m$
+
+| Each of these functions also take the $x$ value and gives you the scalar value, and we use that scalar value as our restraint
+| 
+| A vector $x^\star$ is optimal for the proble any $z$ with $f_1 (z) \le b_m$ we have
+
+$$
+f_0 (x^\star) \le f_0(z)
+$$
+
+$$
+\begin{aligned}
+f_1(x^\star) &\le b_1, &&f_1(z) \le b_1
+\\
+f_2 (x^\star) &\le b_2, &&f_2(z) \le b_2
+\\
+&\vdots  && \qquad \vdots
+\\
+f_m (x^\star) & \le b_m, && f_m (z) \le b_m
+\end{aligned}
+$$
+
+| Where
+| $x = (x_1, \ldots, x_n) \to$ decision variables
+| $f_0(x) \to$ objective function (what you want to minimize)
+| $f_i(x) \to$ constraint functions
+| $b_i \to$ constraint limits
+| Each function outputs a scalar
+| 
+| So,
+| input $\to$ vector $x$
+| output $\to$ number
+| 
+| We are only allowing $x$ where we satisfy $f_i(x) \le b_i$
+| These are called feasible points
+| The set of all feasible points is called feasible region.
+| 
+| It qualifies as a candidate point and it also has to qualify in terms of the constraints
+| 
+| Ex:
+
+![LPProblemEx.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/LPProblemEx.png)
+
+| All the solutions to $x_1 + x_2 = 2$ will fall on the line where the arrow is pointing on the left graph
+| 
+| If $x_1 + x_2 = 4$ then it will fall on the line next to it (the middle line)
+| 
+| These lines are parallel and they are gradually shifting to the right, as we increase the objective value.
+| 
+| When there are no constraints
+| 
+| **on the right graph**
+| 
+| With the constraint $x_2 - x_1 \le 1$ we first graph the line where $x_2 - x_1 = 1$ and then the solutions will be below that.
+| 
+| Similarly with $x_1 + 6x_2 \le 15$ we graph the line where $x_1 + 6x_2 = 15$ then the solutions will be below that
+| 
+| and so on
+
+## Nutrition Problem
+
+| Pick ingredients to fulfill nutritional requirements while minimizing cost
+
+| Food | Carrot, Raw | White Cabbage, Raw | Cucumber, Pickled | Required |
+|---------------|---------------|---------------|---------------|---------------|
+| Vitamin A (mg /kg) | 35 | 0.5 | 0.5 | 0.5 mg |
+| Vitamin C (mg/kg) | 60 | 300 | 10 | 15 mg |
+| Dietary Fiber (g/kg) | 30 | 20 | 10 | 4 g |
+| price (\$/kg) | 0.75 | 0.5 | 0.15 | \- |
+
+-   Variables: $x_1$ (carrot), $x_2$ (cabbage), and $x_3$ (cucumber)
+
+-   Objective (cost): $0.75x_1 + 0.5x_2 + 0.15x_3$
+
+-   Vitamin A: $35x_1 + 0.5x_2 + 0.5x_3 \ge 0.5$
+
+-   Vitamin C: $60x_1 + 300x_2 + 10x_3 \ge 15$
+
+-   Fiber: $30x_1 + 20x_2 + 10x_3 \ge 4$
+
+| **Nutrition Problem Matrix Form**:
+
+$$
+\begin{aligned}
+\text{minimize} \quad & 0.75x_1 + 0.5x_2 + 0.15x_3
+\\
+\text{subject to} \quad & x_1 \ge 0, x_2 \ge 0, x_3 \ge 0
+\\
+&35x_1 + 0.5x_2 + 0.5x_3 \ge 0.5
+\\
+& 60x_1 + 300x_2 + 10x_3 \ge 15
+\\
+& 30x_1 + 20x_2 + 10x_3 \ge 4
+\end{aligned}
+$$
+
+| We can't have negative items
+| 
+| Define matrix $A$ and $b$ such that
+| 
+| $\text{minimize}_x c'x$ subject to $Ax \le b$
+
+$$
+\underbrace{\begin{pmatrix}
+35 & 0.5 & 0.5 
+\\
+60 & 300 & 10
+\\
+30 & 20 & 10
+\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}
+x_1
+\\
+x_2
+\\
+x_3
+\end{pmatrix}}_{\mathbf{x}}
+\ge 
+\underbrace{\begin{pmatrix}
+0.5
+\\
+15
+\\
+4
+\end{pmatrix}}_{\mathbf{b}}
+$$
+
+$$
+- \underbrace{\begin{pmatrix}
+1 &0 & 0
+\\
+0 & 1 & 0
+\\
+0 & 0 & 1
+\\
+35 & 0.5 & 0.5 
+\\
+60 & 300 & 10
+\\
+30 & 20 & 10
+\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}
+x_1
+\\
+x_2
+\\
+x_3
+\end{pmatrix}}_{\mathbf{x}}
+\ge -
+\underbrace{\begin{pmatrix}
+0
+\\
+0
+\\
+0
+\\
+0.5
+\\
+15
+\\
+4
+\end{pmatrix}}_{\mathbf{b}}
+$$
+
+| We want to reverse the sign so we mult by negative and use the negative identity matrix to multiply both sides: $-I A\mathbf{x} \le -I \mathbf{b}$
+
+## Standard Form of LP
+
+| A linear program can be written in the following standard form
+
+$$
+\begin{aligned}
+\text{Maximize the value of} \qquad & \mathbf{c}^\top \mathbf{x}
+\\
+\text{among all vectors } \mathbf{x} \in \mathbb{R}^n \text{ satisfying } \qquad & A \mathbf{x} \le \mathbf{b}
+\end{aligned}
+$$
+
+| Where $A$ is a given $m \times n$ real matrix and $\mathbf{c} \in \mathbb{R}^n, \mathbf{b} \in \mathbb{R}^m$ are given vectors. Here inequality holds for two vectors of equal length iff it holds componentwise
+|
+| Any vector $\mathbf{x} \in \mathbb{R}^n$ satisfying all constraints of a given linear program is a **feasible solution**. Each $\mathbf{x}^* \in \mathbb{R}^n$ that gives the maximum possible value of $\mathbf{c}^\top \mathbf{x}$ among all feasible $\mathbf{x}$ is called an **optimal solution**, or optimum for short
+
+## General form of LP
+
+$$
+\begin{aligned}
+\text{Maximize the value of} \qquad & \mathbf{c}^\top \mathbf{x}
+\\
+\text{among all vectors } \mathbf{x} \in \mathbb{R}^n \text{ satisfying } \qquad & A \mathbf{x} \le \mathbf{b}
+\\
+\text{maximize} \quad & \mathbf{c}^\top \mathbf{x} = c_1 x_1 + c_2 x_2 + \ldots + c_n x_n
+\\
+\text{subject to} \quad & a_{11}x_1 + a_{12}x_2 + \ldots + a_{1n}x_n \ge b_1
+\\
+&a_{21}x_1 + a_{22}x_2 + \ldots + a_{2n}x_n \ge b_2
+\\
+\vdots
+\\
+& a_{m1}x_1 + a_{m2}x_2 + \ldots + a_{mn}x_n \ge b_m
+\end{aligned}
+$$
+
+### Example: Linear Program in cvxpy 
+
+
+```{python, eval=FALSE}
+import cvxpy as cp
+
+# Decision variables
+x = cp.Variable(3, nonneg=True)
+c = np.array([0.75, 0.5, 0.15])
+A = np.array([
+      [35, 0.5, 0.5],
+      [60, 300, 10],
+      [30, 20, 10],
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ])
+b = np.array([0.5, 15, 4, 0, 0, 0])
+
+objective = cp.Minimize(0.75 * x[0] + 0.5 * x[1] + 0.15 * x[2])
+constraints = [ -A @ x <= -b ]
+
+problem = cp.Problem(objective, constraints)
+problem.solve(verbose=False);
+```
+
+$$
+\text{minimize}_x \quad \mathbf{c}^\top \mathbf{x} \text{ subject to } -A\mathbf{x} \le - \mathbf{b}, \mathbf{x} \ge 0
+$$
+
+### Linear Programming Exception Cases
+
+- When a linear program has no feasible solutions, it is called **infeasible**
+
+- When a linear program has feasible solutions but can be arbitrarily large in value, it is called **unbounded**
+
+- When a linear program hsa feasible solutions and an optimal solution, but the optimal solution is not unique, it is called **degenerate**
+
+## Convex Optimization Problem
+
+| Linear Programming problem:
+| Optimization problem is called a *linear program* if the objective and constraint functions $f_0, \ldots, f_m$ are linear, i.e., satisfy
+
+$$
+f_1(\alpha x + \beta y) = \alpha f_i(x) + \beta f_i(y)
+$$
+
+| for all $x,y \in \mathbb{R}^n$ and all $\alpha, \beta \in \mathbb{R}$
+|
+| Convex Optimization Problem
+| A *convex optimization* problem is one in which the objective and constraint functions are convex, which means they satisfy the following inequality:
+
+$$
+f_i (\alpha x + \beta y) \le \alpha f_i(x) + \beta f_i(y)
+$$
+
+| for all $x,y \in \mathbb{R}^n$ and all $\alpha, \beta \in \mathbb{R}$ with $\alpha + \beta = 1, \alpha \ge 0, \beta \ge 0$
+
+
+## Part 2
+
+## Example Optimization Problem: Internet Ads
+
+| Suppose we are an advertising agency and want to optimize ad scheduling over $T$ time slots
+
+-   Ads/advertisers: $a=1,\ldots, A$ (toal of $A$ ads)
+
+-   Timeslots: $t = 1,\ldots, T$ (up to $T$ time slots)
+
+-   Site visitors: $v_t$ in time slot $t$
+
+-   Ads displayed: $d_{at} \ge 0$ is ad $a$ displayed in period $t$
+
+    -   Number of times ad $a$ is shown in time slot $t$
+    -   Our decision variable, we choose this
+    -   Ex: $d_{2,5} = 100$ means Ad 2 was shown 100 times in slot 5
+
+| Our constraints are
+
+-   Visitor constraint: $\sum_a d_{at} \le v_t$ (at most $v_t$ displays)
+    -   We want to display ads but no exceed the amount of visitors we
+        have
+-   Contractual constraint: $\sum_t d_{at} \ge c_a$ (at least $c_a$
+    displays)
+    -   We need to have a certain amount of ads to display
+-   Our goal is to choose $d_{at}$
+
+### Cicks and Revenue
+
+-   Number of clicks: $k_{at}$ on ad $a$ in period $t$
+
+    -   Our expected number of clicks
+
+-   Click model: $k_{at} = p_{at} d_{at}$, where
+
+-   Click probability $p_{at} \in [0,1]$ is for ad $a$ in time $t$
+
+    -   The probability that a single display results in a click
+    -   $p_{2,5} = 0.03$ would mean Ad 2 at time slot 5 has a 3% chance
+        of click per display
+
+-   Ad revenue: $s_a$ from ad $a$ where one click pays $r_a$, up to
+    budget $b_a$
+
+$$
+s_a = \min \left \{ r_a \sum_t k_{at}, b_a\right\} = \left \{ r_a \sum_t p_{at} d_{at}, b_a \right \}
+$$
+
+-   What do we want to optimize?
+    -   We want to maximize total revenue, $s_a$, subject to visitor and
+        contractual constraints
+-   What shape is $s_a$ as a function of $d_{at}$?
+    -   When $d_{at}$ is small, the $s_a$ is a linear function but when
+        $r_a \sum_i p_{at} d_{at} \ge b_a$ we have $s_a = b_a$ since we
+        are taking the smaller of the two.
+    -   $s_a$ is a piecewise linear concave function
+
+### Define Ad Optimization Problem
+
+-   Objective: maximize total revenue: $\sum_a s_a,$ where
+    $s_a = \min \{r_a \sum_t k_{at}, b_a \}$
+
+-   Decision variables: $d_{at}$ for all $a$ and $t$
+
+-   Constraints:
+
+    -   Non-negativity: $d_{at} \ge 0$ for all $a$ and $t$
+    -   Visitor Limit: $\sum_a d_{at} \le v_t$ for all $t$
+    -   Contractual obligations: $\sum_t d_{at} \ge c_a$ for all $a$
+
+-   Parameters:
+
+    -   $c_a, r_a, b_a$: contracted impr, revenue per click, and budget
+        for ad $a$.
+    -   $p_{at}$: click probability for ad $a$ in time $t$
+    -   $v_t$ number of visitors in time slot $t$
+
+### Ad Optimization
+
+| We choose displays $d_{at}$ to maximize revenue, i.e., we solve
+
+$$
+\begin{aligned}
+\text{maximize}_{d_{at}} &\sum_a s_a
+\\ 
+\text{subject to } & d_{at} \ge 0 \quad \text{(non-negative displays)}
+\\
+&\sum_a d_{at} \le v_t \quad \text{(limited visitors to site)}
+\\
+&\sum_t d_{at} \ge c_a \quad \text{(contractual obligations)}
+\end{aligned}
+$$
+
+| So we then generate synthetic data for our ad optimization problem: in Python we would do
+
+```{python, eval=FALSE}
+import numpy as np
+
+np.random.seed(30)
+A = 3  # Number of ads
+T = 24  # Number of time slots
+SCALE = 10000
+
+## Website visitors and ad parameters
+
+# Probability of click: p_{at} in R^{AxT}
+P = 0.05 * np.random.uniform(size=(A, T))
+
+# Visitors over time: v_t in R^T
+v = np.sin(np.linspace(-2 * np.pi / 2, 2 * np.pi - 2 * np.pi / 2, T)) * SCALE
+v += -np.min(v) + SCALE
+
+## Ad parameters: b_a, c_a, r_a for all ads a
+
+# Budget for ads: b_a
+b = np.random.lognormal(mean=8, size=(A,)) + 10000
+b = 1000 * np.round(b / 1000)
+
+# Contracted impressions: c_a in R^A
+c = np.random.uniform(size=A)
+c *= 0.9 * v.sum() / c.sum()
+c = 1000 * np.round(c / 1000)
+
+# Revenue per click: r_a in R^A
+r = np.random.lognormal(mean=0.0, sigma=0.5, size=A)
+```
+
+![AdProblem1.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/AdProblem1.png)
+
+| Solve the ad optimization problem
+
+```{python, eval=FALSE}
+# Form and solve the optimal advertising problem (maximize sum_a s_a)
+import cvxpy as cp
+D = cp.Variable((A, T))  # D_{a,t}
+s = []
+for a in range(A):
+    clicks_a = cp.sum(cp.multiply(P[a, :], D[a, :]))  # Sigma_t p_{a,t} d_{a,t}
+    s.append(cp.minimum(r[a] * clicks_a, b[a]))       # s_a = min{ r_a * clicks_a, b_a }
+
+prob = cp.Problem(
+    cp.Maximize(cp.sum(s)),
+    [
+        D >= 0,                              # non-negative displays
+        cp.sum(D, axis=0) <= v,              # Sigma_a d_{a,t} <= v_t
+        cp.sum(D, axis=1) >= c,              # Sigma_t d_{a,t} >= c_a
+    ],
+)
+prob.solve();
+
+Solve the ad optimization problem
+
+# Form and solve the optimal advertising problem (maximize sum_a s_a)
+import cvxpy as cp
+
+D = cp.Variable((A, T))  # D_{a,t}
+s = []
+for a in range(A):
+    clicks_a = cp.sum(cp.multiply(P[a, :], D[a, :]))  # Sigma_t p_{a,t} d_{a,t}
+    s.append(cp.minimum(r[a] * clicks_a, b[a]))       # s_a = min{ r_a * clicks_a, b_a }
+
+prob = cp.Problem(
+    cp.Maximize(cp.sum(s)),
+    [
+        D >= 0,                              # non-negative displays
+        cp.sum(D, axis=0) <= v,              # Sigma_a d_{a,t} <= v_t
+        cp.sum(D, axis=1) >= c,              # Sigma_t d_{a,t} >= c_a
+    ],
+)
+prob.solve();
+```
+
+![AdProblem2.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/AdProblem2.png)
+
+### Check Constraints and Total Revenue
+
+```{python, eval=FALSE}
+# Check constraints
+displays = D.value
+print("Check non-negative displays (D >= 0):", np.all(displays >= 0))
+print("Check limited visitors to site (Sigma_a d_{a,t} <= v):", np.all(displays.sum(axis=0) <= v + 1e-5))
+print("Check contractual obligations (Sigma_t d_{a,t} >= c):", np.all(displays.sum(axis=1) >= c - 1e-5))
+print("Check if total revenue is within budgets:", all(
+    r[a] * (P[a, :] @ displays[a, :]) <= b[a] + 1e-5 for a in range(A)
+))
+```
+
+| Check non-negative displays $(D >= 0):$ True
+| Check limited visitors to site $(\Sigma_t \ d_{a,t} \le v)$: True
+| Check contractual obligations $(\Sigma_t d_{a,t} \ge c)$: True
+| Check if total revenue is within budgets: True
+
+```{python, eval=FALSE}
+total_revenue = prob.value
+print("Total Revenue Achieved: $", round(total_revenue, 2))
+```
+
+| Total Revenue Achieved: \$13514.0
+
+## Optimization Algorithms: Gradient Descent
+
+### Direction of Function Decrease
+
+| Find $x^*$ that minimize function $f(x)$:
+
+$$
+x^* = \arg \min_x f(x)
+$$
+
+-   Starting at $x=a$, is minimum to left or right?
+    -   Depends on looking at the derivative, if positive the min is on
+        the left. If negative then min is to the right
+-   Starting at $x=a$, does $f(x)$ *decreases* to left or right?
+    -   function decreases in opposite direction of derivative
+-   Repeatedly decrease $f(x)$ by adjusting $x$
+    -   Gradient descent
+-   When $f(x)$ stops decreasing ($x$ converges to a point), stop
+    -   When $f'(x) \approx 0$
+-   How to determine the direction of function decrease?
+    -   Use the gradient
+
+## Univariate Convex Function
+
+| Different convex function $g(x)$ satisfies
+
+$$
+g(x) \ge g(a) + g'(a) (x-a)
+$$
+
+- $g(x)$ is the actual value of the function at point $x$
+  - the height of the convex function at $x$
+  
+- $g(a)$ is the function value at point $a$
+  - the tangent plane/line at $a$
+
+- $\nabla g(a)$ or $g'(a)$ is the gradient vector at $a$
+  - points at the direction of the steepest increase of the function
+  
+- $x-a$ is the vector pointing from $a$ to $x$
+  - the displacement or distance vector in our input space
+  
+- $\nabla g(a) (x-a)$ is the dot product between the gradient and the displacement vector
+  - measures how much the function is expected to increase along the direction from $a$ to $x$, based on the tangent at $a$
+  - In 1D: just slope $\times$ distance $\to$ the linear estimate of function change.
+  - In nD: projects the gradient onto the displacement vector $\to$ linear approximation of change.
+
+- $g(a) + g'(a) (x-a)$ is a first order linear approximaftion of $g$ at $x$ using the tangent line at $a$
+  - "If I only know the slope at $a$, how high would I estimate the function at $x$?"
+
+- $g(x) \ge g(a) + g'(a) (x-a)$ is a convex function: meaning that the actual function is always at least as high as its tangent plane
+  - the tangent line or plane is always under the function and never above. It acts as the floor to the actual function which we can use to estimate how high the actual function is at a certain point.
+
+| 
+| For any valid $x$ and $a$ in $\mathbb{R}$
+
+![Lecture11ConvexFunc.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/Lecture11ConvexFunc.png)
+
+### Descent Direction
+
+| Differentiable convex function $g(x)$ satisfies
+
+$$
+g(x) \ge g(a) + g'(a)(x-a),
+$$
+
+| for any valid $x$ and $a$ in $\mathbb{R}$
+| The tangent line at point $a$ is always bellow the function
+| If $g''(x) \ge 0$ for all $x$ then it is convex
+| 
+| In other words, it is a function whose graph always lies above its tangent lines and whose shape curves upward like a bowl
+
+-   Starting at point $a$, find $b$ decreases $f:$ i.e.,
+
+$$
+f(a) - f(b) \ge 0
+$$
+
+-   For a convex function $f$, show that $b$ satisfies
+
+$$
+f'(a)(b-a) \le 0
+$$
+
+### Example: Univariate Quadratic Function
+
+| How do you satisfy $f'(a)(b-a) \le 0$?
+
+-   Case 1: if slope $f'(a) < 0$, we need $b>a$: i.e., move right
+
+-   Case 2: if slope is $f'(a) > 0$ we need $b < a$: i.e., move left
+
+-   Case 3: if slope is $f'(a) = 0$, we are at the minimum
+
+| An iterative algorithm to find the minimum:
+
+-   $b \leftarrow a - f'(a)$ is a possibility, but could overshoot
+
+-   A small enough step size (aka learning rate) $\alpha$ works:
+
+$$
+b \leftarrow a - \alpha \cdot f'(a)
+$$
+
+### Ex 1: Univariate Quadratic Function
+
+```{python, eval=FALSE}
+def f(x): return (x+1)**2
+def fprime(x): return 2*(x+1)
+
+def find_minimum_1(func, slope, a = 2, step=0.1, max_iter=1000):
+    
+    for i in range(0, max_iter):
+        
+        # find next target point
+        b = a - step*slope(a)
+        
+        # set target point as the new starting point
+        a = b
+    
+    return b
+
+x = np.linspace(-10, 10, num=1000)
+xstar = find_minimum_1(f, fprime)
+
+print('  xstar  = %f, f(xstar) = %f' % (xstar, f(xstar)))
+```
+
+| `xstar - 1.00000, f(xtar) = 0.00000`
+| 
+| This is our minimum point.
+
+### Ex 2: Univariate Quadratic Function
+
+```{python, eval=FALSE}
+def g(x): return (x-3.2)**2 - x + 2.3
+def gprime(x): return 2*(x-3.2) - 1
+
+x = np.linspace(-3, 8, num=1000)
+xstar = find_minimum_1(g, gprime)
+
+print('  xstar  = %f, g(xstar) = %f' % (xstar, g(xstar)))
+```
+
+| `xstar = 3.700000, g(xstar) = -1.150000`
+| 
+| We have found the minimum point of $g(x)$
+
+## Improving Optimization Algorithm
+
+```{python, eval=FALSE}
+def find_minimum_2(func, slope, x0 = 2, rate=0.1, message=False):
+
+    assert(rate > 0 and rate < 1)
+
+    c = 0
+    for i in range(0, 1000):
+
+        # find next target point 
+        x1 = x0 - rate*slope(x0)
+        
+        if np.isclose(x1, x0, rtol=1e-5):
+            if message:
+                print('converged in %d iterations' % c)  # we assume we reach the minimum when we converge
+            return x1
+        
+        if func(x1) < func(x0): # func decreased
+            x0 = x1
+            c += 1
+        else:                   # func did not decrease
+            rate *= rate        # reduce step size
+    
+    print('warning: algorithm did not converge')
+    
+    return x1
+
+xstar = find_minimum_2(g, gprime, message=True) ## less number of loops
+g(xstar)
+```
+
+| `converged in 41 iterations`
+| `-1.1499999790850541`
+
+## Complexity vs. Running time
+
+| Algorithm complexity and running times are different concepts:
+
+```{python, eval=FALSE}
+%timeit -n10 -r10 find_minimum_1(g, gprime) ## faster running time 
+
+%timeit -n10 -r10 find_minimum_2(g, gprime) ## slower running time 
+```
+
+| `77.8 mus +- 1.66 mus per loop (mean +- std. dev. of 10 runs, 10 loops each)`
+| `405 mus +- 5.28 mus per loop (mean +- std. dev. of 10 runs, 10 loops each)`
+
+## Multivariate Convex Function
+
+| **First-Order Convexity Condition**
+| Let $f:D \to \mathbb{R}$ be continuously differentiable, where $D \subseteq \mathbb{R}^d$ is convex. Then $f$ is convex over $D$ iff
+
+$$
+f(\mathbf{y}) \ge f(\mathbf{x}) + \nabla f(\mathbf{x})^\top (\mathbf{y} - \mathbf{x} ), \quad \forall \mathbf{x} , \mathbf{y} \in D
+$$
+
+| Note that the right-hand side is the linear approximation to $f$ at $\mathbf{x}$ from Taylor's Theorem without the remainder
+
+| $f(y)$ is the under-estimator function and the right hand side is a line in one dimension but in higher dimensions it is a hyper plane
+| 
+| 
+| **Descent Direction and Directional Derivative**
+| Let $f: \mathbb{R}^d \to \mathbb{R}$ be continuously differentiable at $\mathbf{x}_0$. A vector $\mathbf{v}$ is a descent direction for $f$ at $\mathbf{x}_0$ if
+
+$$
+\frac{\partial f (\mathbf{x}_0)}{\partial \mathbf{v}} = \nabla f(\mathbf{x}_0)^\top \mathbf{v} < 0
+$$
+
+| that is, if the directional derivative of $f$ at $\mathbf{x}_0$ in the direction $\mathbf{v}$ is negative
+
+## Derivatives and Gradients
+
+### Directional Derivative and Gradient
+
+| Let $f: D\to \mathbb{R}$ where $D \subseteq \mathbb{R}^d$, let $\mathbf{x}_0 \in D$ be an interior point of $D$ and let $\mathbf{v} \in \mathbb{R}^d$ be a vector.
+| Assuming $f$ is continuously differentiable at $\mathbf{x}_0$, the directional derivative of $f$ at $\mathbf{x}_0$ in direction $\mathbf{v}$ is
+
+$$
+\frac{\partial f (\mathbf{x}_0)}{\partial \mathbf{v}} = \nabla f(\mathbf{x}_0)^\top \mathbf{v}
+$$
+
+| We see that this is the gradient direction (the direction where the function is increasing the fastest) and project it onto the unit vector $\mathbf{v}$. So we are measuring the component of the gradient by how aligned it is to the unit vector $\mathbf{v}$
+|
+| The directional derivative computes the component of the gradient along the direction $\mathbf{v}$, telling us how fast the function changes if we move in that direction
+|
+| This allows us to answer: "If I move in this direction how does the function change?"
+|
+| **Ex:**
+| In context to Stock optimization, we need to constrain our stock portfolio weights to 1. 
+| - weights must sum to 1
+| - parameters must stay on a constraint
+|
+| We check $\nabla f(x)^\top \mathbf{v}$ for all directions that stay feasible
+| 
+| So we can answer:
+| - "If I increase the asset weights in a certain direction, how does the risk change?"
+| - "How does the loss change if we change the parameters in a specific way?"
+
+![ContourPlot.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/ContourPlot.png)
+
+| It is a upward facing bowl (its top is open)
+| 
+| The red line is pointing to the positive direction and is the steepest increasing direction. The most decreasing direction would be that arrow flipped.
+
+| 
+| 
+
+## Gradient Descent Algorithm
+
+| **Direction of Steepest Descent**
+| Let $f: \mathbb{R}^d \to \mathbb{R}$ be continuously differentiable at $\mathbf{x}_0$. For any unit vector $\mathbf{v} \in \mathbb{R}^d$,
+
+$$
+\frac{\partial f(\mathbf{x}_0)}{\partial \mathbf{v}} \ge \frac{\partial f (\mathbf{x}_0)}{\partial \mathbf{v}^*}
+$$
+
+| This means that for any other unit vector $\mathbf{v}$ is going to be greater or equal to that along $\mathbf{v}^*$ .
+| So moving along $\mathbf{v}^*$ decreases $f$ the fastest.
+|
+| - The above inequality is basically saying the partial derivative w.r.t to $\mathbf{v}^*$ is always less than or equal to the partial deriv w.r.t $\mathbf{v}$. 
+| - The slope along $\mathbf{v}^*$ is the most negative slope
+| 
+| where
+
+$$
+\mathbf{v}^* = - \frac{\nabla f(\mathbf{x}_0)}{ \| \nabla f(\mathbf{x}_0 ) \|}
+$$
+
+| This is vanilla (default). The direction of the steepest descent. Where the maximum rate of decrease is $-\| \nabla f(x_0) \|$
+|
+| $v^*$ is the unit vector 
+| 
+| **Gradient Descent Algorithm**
+| Each iteration of gradient descent takes a step in the direction of the negative of the gradient:
+
+$$
+\mathbf{x}^{t+a} = \mathbf{x}^t - \alpha_t \nabla f (\mathbf{x}^t), \quad t = 0,1,2,\ldots
+$$
+
+| for a sequence of step sizes $\alpha_t > 0$. The algorithm is initialized with an initial guess $\mathbf{x}^0$
+| 
+
+## Example: Lasso Regression
+
+| The lasso can be written in Lagrangian (unconstrained form as):
+
+$$
+\text{minimize}_\beta \quad \frac{1}{2} \| \mathbf{y} - \mathbf{X} \beta \|_2^2 + \lambda \| \beta \|_1
+$$
+
+| where $\mathbf{y} \in \mathbb{R}^n$ is response, $\mathbf{X} \in \mathbb{R}^{n \times p}$ is design matrix, $\beta \in \mathbb{R}^p$ are coefficients, and $\lambda \ge 0$ is regularization parameter.
+| 
+|  The unconstrained Lagrangian form incorporates this constraint directly into the objective, making it easier to compute while preserving the regularization effect.
+| 
+| In constrained form
+
+$$
+\begin{aligned}
+\text{minimize}_\beta \quad &\frac{1}{2} \| \mathbf{y} - \mathbf{X} \beta \|_2^2
+\\
+\text{subject to} \quad &\|\beta\|_1 \le s
+\end{aligned}
+$$
+
+| Where $s \ge 0$ controls the amount of regularization
+| 
+| This form is more intuitive to control since $\lambda$ depends on the scale of $\mathbf{X}$ and $\mathbf{y}$
+| 
+
+![LassoRegressionEx.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/LassoRegressionEx.png)
+
+## Other Types of Optimization Problems
+
+-   Mixed Integer Programming (MIP): some variables constrained to be
+    integers.
+
+-   Quadratic Programming (QP): objective function is quadratic,
+    constraints linear.
+
+-   Second-Order Cone Programming (SOCP): constraints include
+    second-order (quadratic) cones
+
+-   Semidefinite Programming (SDP): constraints include positive
+    semidefinite matrices.
+
+-   Exponential and Power Cone Programming: constraints include
+    exponential or power cones.
+
+## Solving Inequality Constrained Problems
+
+-   Rewriting the inequality into Lagrangian
+
+-   Sometimes things are contradictory and fallout so it is useful to
+    convert and make computations easier.
+
+
+### Constrained Optimization Problem
+
+$$
+\begin{aligned}
+\text{minimize}_{x \in \mathbb{R}^n} f(x) \\ \text{subject to } h(x) = 0
+\end{aligned}
+$$
+
+The Lagrangian form is:
+
+$$
+\mathcal{L}(x, \lambda) = f(x) + \lambda \cdot g(x)
+$$
+
+| Where $g(x)$ must be in the form $g(x) = 0$
+
+### Example 1: Constrained Optimization with Lagrangian Multipliers
+
+Suppose we want to solve the following optimization problem
+
+$$
+\begin{aligned}
+\text{maximize}_{x,y} \quad & f(x,y) = 10 - x^2 - (y-2)^2 \\
+\text{subject to}_\lambda \quad & 10x+2y - 5
+\end{aligned}
+$$
+
+-   direct substitution of constraint into the objective
+
+-   Using method of Lagrangian multipliers
+
+-   We are used to doing substitution to combine the equations but we
+    can also:
+
+-   We combine the objective equation and constraint using the
+    Lagrangian function
+
+The Lagrangian function is:
+
+$$
+\mathcal{L}(x,y,\lambda) = 10 - x^2 - (y-2)^2 + \lambda(10x+2y - 5)
+$$
+
+The first-order optimality conditions are:
+
+$$
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial x} &= -2x + \lambda = 0 && \Rightarrow x = \frac{\lambda}{2}
+\\
+\frac{\partial \mathcal{L}}{\partial y} &= -2(y-2) + 2\lambda = 0 && \Rightarrow y = 2 + \lambda
+\\
+\frac{\partial \mathcal{L}}{\partial \lambda} &= x + 2y - 5 = 0 && \Rightarrow \frac{\lambda}{2} + 2(2 + \lambda) -5 = 0
+\end{aligned}
+$$
+
+**Inequality Constraints**
+
+How can we handle inequality constraints such as $g(x) \le 0$?
+
+create equality constraints from inequality constraints:
+
+-   $g(x) + s = 0$ and $s \ge 0$?
+
+-   $g(x) + t^2 = 0$ and $t \in \mathbb{R}$ ?
+
+    -   t can be anything, we don't have to consider negative
+    -   $t^2$ is always positive so we don't have to impose $s \ge 0$
+
+-   $s$ and $t$ are called slack variables (they pick up the slack
+    between zero and the function. We turn the inequality into an
+    equality function.
+
+$$
+\begin{aligned}
+\text{minimize}_{x \in \mathbb{R}^n} & \quad f(x)
+\\
+\text{subject to} & \quad  g(x) + t^2 = 0
+\end{aligned}
+$$
+
+Then, use method of Lagrangian multipliers
+
+### Example 2: Inequality Constraints
+
+Suppose we want to solve
+
+$$ 
+\begin{aligned} 
+\text{minimize}_{x \in \mathbb{R}^n} & \quad f(x) = x^2 \\ \text{subject to} & \quad x \ge 2 
+\end{aligned} 
+$$
+
+Unconstrained min is at $x = 0$ and we see that $x^* \le 2$
+
+-   Rewrite inequality constraint in the standard form: $2-x \le 0$
+
+-   Use slack variable $t \in \mathbb{R}$ to give an equality
+    constraint:
+
+$$
+2-x+t^2 = 0
+$$
+
+Then the equivalent is:
+
+$$
+\text{minimize} \ x^2 + \lambda(2-x+t^2) = 0
+$$
+
+First order optimality:
+
+$$
+\begin{aligned}
+\frac{\partial \mathcal{L}}{\partial x} &= -2x - \lambda = 0 && \Rightarrow x = \frac{\lambda}{2}
+\\
+\frac{\partial \mathcal{L}}{\partial t} &= 2 \lambda t = 0 && \Rightarrow t = 0 \text{ or } \lambda = 0
+\\
+\frac{\partial \mathcal{L}}{\partial \lambda} &= 2 - x + t^2 = 0 && \Rightarrow x=2 + t^2 
+\end{aligned}
+$$
+
+Lets consider the two cases for $t$ and $\lambda$:
+
+-   If $t = 0$ then $x = 2$ and $\lambda = 4$
+
+-   If $\lambda = 0$, then $x =0$ and $t^2 = -2$ which is not possible
+
+-   Therefore, $\lambda = 4$ and $t=0$
+
+
+### Example 3: Ridge Regression
+
+Ridge Regression problem as a constrained optimization problem:
+
+$$
+\begin{aligned}
+\text{minimize}_{\beta \in \mathbb{R}^p} \| y- X \beta \|_2^2
+\\
+\text{subject to } \| \beta \|_2^2 \le s
+\end{aligned}
+$$
+
+| When we are overfitting with linear regression, we have coefficient components that get really big in magnitude. The coefficients ($\beta$) often go wide
+|
+| This constraint stabilizes our coefficient magnitudes. 
+|
+| Equivalent unconstrained form of ridge regression problem:
+
+$$
+\underset{\beta \in \mathbb{R}}{\text{minmize}} \|y - X \beta \|_2^2 + \lambda \| \beta \|_2^2
+$$
+
+| Our Lagrangian expression:
+| Expanded: $\mathcal{L}(\beta, t, \lambda) = \|y - X \beta \|_2^2 + \lambda \| \beta \|_2^2 - \lambda s + \lambda t^2$
+|
+|  This $s$ is not what we can optimize but given by the problem
+|
+| When optimizing for $\beta$, the term $-\lambda s + \lambda t^2$ is constant and can be ignored. Therefore, we can equivalently solve:
+|
+|
+
+$$
+\underset{\beta \in \mathbb{R}}{\text{minmize}} \|y - X \beta \|_2^2 + \lambda \| \beta \|_2^2
+$$
+
+| What about the optimality conditions for $t$ and $\lambda$?
+
+$$
+\frac{\partial \mathcal{L}}{\partial t} = 2 \lambda t= 0 \Rightarrow t= 0 \text{ or } \lambda = 0
+$$
+
+* If $\lambda = 0$, then best $\beta$ is the OLS solution
+
+* If $t = 0$, then $\beta_\lambda$ is the ridge regression solution
+
+* Best $\lambda$ is associated with the constraint $\| \beta_\lambda \|_2^2 \le s$: i.e., 
+
+$$
+\| \beta_\lambda \|_2^2 = \| (X^\top X + \lambda I)^{-1} X^\top y \|_2^2
+$$
+
+| If we specify $s$ that determines $\lambda$
+| 
+| $\lambda$ is the smallest value such that $\| \beta_y\|_2^2 \le s$
+| 
+| We don't know what a good length of the coefficient vector is, so instead of asking users to specify $s$ we will just determine $\lambda$ from the data (that's what we do with ridg regression)
+
+* Note that $s$ is a user defined parameter
+
+* Tune $\lambda$ using other means (e.g., cross validation)
+
+### Example 4: Reformulating Ridge Regression as OLS With an Augmented Data set
+
+* Ridge regression problem can be reformulated as an OLS problem with an augmented dataset
+
+* Define $\tilde{y} = \begin{bmatrix} y \\ 0 \end{bmatrix}$, and $\tilde{X} = \begin{bmatrix} X \\ \sqrt{\lambda} I \end{bmatrix}$
+
+* Then, the ridge regression problem can be reformulated as:
+
+$$
+\underset{\beta \in \mathbb{R}^{p+p}}{\text{minimize}} \| \tilde{y} - \tilde{X} \beta \|_2^2
+$$
+
+* The solution to the above OLS problem is $\tilde{\beta} = (\tilde{X}^\top \tilde{X})^{-1} \tilde{X}^\top \tilde{y}$
+
+* OLS does not work when we do not have enough observations ($n < p$) where $p$ is the number of predictors
+
+* Even if our data matrix $X$ is rank deficient, we are combining it with $\lambda I$ which gives it its full rank. So now it is invertible
+
+# Lecture 12-13 PSTAT 134 Optimizing Stock Portfolio Allocation
+
+## Stock PRices vs. Returns
+
+* Model stock returns as random variables
+
+* Returns depend on change in stock prices:
+
+$$
+R_t = \frac{P_t - P_{t-1}}{P_{t-1}} = \frac{P_t}{P_{t-1}} - 1
+$$
+
+* Linear approximation of $\log(1+x) \approx x$ when $x$ is small
+
+* Since daily stock returns are small,
+
+$$
+R_t \approx \log(1 + R_t) = \log \left( \frac{P_t}{P_{t-1}}\right) = \log(P_t) - \log(P_{t-1})
+$$
+
+| It becomes easier to compute undergoing the log transformation
+
+## Two-asset Portfolio: Bivariate Normal Returns
+
+* Returns of stocks $A$ and $B$ as random variables $R = (R_a, R_B)^\top$
+  * They generate returns, modeled as two random variables
+  
+* We assume they are normally distributed
+  * Bivariate normal distribution:
+  
+$$
+R \sim N(\mu, \Sigma)  
+$$
+
+| Where
+
+$$
+\mu = \begin{pmatrix} \mu_A \\ \mu_B \end{pmatrix} , \Sigma = \begin{pmatrix} \sigma^2_A & \sigma_{AB} \\ \sigma_{AB} & \sigma^2_B \end{pmatrix}
+$$
+
+
+| $\sigma_{AB}$ is the covariance between the two stocks. 
+|
+| The marginal distributions gives us the normal distribution back
+|
+|
+| Imagine a 2d graph plotting the contour of the two dimension histogram. The marginal sides (the y-axis and the x-axis) will have a normal distribution in their margins.
+
+### Modeling Portfolio Returns
+
+* Two-stock portfolio: Return for the portfolio $R_p$ is
+
+$$
+R_p = R_A w_A + R_{B} w_B,
+$$
+
+| $R_p$ is the sum of the weighted returns 
+
+* Allocations: $w_A$ and $w_B$ are proportions of stocks $A$ and $B$ such that. 
+
+$$
+w_A + w_B = 1
+$$
+
+| If we have a fixed amount say $1$ unit (thousand, million, hundred, whatever) then we split up between the weights $w$ or as we call it here the allocations.
+
+* Note that $w_A$ and $w_B$ can be negative, called short selling.
+  * In practice when they are negative, it is called short selling (buying same stocks at a lower price to sell high, borrowing shares of a stock to sell and then later buying back when the price lowers)
+  
+* Optionally, set postivity constraints on $w_A$ and $w_B$
+
+$$
+w_A \ge 0, w_B \ge 0
+$$
+
+
+### Portfolio Return Distribution
+
+* $R_p$ is also normally distributed with mean $\mu_p$
+
+$$
+\mu_p = E(R_p) = E(R_A)w_A + E(R_B)w_B = \mu_Aw_A + \mu_Bw_B
+$$
+
+* And variance $\sigma^2_p$:
+
+$$
+\begin{aligned}
+\sigma^2_p &= Var(R_p) = Var(R_Aw_A + R_Bw_B) 
+\\
+&= Var(R_Aw_A) + Var(R_Bw_B) + 2Cov(R_Aw_A, R_Bw_B)
+\\
+&= \sigma^2_A w_A^2 + \sigma^2_B w_B^2 + 2 \sigma_{AB}w_A w_B
+\end{aligned}
+$$
+
+| Correlation is covariance divided by std of each:
+| $\sigma_{AB} = \rho_{AB}  \sigma_A \sigma_B \to \rho_{AB} = \frac{\sigma_{AB}}{\sigma_A \sigma_B}= \frac{\sigma_{AB}}{\sqrt{\sigma^2_A \sigma^2_B}}$
+|
+| $\rho_{AB}$ is correlation
+|
+| Distribution of the portfolio return is $R_p \sim N(\mu_p , \sigma_p^2)$
+
+
+### Hedging Portfolio Risk
+
+* Mean return $\mu_p$: weighted average of returns
+
+$$
+\mu_p = \mu_A w_A + \mu_B w_B
+$$
+
+* Return variance can be decreased if $\rho < 0$
+
+$$
+\sigma^2_p = \sigma^2_A w_A^2 + \sigma^2_B w_B^2 + 2 \rho_{AB} \sigma_A \sigma_B \cdot w_A w_B
+$$
+
+* Lowering risk $\sigma^2_p$ using stocks with $\rho_{AB} < 0$ is called hedging
+
+### Minimum Variance Portfolio
+
+| We want to minimize the variance of our return
+
+$$
+\begin{aligned}
+\min_{w_A, w_B \in \mathbb{R}} \sigma^2_A w_A^2 + \sigma^2_B w_B^2 + 2 \sigma_{AB} w_A w_B 
+\\
+\text{subject to } w_A + w_B = 1
+\end{aligned}
+$$
+
+| If we don't want any variance then don't put any money in the portfolio. So, we assume that we are putting money in the portfolio
+|
+| Because covar can be negative we can control the volatility and so decrease the variance.
+|
+| Analytical solution to MVP problem is given by
+
+$$
+w_A = \frac{\sigma^2_B - \sigma_{AB}}{\sigma^2_A + \sigma^2_B - 2\sigma_{AB}}
+$$
+
+| Try doing this with direct substitution and/or Lagrange Multipliers
+
+### Simulate Returns
+
+* Let returns of stocks $A$ and $B$ are normally distributed
+
+* Mean $\mu_A$ and $\mu_B$
+
+* Standard deviations $\sigma_A$ and $\sigma_B$ and correlation $\rho_{AB}$
+
+* Correlation matrix $K$ and standard deviations $D$ are:
+
+$$
+K = \begin{bmatrix} 1 & \rho_{AB} \\ \rho_{AB} & 1\end{bmatrix}, \quad D = \begin{bmatrix} \sigma_A & 0 \\ 0 & \sigma_B \end{bmatrix}
+$$
+
+| When we choose the correlation between the two stocks then we know the range of numbers we can pick i.e., $[-1,1]$, Correlation with stock $A$ would be 1, so 1 goes on the diagonal. 
+|
+| 
+
+* Covariance matrix $\Sigma = DKD:$
+
+$$
+\Sigma = DKD = \begin{bmatrix} \sigma^2_A & \sigma_{AB} \\ \sigma_{AB} & \sigma^2_B \end{bmatrix}
+$$
+
+| We get pre and post row and column scaling.
+
+### Implement in Python:
+
+**Set Parameters for Stock Returns**
+
+```{python, eval=FALSE}
+mu = np.array([0.2, 0.1]) # mean returns
+sd = np.array([0.8, 0.3]) # standard deviations
+
+rho = -0.25   # correlation between stocks A and B
+```
+
+| Higher return has higher risk or higher standard deviation
+|
+| **Convenience Functions for Portfolio Simulation**
+
+```{python, eval=FALSE}
+def calculate_portfolio_returns(weights, returns):
+  # Calculate portfolio returns as weighted sum of individual stock returns
+  Rp = returns @ weights
+  # Concatenate individual returns with portfolio returns as new column
+  return pd.concat((returns, pd.DataFrame(Rp, columns=['Portfolio'])), axis=1)
+
+def annualize_returns(returns, trading_days=252):
+  # Convert daily returns to annual returns assuming 252 trading days per year
+  return (1 + returns)**trading_days - 1
+
+def daily_returns(annual_return, trading_days=252):
+  # Convert annual returns to daily returns assuming 252 trading days per year
+  return np.exp(np.log(1 + annual_return) / trading_days) - 1
+
+def returns_to_prices(returns, start_price=100):
+  # Convert returns to cumulative prices starting from initial price
+  prices = start_price * (1 + returns).cumprod()
+  return prices
+```
+
+| How do we calculate portfolio returns, we get that the returns is: returns $\times$ weights.
+|
+| We will have the weights for the time period which will be 2 since we are dividing our assets into two stocks.
+| - Our return: $r_t$ for $t = 0, \ldots, T$. 
+| - Our weights: $w_t = \begin{bmatrix} w_A \\ w_B \end{bmatrix}$
+| - the weighted returns: $r_t w_t$
+
+**Simulate Returns**
+
+```{python, eval=FALSE}
+def simulate_returns(means, stddevs, rho=0.25, n=None, date_index=None, seed=42):
+
+  if date_index is None:
+    if n is None:
+      raise ValueError("One of n or date_index must be provided")
+    date_index = (
+      pd.date_range(end=pd.Timestamp.today(), periods=n, freq='B')
+      .strftime('%Y-%m-%d')
+    )
+  else:
+    n = len(date_index)
+
+  # correlation matrix
+  K = np.array([[  1, rho], [rho,   1]])
+  sigma = np.diag(stddevs) @ K @ np.diag(stddevs)
+
+  # simulate returns
+  np.random.seed(seed)
+  R = np.random.multivariate_normal(means, sigma, n)
+
+  R_df = pd.DataFrame(R, columns=['Stock A', 'Stock B'], index=date_index)
+
+  return R_df
+```
+
+| The D matrix is the diag(std) and the K is our correlation matrix
+| 
+| and we are returning a data frame
+
+**Simulate Stock Returns**
+
+```{python, eval=FALSE}
+# number of days to simulate
+ndays = 1000
+
+# Create trading dates for the simulated returns
+# `freq`: 'B' - Business day frequency, excludes weekends and holidays
+date_index = (
+  pd.date_range(end=pd.Timestamp.today(), periods=ndays, freq='B')
+  .strftime('%Y-%m-%d')
+)
+
+# convert to daily returns
+mu = daily_returns(mu)
+sd = daily_returns(sd)
+
+R = simulate_returns(mu, sd, rho, n=ndays)
+```
+
+| 
+
+**Calculate Portfolio Returns for 50/50 Portfolio**
+
+```{python, eval=FALSE}
+# simulate portfolio returns
+w = np.array([0.5, 0.5])
+Rp = calculate_portfolio_returns(w, R)
+prices = returns_to_prices(Rp, np.array([100, 100, 100]))
+```
+
+![PlotPortfolioReturns.png](C:/Classes/25-26/Winter26/PSTAt 134/imgs/PlotPortfolioReturns.png)
+
+| We are now weighting our assets to split into two stocks and we are giving calculate_portfolio_returns a set of returns with R
+| - The shape of Rp is a vector over $T$ time periods, so it has $T$ elements.
+|
+| The `prices` will give the growth trajectory of our portfolio
+|
+| *The graph*:
+| Recall that this model is generated from a normal distribution. 
+| The green is less variable than blue.
+
+### Efficient Frontier
+
+* Consider all portfolios: $w_A \in [-0.5, 1.5]$ and $w_B = 1-w_A$
+  * If we allow shorting we are buying stocks to sell and then rebuying the stocks at a lower price
+  * That is what the negative means
+  * $w_B$ is determined by $w_A$ since $w_A + w_B = 1$
+  
+* For each combination, compute $\mu_p$ and $\sigma^2_p$
+  * We are plotting every single one and we draw a parabola
+
+```{python, eval=FALSE}
+w_A = np.linspace(-0.5, 1.5, 100)
+w_B = 1 - w_A
+w_set = np.vstack((w_A, w_B)).T
+
+mu_p = np.dot(w_set, mu)
+var_p= np.dot(w_set**2, sd**2) + 2*rho*np.prod(sd)*np.prod(w_set, axis=1)
+
+# Compute MVP allocation using the analytical formula
+w_MVP = (sd[1]**2 - rho*sd[0]*sd[1]) / (sd[0]**2 + sd[1]**2 - 2*rho*sd[0]*sd[1])
+```
+
+
+![EfficientFrontierPortfolios.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/EfficientFrontierPortfolios.png)
+
+| - When we have $w_B = 1$ then we are only looking at the green x and similar for $w_A = 1$ at the red x
+| 
+| - If we allow shorting on $w_A$, $w_A < 0$ then look at the orange. If we allow shorting on $w_B$ then we look at the blue since $w_A > 1$
+|
+| - where is the lowest variance? We look at the peak of the parabola or where the MVP point is
+|
+| For more stocks, we have a higher dimension parabola but we are still looking for the bowl to find the minimum variance
+
+### Long and short positoins
+
+* Positive $w_A$ long position for stock A and indicates a purchase
+
+* Negative $w_A$ short position stock A and indicates a sale
+
+* $w_A <0$ is allowing shorting
+
+* Instead of buying low and selling high
+
+* Shorting is selling high and buying low
+
+* Shorting allows for higher long positions on other stocks.
+
+
+## Higher Dimensional Portfolio
+
+| Note we can rewrite $\sigma^2_p$ in matrix form as follows:
+
+$$
+\begin{aligned}
+\sigma_p^2 = (w_A \quad w_B) \begin{pmatrix} \sigma^2 & \sigma^2_{AB} \\ \sigma_{AB} & \sigma^2_B \end{pmatrix} \begin{pmatrix} w_A \\ w_B \end{pmatrix}
+\\
+=w^\top \Sigma w
+\end{aligned}
+$$
+
+* Suppose we have $s$ stocks in the portfolio
+
+* $w = (w_1,w_2, \ldots, w_s)^\top$ is the vector of portfolio weights
+
+* $\Sigma$ is $s \times s$ covariance matrix of stock returns
+
+* $\mathbf{1}^\top w = 1$ where $\mathbf{1}$ is a vector of ones (fully invested potfolio)
+
+
+
+### Min Var Portfolio
+
+$$
+\begin{aligned}
+\text{minimize}_{w \in \mathbb{R}^s} \quad w^\top   \Sigma w
+\\
+\text{subject to } \quad \mathbf{1}^\top w = 1
+\end{aligned}
+$$
+
+| Optimal solution to this prob is:
+
+$$
+w^* = (\mathbf{1}^\top \Sigma^{-1} \mathbf{1})^{-1} \Sigma^{-1} \mathbf{1}
+$$
+
+| Take the derivative of $x^\top y$
+
+### Min Var Portfolio with Target Return
+
+$$
+\begin{aligned}
+\text{minimize}_{w \in \mathbb{R}^s} \quad w^\top   \Sigma w
+\\
+\text{subject to } \quad \mathbf{1}^\top w = 1
+\\
+\mu^\top w \ge \mu^*
+\end{aligned}
+$$
+
+| Our variability is coming from $\theta$ and $\mu^*$ is some number that we specify
+|
+| If we want to go for a higher risk we can apply that constraint: $\mu^\top w \ge \mu^*$
+|
+| Note that:
+| - $w$ is a decision variable
+| - $\mu$ is the expected vector returns of our portfolio which we calculate from our samples
+| - $\Sigma$ is similar as we also calculate 
+| - $\mu^*$ is our user specified preferred minimum return that we want
+
+### Return Maximization with Risk Constraints
+
+$$
+\begin{aligned}
+\text{maximize}_{w \in \mathbb{R}^s} \quad \mu^\top w
+\\
+\text{subject to } \quad \mathbf{1}^\top w = 1
+\\
+w^\top \Sigma w \le (\sigma^*)^2
+\end{aligned}
+$$
+
+* Parameters $\mu$ and $\Sigma$ are estimated from data
+
+* user specifies max risk tolerance $\sigma^*$
+  * We are thresholding the max variance we allow, max risk we allow
+  
+| Note,
+| - $w$ is our decision variable
+| - $\mu$ is the vector of expected returns which we want to maximize
+| - $\Sigma$ is our covariance matrix which we calculate from our samples
+| - $sigma^*$ is the user specified preference of the maximum volatility we want.
+  
+### Sim Portfolio Returns
+
+* Estimate $\hat{\mu}$ and $\hat{\Sigma}$ from simulated returns
+
+| **Estimate Returns and Volatility from Simulated Data**
+
+```{python, eval=FALSE}
+mu_hat = R.mean().values
+Sigma_hat = R.cov().values
+```
+
+* Solve the optimization problems
+
+| **Min Var Portfolio**
+
+
+```{python, eval=FALSE}
+from cvxpy import Variable, Minimize, Problem
+
+w = Variable(2)
+objective = Minimize(cvxpy.quad_form(w, Sigma_hat))
+constraints = [cvxpy.sum(w) == 1]
+MVP = Problem(objective, constraints)
+MVP.solve()
+
+MVP_solution = w.value
+MVP_realized_return = mu_hat.T @ MVP_solution
+MVP_realized_risk = MVP_solution.T @ Sigma_hat @ MVP_solution
+```
+
+| We are saving the potfolio weights to the variable `MVP_solution`
+|
+| Our realized return is from our actual portfolio, not the expectation
+|
+| **Min Var Portfolio with Target return**
+
+```{python, eval=FALSE}
+from cvxpy import Variable, Minimize, Problem
+
+w = Variable(2)
+objective = Minimize(cvxpy.quad_form(w, Sigma_hat))
+constraints = [cvxpy.sum(w) == 1, mu_hat.T @ w >= 0.00075]
+MVP_TR= Problem(objective, constraints)
+MVP_TR.solve()
+
+MVP_TR_solution = w.value
+MVP_TR_realized_return = mu_hat.T @ MVP_TR_solution
+MVP_TR_realized_risk = MVP_TR_solution.T @ Sigma_hat @ MVP_TR_solution
+```
+
+| We specified that our return has be at least 0.0075
+|
+| And labeled the solution as the target return
+|
+| **Maximize with Risk Constraints**
+
+```{python, eval=FALSE}
+from cvxpy import Variable, Minimize, Maximize, Problem
+
+w = Variable(2)
+objective = Maximize(mu_hat.T @ w)
+constraints = [cvxpy.sum(w) == 1, w.T @ Sigma_hat @ w <= 0.000007]
+MaxReturn = Problem(objective, constraints)
+MaxReturn.solve()
+
+MaxReturn_solution = w.value
+MaxReturn_realized_return = mu_hat.T @ MaxReturn_solution
+MaxReturn_realized_risk = MaxReturn_solution.T @ Sigma_hat @ MaxReturn_solution
+```
+
+| The maximum allowed volatility is specified in the constraints, our max variance is $0.000007$
+
+![PortfolioOptSum.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/PortfolioOptSum.png)
+
+| When we compute the minimized variance portfolio it falls on the realized efficient frontier's bowl which is pretty close to our analytical MVP
+|
+
+*  The square: $\mu^\top w \ge 0.000007$ 
+  * So at the expected return of $0.000007$  we find that our variance is around $1.1$
+  * The solutions will be the right of this square
+  
+* The diamond: $w^\top \Sigma w \le 0.0000075$
+  * So at the variance $0.0000075$ we see that the expected return is around $0.00065$
+  * The solutions will be left of this diamond
+
+| The blue line is the model giving us the closest to the true parameter
+|
+| 1000 days doesn't seem to be enough to estimate our actual returns.
+|
+| **With 2000 days**
+|
+| We see that the realized efficient frontier parabola is actually really close to the blue line.
+|
+| The difference between the blue and red line shows the difficulty in estimating accurately the volatility and returns of the market. 
+|
+
+
+## Practical Considerations in Portfolio Allocation
+
+* Estimating $\mu$ and $\Sigma$ from data
+
+* How do you detect changes in the market conditions?
+
+* How often do you update the estimates?
+
+* How often do you rebalance the portfolio?
+  * If we assume we have more parameters, how do we decide how to act on it? Shuffling stocks all the time is not a good idea
+
+* How do you model transaction costs?
+  * realistically you want to model how much you pay 
+
+* How do you handle short selling?
+  * We are borrowing money to buy a stock to sell it, so there's interest rates we have to into account into modeling.
+
+* Backtesting and out-of-sample performance evaluation
+
+## Part 2
+
+## Stock Symbols
+
+| The sotcks used will be based on the most recent dow jones constituent companies
+
+```{python, eval=FALSE}
+#| echo: false
+dowjones_components = [
+    'AAPL','AXP','BA','BAC','CAT',
+    'CSCO','CVX','DD','DIS','GE',
+    'HD','HPQ','IBM','INTC','JNJ',
+    'JPM','KO','MCD','MMM',
+    'MRK','MSFT','PFE','PG','T',
+    'TRV','VZ','WMT','XOM'
+]
+
+symbols = pd.read_csv('data/tickers.csv').set_index('code')
+symbols['name'] # full company names
+```
+
+### Load/Import Data from Yahoo Finance
+
+```{python, eval=FALSE}
+#| code-fold: true
+import yfinance as yf
+
+store = pd.HDFStore('data/yfinance-data-store.h5')
+
+if 'rawdata' in store:
+    rawdata = store['rawdata']
+    print('Data loaded from store')
+else:
+    print('Downloading data from Yahoo Finance')
+    print('set auto_adjust=False to get adjusted closing price as separate column')
+    rawdata = yf.download(dowjones_components, start="2000-01-01", end="2025-11-01", auto_adjust=True)
+    store['rawdata'] = rawdata
+```
+
+
+### Previe Data
+
+|# (rows, columns) = (number of days, number of stocks * 5 (Open, High, Low, Close, Volume))
+| Shape:  (6498, 140).
+| $140 = 24 \times 5$
+
+### Hiearchical Indexing
+
+* Close, high, low, open, and volume are given for each stock symbol
+
+```{python, eval=FALSE}
+out:
+
+MultiIndex([( 'Close', 'AAPL'),
+            ( 'Close',  'AXP'),
+            ( 'Close',   'BA'),
+            ( 'Close',  'BAC'),
+            ( 'Close',  'CAT'),
+            ( 'Close', 'CSCO'),
+            ( 'Close',  'CVX'),
+            ( 'Close',   'DD'),
+            ( 'Close',  'DIS'),
+            ( 'Close',   'GE'),
+            ...
+            ('Volume',  'MMM'),
+            ('Volume',  'MRK'),
+            ('Volume', 'MSFT'),
+            ('Volume',  'PFE'),
+            ('Volume',   'PG'),
+            ('Volume',    'T'),
+            ('Volume',  'TRV'),
+            ('Volume',   'VZ'),
+            ('Volume',  'WMT'),
+            ('Volume',  'XOM')],
+           names=['Price', 'Ticker'], length=140)
+
+```
+
+
+### Subset First Level 2
+
+* Subsetting first value of hierarchical indexing: `High` to `Low` (two columns)
+
+```{python, eval=FALSE}
+rawdata.loc[:, 'High':'Low'].head()
+```
+
+
+### Subset Second Level 1
+
+* Subsetting second level is slightly harder: `AAPL`
+
+```{python,eval=FALSE}
+
+
+idx = pd.IndexSlice
+rawdata.loc[:, idx[:, 'AAPL']].head()
+```
+
+
+### Backtesting
+
+| Instead of considering 25 years as one block of time, we can split it up.
+| - Instead of taking the whole set of returns and computing $\hat{\mu}$ and $\hat{\Sigma}$
+| - The main problem is that if we are at a time point in the middle of 25 years how do we decide what to invest in the relative future? We have no information
+| - ex: from 2000 to 2025, we computed our stats at 2000, but now at 2010 we don't know how to compute for 2015 and so on.
+|
+| - instead, we can use relative prior times. 
+|
+| In other words:
+| - At each time $t$
+
+1. Use only past data to estimate parameters
+2. Compute portfolio weights $w_t$
+3. Invest during the next period
+
+| then repeat
+
+
+* Investing 1 dollar in a stock with 3% return over one time period makes me 3 cents:
+
+$$
+ 1 \cdot (1 + 0.03) = 1.03
+$$
+
+* Investing a portfolio of worth $A_0$ dollars results in $A_1$ in the next time period
+
+$$
+A_1 = A_0(1 + \mathbf{r}_t^\top \mathbf{w}_t)
+$$
+
+| Where elements of $\mathbf{r}_t$ are returns at time $t$ and $\mathbf{w}_t$ is portfolio allocation
+|
+| So one period gross growth factor is: $1 + \mathbf{r}_t^\top \mathbf{w}_t$
+| - $r$ is our return
+| - $1 + r$ is our growth factor
+|
+| When we are investing in multiple assets we will have:
+
+$$
+\mathbf{r}_t = 
+\begin{bmatrix}
+r_{1t} \\ r_{2t} \\ \vdots \\ r_{pt}
+\end{bmatrix}
+\qquad
+\mathbf{w}_t = 
+\begin{bmatrix}
+w_{1t} \\ w_{2t} \\ \vdots \\ w_{pt}
+\end{bmatrix}
+$$
+
+| Where $\mathbf{r}_t$ are the returns of each asset at time $t$, for $p$ number of assets
+| and $\mathbf{w}_t$ are the portfolio weights to each asset.
+|
+| So each asset's return is weighted by how much money we invested in it ($w$).
+| Now, our growth factor is: $1 + \mathbf{r}^\top_t \mathbf{w}_t$
+| and $\mathbf{r}_t^\top \mathbf{w}$ is our portfolio return at time $t$.
+
+* Take allocation `w.value` and compute portfolio using historical returns: `logret`
+
+| To compute portfolio for each time period,, multiply the matrix of returns by `w_*.values`
+|
+| Iterating over time period $t$:
+
+$$
+\begin{aligned}
+A_1 &= A_0(1 + \mathbf{r}_1^\top \mathbf{w}^{(1)})
+\\
+A_2 &= A_1(1 + \mathbf{r}_2^\top \mathbf{w}^{(2)})
+\\
+&\vdots
+\end{aligned}
+$$
+
+| 
+| After many time periods it becomes a cumulative product:
+|
+
+$$
+A_t = A_0 \prod_{\tau = 1}^t (1 + \mathbf{r}_\tau^\top \mathbf{w}_\tau)
+$$
+
+| Our wealth is multiplied by the growth $1+\mathbf{r}_t^\top \mathbf{w}_t$ each period
+| 
+| and in this form each period this happens:
+
+1. Choose portfolio weights (estimate mean returns and covariance from past data to compute the weights)
+2. Market return happens (computes $\mathbf{r}_t^\top \mathbf{w}_t$)
+3. Portfolio shrinks or grows (multiplies the market return to the current wealth $A_\tau$)
+
+| Not backtesting means we get to "cheat" as we are looking at future data
+| - in the scenario we would be predicting returns from 2000-2025
+| - then we would compute the sample mean and covariance $\hat{\mu}, \hat{\Sigma}$ and then choose the optimal weights. But this would be naive since we are assuming we already know the data from 2001-2025 which is future data. This is look-ahead bias.
+
+## Reality check
+
+However, above analysis is not realistic. 
+
+Why not? What aspects were unrealistic?
+
+1. We didn't take time into consideration: e.g. estimation of $\Sigma$ and selecting $\mathbf{w}$.
+2. We are investing with knowledge of the future returns!
+3. We did not take into account transaction costs (we will have to) 
+4. We did not take into account shorting requires borrowing of money
+5. Is investing in stocks better than leaving our money in a savings account? What is the interest rate?
+
+Sharpe ratio tries to quantify the added benefit, i.e., excess returns, of investing in the volatile market by accounting for the volatility:
+
+$$\text{Sharpe ratio}=\frac{E\left[R_{p}-R_{f}\right]}{\sigma_{p}}$$
+
+| This is the excess expected return over risk-free return, scaled by volatility 
+| where 
+| - $R_f$ is the risk-free rate.
+| - $R_p$ is the portfolio return
+| - $\sigma_p$ is the standard deviation (volatility) of the portfolio returns
+| 
+| Excess return: $R_p - R_f$ measures how much you got more return compared to a risk-free investment
+| 
+| Scaled by volatility $\sigma_p$ which accounts for the risk taken to achieve that return
+|
+| - "How much do I earn per unit of risk?"
+|
+| Realistically we don't have the ability to look at the whole data, and we want to model the transaction costs when we buy and sell stocks.
+|
+| Also what combination of the two numbers (return and std) is optimal for return and risk? We use the Sharpe ratio
+
+## Backtesting
+
+Backtesting evaluates how a portfolio strategy would have performed **historically** using only information available at each decision date.  
+It helps answer: *If this allocation rule had been followed in real time, what returns and risk would have resulted?*
+
+| Recall that backtesting does:
+
+1. Computes estimates for mean and covariance using only the past data
+2. Compute the portfolio weights $w_t$
+3. Hold the portfolio for the next period
+4. Record the return
+
+| Then move forward in time and repeat
+|
+| **Rolling Window Estimation**
+| Let's say we have the choice to pick a window for the past days we get to use for estimating our parameters:
+| - 300 days
+| - 50 days
+| - If today is day $t$ then we would estimate parameters using $r_{t-300}, r_{t - 299}, \ldots , r_{t - 1}$. Then compute weights $w_t$
+| 
+| If we choose 300 days (Large window)
+| Pros:
+| - More stable estimates
+| - Less noise
+| - Less sensitive to one abnormal day
+| 
+| Cons:
+| - Slower to react to new market conditions
+|         - If market changes suddenly, the model may still reflect old behavior.
+|
+| If we choose 50 days (Small window)
+| Pros:
+| - Quickly adapts to recent changes
+|
+| Cons:
+| - Very sensitive to noise or outliers
+|         - If a stock crashes yesterday, it may think it will be a part of a new trend
+| - if we try instead to use the last 50 days for our data and weights, then it could be good for really long term investment. But, it could also backfire since if something abnormal happens one day ago then it could weigh far more heavily for the projected next 50 days.
+|
+|
+| **Change points**
+| There are regime shifts such as:
+| - financial crises
+| - new economic polices
+| - major company events
+| - volatility spikes
+| 
+| We need to look and find the "change points", meaning the statistical properties of returns change
+| 
+|     - Say $\mathbf{\mu}$ is the vector of our 28 stocks. They will be changing as time goes on, and if one changes we can take note of that. We need to decide what amount of parameters moving will will be enough to declare a "change point" and rebalance the model.
+
+### Core ideas
+
+- **Estimation window (lookback):** use the most recent past data (e.g., 300 days) to estimate expected returns $\mu$ and covariance $\Sigma$.
+- **Portfolio construction:** solve an optimization problem (here, minimum variance) to get weights $w$.
+- **Holding period (horizon):** keep those weights fixed for the next period (e.g., 50 days).
+- **Rebalancing:** repeat this process at a fixed interval (e.g., every 50 days).
+- **Performance aggregation:** stitch together all out-of-sample period returns into one return series, then compute cumulative wealth and summary metrics.
+
+### Functions used in this notebook
+
+- **`estimate_moments(returns_df, cov_fn=None)`**  
+  Computes $\hat{\mu}$ and $\hat{\Sigma}$ from the rolling window.  
+  - Default covariance: sample covariance.  
+  - Optional `cov_fn`: plug-in estimator (e.g., Ledoit–Wolf, Graphical Lasso).
+
+- **`compute_min_var_weights(mu_vec, cov_mat, target_return=None, long_only=False, ridge=1e-6, solver_opts=None)`**  
+  - `long_only` guarantees that all $\mu \ge 0$
+  
+  Solves:
+  
+  $$
+  \min_w \; w^\top \Sigma w
+  \quad \text{s.t.} \quad \mathbf{1}^\top w = 1
+  $$
+  
+  with optional constraints:
+  - $\mu^\top w \ge \text{target\_return}$
+  - $w \ge 0$ if long-only.  
+  A small ridge term is added to the diagonal of $\Sigma$ for numerical stability.
+
+- **`compute_portfolio_returns(returns_df, weights)`**  
+  Aligns assets and computes daily portfolio returns via matrix multiplication:
+  
+  $$
+  r_{p,t} = r_t^\top w
+  $$
+  
+
+- **`rolling_backtest(...)`**  
+  Orchestrates the full loop:
+  1. take a lookback window,
+  2. estimate moments,
+  3. solve for weights,
+  4. apply weights to the next horizon,
+  5. move forward by rebalance step,
+  6. collect returns and rebalance-date weights.
+
+### How the backtests are run here
+
+Three minimum-variance backtests are executed on `logret` with:
+- `lookback=300`, `horizon=50`, `rebalance=50`,
+- `long_only=False` (shorting allowed).
+
+They differ only in covariance estimation:
+1. **Sample covariance** (`cov_fn=None`)
+2. **Ledoit–Wolf shrinkage**
+3. **Graphical Lasso**
+
+```{python, eval=FALSE}
+# Rolling backtest with 300-day lookback and 50-day rebalance horizon
+
+def estimate_moments(returns_df, cov_fn=None):
+  """
+  Estimate mean vector and covariance matrix from a returns window.
+  - returns_df: DataFrame of daily returns (rows: dates, cols: assets)
+  - cov_fn: optional function taking returns_df and returning a covariance matrix
+  """
+  window = returns_df.dropna()
+  mu_hat = window.mean()
+  if cov_fn is None:
+    cov_hat = window.cov()
+  else:
+    cov_hat = cov_fn(window)
+    # Convert to DataFrame with consistent indexing if needed
+    if not isinstance(cov_hat, pd.DataFrame):
+      cov_hat = pd.DataFrame(cov_hat, index=window.columns, columns=window.columns)
+  return mu_hat, cov_hat
+
+
+def compute_min_var_weights(mu_vec, cov_mat, target_return=None, long_only=False, ridge=1e-6, solver_opts=None):
+  """
+  Solve for portfolio weights minimizing variance:
+    min w' sigma w
+    s.t. 1' w = 1
+       mu' w >= target_return (optional)
+       w >= 0 (if long_only)
+  - mu_vec: pd.Series indexed by asset
+  - cov_mat: pd.DataFrame with same index/columns
+  - ridge: small diagonal loading for numerical stability
+  """
+  cols = mu_vec.index
+  Sigma = cov_mat.copy()
+  # numerical stabilizer
+  Sigma.values[range(Sigma.shape[0]), range(Sigma.shape[0])] += ridge
+
+  n = len(cols)
+  w_var = cvx.Variable(n)
+  constraints = [cvx.sum(w_var) == 1]
+  if long_only:
+    constraints.append(w_var >= 0)
+  if target_return is not None:
+    constraints.append(mu_vec.values @ w_var >= float(target_return))
+
+  objective = cvx.Minimize(cvx.quad_form(w_var, Sigma.values))
+  prob_local = cvx.Problem(objective, constraints)
+  prob_local.solve(**(solver_opts or {}))
+  w_val = w_var.value
+  if w_val is None or np.any(np.isnan(w_val)):
+    raise RuntimeError("Solver returned invalid weights")
+  weights = pd.Series(w_val, index=cols, name='weight')
+  return weights
+
+
+def compute_portfolio_returns(returns_df, weights):
+  """
+  Compute daily portfolio returns given returns matrix and weights.
+  - returns_df: DataFrame (dates x assets)
+  - weights: pd.Series indexed by assets
+  """
+  # align columns
+  common = [c for c in returns_df.columns if c in weights.index]
+  if len(common) == 0:
+    return pd.Series([], dtype=float)
+  w = weights.loc[common]
+  R = returns_df[common]
+  # dot product per day
+  return R.dot(w)
+
+
+def rolling_backtest(returns,
+       lookback=300,
+       rebalance=50,
+       cov_fn=None,
+       target_return=None,
+       long_only=True,
+       ridge=1e-6,
+       solver_opts=None):
+  """
+  Rolling backtest:
+  - Use past `lookback` days to estimate mu, Sigma
+  - Invest for next `rebalance` days with fixed weights
+  - Rebalance every `rebalance` days
+  Returns:
+  dict with:
+  'returns': pd.Series of daily portfolio returns over backtest
+  'weights': pd.DataFrame of weights per rebalance date (rows=dates, cols=assets)
+  """
+  dates = returns.index
+  n = len(dates)
+  out_returns_parts = []
+  weights_records = []
+
+  start = lookback
+  while start < n:
+    end_invest = min(start + rebalance, n)
+
+    window = returns.iloc[start - lookback:start]
+    mu_hat, cov_hat = estimate_moments(window, cov_fn=cov_fn)
+    w_hat = compute_min_var_weights(mu_hat, cov_hat,
+            target_return=target_return,
+            long_only=long_only,
+            ridge=ridge,
+            solver_opts=solver_opts)
+
+    period_rets = returns.iloc[start:end_invest]
+    port_rets = compute_portfolio_returns(period_rets, w_hat)
+    out_returns_parts.append(port_rets)
+
+    # store weights at the rebalance date
+    w_row = w_hat.reindex(returns.columns).fillna(0.0)
+    w_row.name = dates[start]
+    weights_records.append(w_row)
+
+    # advance to next rebalance
+    start += rebalance
+
+  out_returns = pd.concat(out_returns_parts).sort_index()
+  weights_df = pd.DataFrame(weights_records)
+  return {'returns': out_returns, 'weights': weights_df}
+
+# Run the requested backtest on the existing `logret` DataFrame
+bt = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=None,          # default: sample covariance
+  target_return=None,   # pure minimum-variance
+  long_only=False,       # set False to allow shorting
+  ridge=1e-6,
+)
+
+bt_returns = bt['returns']
+bt_weights = bt['weights']
+
+# Example outputs: cumulative growth from log returns
+bt_wealth = np.exp(bt_returns.cumsum())
+bt_results = {
+  'final_wealth': float(bt_wealth.iloc[-1]) if len(bt_wealth) else np.nan,
+  'mean_daily_return': float(bt_returns.mean()) if len(bt_returns) else np.nan,
+  'std_daily_return': float(bt_returns.std()) if len(bt_returns) else np.nan,
+}
+
+#bt_results: 
+#  {'final_wealth': 5.631267911131353,
+# 'mean_daily_return': 0.0002788536016515824,
+# 'std_daily_return': 0.009221039455077852}
+
+
+# perform backtest using ledoit-wolf shrinkage covariance estimator
+from sklearn.covariance import LedoitWolf
+def ledoit_wolf_cov(returns_df):
+  lw = LedoitWolf().fit(returns_df.dropna().values)
+  cov_est = lw.covariance_
+  return pd.DataFrame(cov_est, index=returns_df.columns, columns=returns_df.columns)
+
+bt_lw = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=ledoit_wolf_cov,
+  target_return=None,
+  long_only=False,
+  ridge=1e-6,
+)
+bt_lw_returns = bt_lw['returns']
+bt_lw_wealth = np.exp(bt_lw_returns.cumsum())
+bt_lw_results = {
+  'final_wealth': float(bt_lw_wealth.iloc[-1]) if len(bt_lw_wealth) else np.nan,
+  'mean_daily_return': float(bt_lw_returns.mean()) if len(bt_lw_returns) else np.nan,
+  'std_daily_return': float(bt_lw_returns.std()) if len(bt_lw_returns) else np.nan,
+}
+
+#bt_lw_results:
+#  {'final_wealth': 5.843614531068524,
+# 'mean_daily_return': 0.00028482567472360777,
+# 'std_daily_return': 0.009095057323135565}
+
+# perform backtest using graphical lasso covariance estimator
+from sklearn.covariance import GraphicalLasso
+def graphical_lasso_cov(returns_df, alpha=0.01):
+  gl = GraphicalLasso(alpha=alpha).fit(returns_df.dropna().values)
+  cov_est = gl.covariance_
+  return pd.DataFrame(cov_est, index=returns_df.columns, columns=returns_df.columns)
+
+bt_gl = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=graphical_lasso_cov,
+  target_return=None,
+  long_only=False,
+  ridge=1e-6,
+)
+bt_gl_returns = bt_gl['returns']
+bt_gl_wealth = np.exp(bt_gl_returns.cumsum())
+bt_gl_results = {
+  'final_wealth': float(bt_gl_wealth.iloc[-1]) if len(bt_gl_wealth) else np.nan,
+  'mean_daily_return': float(bt_gl_returns.mean()) if len(bt_gl_returns) else np.nan,
+  'std_daily_return': float(bt_gl_returns.std()) if len(bt_gl_returns) else np.nan,
+}
+
+#bt_gl_results: 
+#  {'final_wealth': 7.132354152365454,
+# 'mean_daily_return': 0.00031697988957366126,
+# 'std_daily_return': 0.0104632964283883}
+
+# perform backtest using ledoit-wolf shrinkage covariance estimator with target return
+bt_lw_tgt = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=ledoit_wolf_cov,
+  target_return=0.0007,  # ~0.07% daily return target equivalent to ~20% annual return
+  long_only=False,
+  ridge=1e-6,
+)
+bt_lw_tgt_returns = bt_lw_tgt['returns']
+bt_lw_tgt_wealth = np.exp(bt_lw_tgt_returns.cumsum())
+bt_lw_tgt_results = {
+  'final_wealth': float(bt_lw_tgt_wealth.iloc[-1]) if len(bt_lw_tgt_wealth) else np.nan,
+  'mean_daily_return': float(bt_lw_tgt_returns.mean()) if len(bt_lw_tgt_returns) else np.nan,
+  'std_daily_return': float(bt_lw_tgt_returns.std()) if len(bt_lw_tgt_returns) else np.nan,
+}
+
+#bt_lw_tgt_results: 
+#  {'final_wealth': 6.947336019029969,
+# 'mean_daily_return': 0.00031273931582470913,
+# 'std_daily_return': 0.009307481410407195}
+
+bt_gl_tgt = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=graphical_lasso_cov,
+  target_return=0.0007,  # ~0.07% daily return target equivalent to ~20% annual return
+  long_only=False,
+  ridge=1e-6,
+)
+bt_gl_tgt_returns = bt_gl_tgt['returns']
+bt_gl_tgt_wealth = np.exp(bt_gl_tgt_returns.cumsum())
+bt_gl_tgt_results = {
+  'final_wealth': float(bt_gl_tgt_wealth.iloc[-1]) if len(bt_gl_tgt_wealth) else np.nan,
+  'mean_daily_return': float(bt_gl_tgt_returns.mean()) if len(bt_gl_tgt_returns) else np.nan,
+  'std_daily_return': float(bt_gl_tgt_returns.std()) if len(bt_gl_tgt_returns) else np.nan,
+}
+
+#bt_gl_tgt_results:
+#  {'final_wealth': 5.51063265008421,
+# 'mean_daily_return': 0.00027535970233958604,
+# 'std_daily_return': 0.009799539639631915}
+
+# Build annualized summary from existing backtest result dicts
+bt_compare = pd.DataFrame(
+  [bt_results, bt_lw_results, bt_gl_results, bt_lw_tgt_results, bt_gl_tgt_results],
+  index=["Sample Covariance", "Ledoit-Wolf", "Graphical Lasso", "Ledoit-Wolf + Target Return", "Graphical Lasso + Target Return"]
+)
+
+bt_compare_annualized = pd.DataFrame({
+  "Final Wealth": bt_compare["final_wealth"],
+  "Annualized Return": np.exp(bt_compare["mean_daily_return"] * 252) - 1,
+  "Annualized Volatility": bt_compare["std_daily_return"] * np.sqrt(252),
+})
+
+# Optional: percent formatting for readability
+bt_compare_annualized_style = bt_compare_annualized.style.format({
+  "Final Wealth": "{:.2f}",
+  "Annualized Return": "{:.2%}",
+  "Annualized Volatility": "{:.2%}",
+})
+
+bt_compare_annualized_style
+
+Final Wealth 	Annualized Return 	Annualized Volatility
+Sample Covariance 	5.63 	7.28% 	14.64%
+Ledoit-Wolf 	5.84 	7.44% 	14.44%
+Graphical Lasso 	7.13 	8.32% 	16.61%
+Ledoit-Wolf + Target Return 	6.95 	8.20% 	14.78%
+Graphical Lasso + Target Return 	5.51 	7.19% 	15.56%
+```
+
+|   |   |  |  | Annualized Volatility |  |   |   |   |
+|----|----|----|----|----|----|----|----|----|
+|  |  |  |  |  |  |  |  |  |
+|  | Sample Covariance |  | 5.63 |  | 7.28% |  | 14.64% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Ledoit-Wolf |  | 5.84 |  | 7.44% |  | 14.44% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Graphical Lasso |  | 7.13 |  | 8.32% |  | 16.61% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Ledoit-Wolf + Target Return |  | 6.95 |  | 8.20% |  | 14.78% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Graphical Lasso + Target Return |  | 5.51 |  | 7.19% |  | 15.56% |  |
+
+|   | Final Wealth | Annualized Return | Annualized Volatility |
+|----|----|----|----|
+| Sample Covariance | 5.63 | 7.28% | 14.64% |
+| Ledoit-Wolf | 5.84 | 7.44% | 14.44% |
+| Graphical Lasso | 7.13 | 8.32% | 16.61% |
+| Ledoit-Wolf + Target Return | 6.95 | 8.20% | 14.78% |
+| Graphical Lasso + Target Return | 5.51 | 7.119% | 15.56% |
+
+
+![PortfolioGrowthOvertimeComparisons.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/PortfolioGrowthOvertimeComparisons.png)
+
+# Lecture 14 PSTAT 134 Covariance Estimation
+
+
+| Structural connectivity (the white matter of our brain)
+| - just knowing information about this isn't enough to map the entirety of its connection to the rest of the brain's activity
+|
+| - Can we get a map of all the brain regions?
+
+#### Differences between Singular values and Eigenvalues
+
+| Singular values: $\sigma_i = \sqrt{\lambda (A^\top A)}$
+| A matrix is singular when at least one singular value = 0, or equivalently for a square matrix, one eigenvalue = 0. As matrix is singular when its determinant = 0
+
+| Property | Eigenvalues | Singular Values |
+|----------|-------------|-----------------|
+| Can be negative? | yes | no |
+| Can be complex? | yes | no |
+| Defined for | square matrices | any matrix |
+| Derived from | $A$ | $A^\top A$
+| Interpretation | scaling without rotation | stretching magnitude |
+| Direction preserved? | yes | no |
+| stretching directions | eigenvectors | singular vectors |
+| Rotations allowed? | no | yes |
+| Always exists? | no | yes |
+
+| - Eigenvalues are pure scaling, and eigenvectors are pure directions. The direction is always aligned with the eigenvalues
+|   - ex: transforming a circle into an ellipse will only work with eigenvalues if the ellipse axes align with the transformation directions
+| - Singular values describe pure stretching along special directions (specific orthogonal directions called singular vectors)
+|   - In SVD: $A = U \Sigma V^\top$, we
+|     - Rotate input space ($V^\top$)
+|     - Stretch along orthogonal axes ($\Sigma$)
+|     - Rotate again ($U$)
+|     - directions do not remain aligned after the full transformation
+|   - ex: transforming a circle into an ellipse will work as the singular values only measure how much the circle is stretched by even when there are rotations present.
+|
+| When SVD does not require eigenvalues but we've been using them since the covariance matrix is always symmetric and positive semidefinite and so $\sigma_i = \lambda_i$
+
+## Covariance Matrix
+
+* Covariance matrix is defined as
+
+$$
+\Sigma=E(\boldsymbol{X}-\boldsymbol{\mu})(\boldsymbol{X}-\boldsymbol{\mu})^{\prime}=\left(\sigma_{i j}\right),
+$$
+
+* Sample covariance matrix is
+
+$$
+\mathbf{S}=\frac{1}{n} \sum_{i=1}^{n}\left(\boldsymbol{X}_{i}-\overline{\boldsymbol{X}}\right)\left(\boldsymbol{X}_{i}-\overline{\boldsymbol{X}}\right)^{\prime},
+$$
+
+* Other types of covariance estimates
+
+### Covariance Matrices in Practice
+
+* Stocks: $p=4300+$ companies and 20 days per month  
+    Relationship between stocks (volatility structure)
+
+* Genomics: $p\approx 20000$ genes and 100s of subjects  
+    Co-expression of genes (gene relevance network)
+
+Shows protein-protein interaction network. Source: https://doi.org/10.1038/npjschz.2016.12
+
+* Neuroimaging: $p=90000$ voxels (or hundreds of aggregated ROIs) and thousands of time points  
+    Functional connectivity network
+
+Source: https://doi.org/10.1073/pnas.1912034117
+
+* Ecology: $p=23$ environmental variables and $n=12$ locations  
+    Community abundance (Warton 2008)
+    
+**Data are often high dimensional**
+
+### Other Covariance Matrix Uses
+
+* Markowitz Portfolio Problem (encodes market volatility)
+* Regression (OLS)  
+
+$$
+\widehat{\beta}_{\text {OLS}}=\left(\boldsymbol{X}^{\prime} \boldsymbol{X}\right)^{-1} \boldsymbol{X}^{\prime} \boldsymbol{Y}
+$$
+
+* Canonical Correlation Analysis (CCA): associations among two sets of variables ([examples](https://stats.idre.ucla.edu/r/dae/canonical-correlation-analysis/))
+* Input to clustering algorithm
+* Inverse of $\Sigma$ often needed but doesn't exist in high dimensional setting
+
+| If we have two sets of data, can we find how those sets of data are correlated? 
+| - often used in scientific disciplines
+
+### Visualize volatility structure
+
+* Heatmap visualization of covariance and correlation
+
+```{python, eval=FALSE}
+#| code-fold: true
+import yfinance as yf
+import pandas as pd
+
+store = pd.HDFStore('data/yfinance-data-store.h5')
+
+if 'rawdata' in store:
+    rawdata = store['rawdata']
+    print('Data loaded from store')
+else:
+    print('Downloading data from Yahoo Finance')
+    print('set auto_adjust=False to get adjusted closing price as separate column')
+    rawdata = yf.download(dowjones_components, start="2000-01-01", end="2025-11-01", auto_adjust=True)
+    store['rawdata'] = rawdata
+
+logret = store['logret'].dropna()
+```
+
+\newpage 
+
+![CorrelationHeatMap.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/CorrelationHeatMap.png)
+
+* Reordering variables group similar stocks together
+
+![StockHeatmap.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/StockHeatmap.png)
+
+| During 2020:
+
+![COVID19StockHeatmap.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/COVID19StockHeatmap.png)
+
+\newpage 
+
+### Mathematical Properties
+
+* Matrix $\Sigma$ is symmetric
+* All eigenvalues are nonnegative
+* Nonnegative definite
+* If singular, dimensionality can be reduced (assuming enough data is used)
+
+
+* Eigenvector regularization (sparse PCA, SVD, etc)
+* Ledoit-Wolf Estimator (Ledoit and Wolf, 2004)
+
+### Eigen-structure Changes
+
+- Eigenvector regularization (sparse PCA, SVD, etc...)
+
+- Ledoit-Wolf Estimator
+
+  $$
+  \widehat{\mathbf{\Sigma}}=\alpha I+(1-\alpha) \mathbf{S}
+  $$
+
+  
+  - if we set $\alpha = 0$ then our $\hat{\Sigma}$ will be $\mathbf{S}$ which means that we are fully trusting the data
+  - if we set $\alpha =1$ the our $\hat{\Sigma}$ will be Identity matrix which means that we are completely ignoring the data and stating that all assets are independent and have the same variance
+  - if we have $\alpha \in [0,1]$ then we will make our eigenvalues smaller and thus stabilize our covariance matrix, saying we partially trust the data
+  - Note that $S = Q\Lambda Q^{\top}$ where $Q$ = eigenvectors and $\Lambda$ = eigenvalues
+    - $\alpha I + (1-\alpha)Q\Lambda Q^\top = Q[\alpha I + (1- \alpha)\Lambda]Q^\top$ since $I = QIQ^\top$
+  - **Importance:** We use shrinkage to account for small eigenvalues so they will not blow $\Sigma^{-1}$ up, so we are pulling all the eigenvalues closer to $1$ and thus increasing small eigenvalues and decreasing large eigenvalues; stabilizing the weights and prevents extremes.
+  
+* Condition number regularization (Won et al., 2009)
+  
+  $$
+  \begin{array}{ll}
+  \operatorname{maximize} & l(\Sigma) \\
+  \text { subject to } & \operatorname{cond}(\Sigma) \leq \kappa_{\max },
+  \end{array}
+  $$  
+  
+  - This one maximizes the log likelihood of the Gaussian
+  - constrains to our condition number smaller than our $\kappa_{\max}$
+    - This forbids maatrices that are too ill-conditioned
+  - cond($\Sigma$) = $\frac{\lambda_{\text{max}}}{\lambda_{\text{min}}}$ If the covariance matrix is singular, then the denominator is small or close to zero so the cond($\Sigma$) will be large
+  - If $\Sigma$ is singular than at least one eigenvalue is zero
+  where $l(\Sigma)$ is the Gaussian Likelihood
+
+| Note, 
+|
+|  - Small conditional number $\to$ matrix is well conditioned
+|  - Large conditional number $\to$ matrix is nearly singular
+|  - Infinite conditional number $\to$ matrix is singular
+  
+  
+- Ridge regression: $\min_\beta \|Y - X\beta\|^2 +\gamma\|\beta\|_2^2$
+  
+  $$
+  \widehat{\beta}_{\text {Ridge}}=\left(X^{\top} X + \gamma I\right)^{-1} X^{\top} Y
+  $$
+
+  - Recall from earlier lectures, that this is adding a diagonal set of values to the eigenvalues of the eigen-decomposed $X^\top X$ to ensure that there are no 0 eigenvalues, which makes sure it is not singular.
+
+| The Ledoit-wolf is higher in eigenvalue 
+| We are making the covariance matrix nonsingular
+
+### Sparsity Assumption (Graphical Model)
+
+- $\Omega = \Sigma^{-1}$ appear in many situations
+
+- $\Omega$ can be regularized directly
+
+- Assume $\mathbf{X}_1, \ldots, \mathbf{X}_n \sim N_p (\mathbf{0}, \mathbf{\Sigma})$
+
+$$
+L(\mathbf{\Sigma}) = \frac{1}{(2\pi)^{np/2} | \mathbf{\Sigma} |^{n/2}} \exp \left \{ - \frac{1}{2} \sum_{i=1}^n \mathbf{X}_i^\top \mathbf{\Sigma}^{-1} \mathbf{X}_i \right \}
+$$
+
+- Compute $\mathbf{\Omega}$:
+
+$$
+\ell(\mathbf{\Omega}) = \log|\mathbf{\Omega} | - tr(\mathbf{S \Omega}) - \lambda \| \mathbf{\Omega} \|_1,
+$$
+
+### Multivariate Gaussian
+
+| **The Setup: Partitionaing the Vectors and Matrices**
+|
+| Let $x$ be a $D$-dimensional Gaussian random vector with mean $\mu$ and covariance $\Sigma$. We partition $x$ into two disjoint subsets, $x_a$, and $x_b$ *where we want to find the distribution of $x_a$ given $x_b$).
+
+$$
+x = \begin{bmatrix}
+x_a \\ x_b
+\end{bmatrix},
+\quad \mu = \begin{bmatrix}
+\mu_a \\ \mu_b
+\end{bmatrix}
+$$
+
+| The joint distribution is defined as $p(x) = \mathcal{N} (x | \mu, \Sigma)$
+|
+| **1. In Terms of the Covariance Matrix** ($\Sigma$)
+|
+| We partition the covariance matrix $\Sigma$ to correspond with $x_a$ and $x_b$:
+
+$$
+\Sigma = \begin{bmatrix} \Sigma_{aa} & \Sigma_{ab} \\ \Sigma_{ba} & \Sigma_{bb} \end{bmatrix}
+$$
+
+| The conditional distribution $p(x_a | x_b)$ is also a Gaussian distribution $\mathcal{N}(x_a | \mu_{a|b}, \Sigma_{a|b})$.
+|
+| The Conditional Mean
+| 
+| The mean of $x_a$ is adjusted by the deviation of $x_b$ from its mean, scaled by the correlation between the two:
+
+$$
+\mu_{a|b} = \mu_a + \Sigma_{ab} \Sigma_{bb}^{-1} (x_b - \mu_b)
+$$
+
+| The Conditional Covariance
+| 
+| The uncertainty in $x)a$ is reduced by the knowledge of $x_b$. This is mathetmatically represented by the **Schur Complement** of $\Sigma_{bb}$ in $\Sigma$:
+
+$$
+\Sigma_{a|b} = \Sigma_{aa} - \Sigma_{ab} \Sigma_{bb}^{-1} \Sigma_{ba}
+$$
+
+| Note: Calculating the conditional distribution using the covariance matrix requires computing the inverse of $\Sigma_{bb}$. If $x_b$ is high-dimensional, this is computationally expensive
+|
+| **2. In Terms of the Precision Matrix ($\Omega$)**
+|
+| The Precision matrix (also called the information matrix) is the inverse of the covariance matrix: $\Omega = \Sigma^{-1}$. We partition $\Omega$ similarly:
+
+$$
+\Omega = \begin{bmatrix} \Omega_{aa} & \Omega{ab} \\ \Omega_{ba} & \Omega_{bb}
+\end{bmatrix}
+$$
+
+| Note that because the inverse of a block matrix involves complex interactions between blocks, $\Omega_{aa}$ is **not** simply $\Sigma_{aa}^{-1}$
+|
+| When expressing the conditional distribution $p(x_a | x_b)$ using the precision matrix, the formulas usually become simpler and computationally more efficient, specifically for the covariance.
+|
+| Note, the precision matrix encodes how strongly deviations are penalized in different directions, as it is essentially a weighting matrix.
+|
+| The Conditoinal Mean:
+
+$$
+\mu_{a|b} = \mu_a - \Omega_{aa}^{-1} \Omega_{ab}(x_b - \mu_b)
+$$
+
+|
+| The Conditional Covariance
+|
+| The conditional precision is simply the corresponding block of the joint precision matrix. Therefore the conditional covariance is just the inverse of that block:
+
+$$
+\Sigma_{a|b} = \Omega_{aa}^{-1}
+$$
+
+Summary comparison
+
+| Parameter | Using Covariance Matrix ($\Sigma$) | Using Precision Matrix ($\Sigma$) |
+|-----------|---------------|------|
+| Conditional Mean $(\mu_{a|b})$ | $\mu_a + \Sigma_{ab} \Sigma_{bb}^{-1}(x_b - \mu_b)$ | $\mu_a - \Omega_{aa}^{-1} \Omega_{ab} (x_b - \mu_b)$ |
+| Conditional Covariance $(\Sigma_{a|b})$ | $\Sigma_{aa} - \Sigma_{ab} \Sigma_{bb}^{-1} \Sigma_{ba}$ | $\Omega_{aa}^{-1}$ |
+
+| Two Dimensional example: $x = (x_a, x_b)^{\top}$
+|
+| Assume
+
+$$
+x \sim \mathcal{N}(\mu, \Sigma), \quad \mu = \begin{bmatrix} \mu_a \\ \mu_b \end{bmatrix}, \quad \Sigma = \begin{bmatrix} \sigma_{aa} & \sigma_{ab} \\ \sigma_{ab} & \sigma_{bb} \end{bmatrix}
+$$
+
+| For the conditional distribution of $x_a  | x_b$:
+
+$$
+x_a | x_b \sim \mathcal{N}(\mu_{a|b}, \sigma_{a|b})
+$$
+
+| Using **covariance matrix elements:**
+
+$$
+\begin{aligned}
+\mu_{a|b} = \mu_a + \frac{\sigma_{ab}}{\sigma_{bb}} (x_b - \mu_b),
+\\
+\sigma_{a|b} = \sigma_{aa} - \frac{\sigma-{ab}^2}{\sigma_{bb}}
+\end{aligned}
+$$
+
+| Now let $\Omega = \Sigma^{-1}$ be the precision matrix:
+
+$$
+\Omega = \begin{bmatrix}
+\omega_{aa} & w_{ab} 
+\\
+w_{ab} & w_{bb}
+\end{bmatrix}
+$$
+
+| Using **precision matrix elements**:
+
+$$
+\begin{aligned}
+\mu_{a|b} 
+&= \mu_a - \frac{\omega_{ab}}{\omega_{aa}} (x_b - \mu_b),
+\\
+\sigma_{a|b} 
+&= \omega_{aa}^{-1}
+\end{aligned}
+$$
+
+| So in 2D, conditioning is a scalar linear update to the mean, and the conditional variance is the Schur complement (equivalently, $1/\omega_{aa}$)
+|
+| **Key Insight:**
+
+- Marginalization is easy with the Covariance matrix (you just take the sub-block $\Sigma_{aa}$)
+
+- Conditioning is easy with the Precision matrix (you just take the sub-block $\Omega_{aa}$ and invert it).
+
+- Zeros in the Covariance matrix imply marginal independence.
+
+- Zeros in the Precision matrix imply conditional independence (essential for Gaussian Markov Random Fields)
+
+### Numerical Experients
+
+#### Sample Covariance Matrix
+
+$$
+\mathbf{S} = \frac{1}{n} \sum_{i=1}^n \left( \mathbf{X}_i - \bar{\mathbf{X}} \right) \left( \mathbf{X}_i - \bar{\mathbf{X}} \right)
+$$
+
+
+- MLE of covariance matrix for Gaussian data
+
+- Singular in high dimensional setting: Zero eigenvalues
+  - Singular values measure how much the matrix stretches space.
+
+- When $p > n$, other covariance estimates are needed
+
+### Ledoit-Wolf Estimator
+
+$$
+\Sigma_{\mathbf{LW}} = (1- \alpha) \mathbf{S} + \alpha \frac{\text{Tr} \mathbf{S}}{p} \text{I}
+$$
+
+- Weighted average between sample covariance and identity (times average eigenvalue)
+
+
+
+
+
+

@@ -1,0 +1,182 @@
+Houston      eeca64e5-fa51-48ee  15JUL1989  69.7  198.1  08DEC25  20DEC25  10,785.27  Aetna         Surgery     
+Houston      bd3ad23f-8c49-4db1  24OCT2005  63.2  138.2  02NOV25  16NOV25  28,331.70  Cigna         Cardiology  
+Houston      869533b2-0b88-4a08  29NOV1950  63.9  174.7  25DEC25  27DEC25  6,549.90   Kaiser        Surgery     
+Chicago      712c4412-9ffb-4f0c  10MAY1970  64.6  153.1  15DEC25  17DEC25  5,075.43   Aetna         OB/GYN      
+New York     bef2f858-a514-41d1  14SEP1924  68.8  173.3  09JAN26  20JAN26  26,038.35  Cigna         Emergency   
+Houston      fb86b7cd-2a28-4113  02MAR1967  72.6  129.8  08NOV25  09NOV25  3,968.97   UnitedHealth  OB/GYN      
+Chicago      8f67f853-68fb-4a0f  09NOV1940  68.4  150.7  16DEC25  26DEC25  9,234.03   Aetna         Emergency   
+New York     3198ee19-3aa0-4656  11NOV1960  59.3  212.9  06JAN26  10JAN26  11,827.23  Kaiser        OB/GYN      
+Los Angeles  cca8b2b0-4e81-4940  05FEB1968  63.9  191.5  11NOV25  16NOV25  8,334.81   Aetna         Emergency   
+New York     bae2588b-c615-4fc1  05JUN1990  71.3  107.4  05DEC25  06DEC25  4,082.52   Cigna         Oncology    
+Los Angeles  a56728c1-2542-4386  05DEC2006  60.9  212.6  25DEC25  30DEC25  10,968.42  Cigna         Cardiology  
+Phoenix      1948ac74-52cf-479e  19FEB1973  59.0  143.7  29NOV25  06DEC25  19,150.50  BlueCross     Oncology    
+New York     a071daa3-6dbb-4b55  22JAN1971  63.8  172.0  09JAN26  17JAN26  20,305.95  BlueCross     Oncology    
+Houston      3e36ce4a-e15d-444d  24JUL1988  69.9  159.1  02NOV25  14NOV25  27,476.88  Kaiser        OB/GYN      
+Chicago      27814644-ff54-47c4  12JUL1942  64.5  158.3  20DEC25  27DEC25  10,585.32  Aetna         Emergency   
+Los Angeles  1ac06201-7a86-48f0  26SEP1991  74.6  180.2  22NOV25  30NOV25  11,513.58                Oncology    
+Houston      df92a046-2eed-4847  24SEP1992  66.7  154.5  09JAN26  13JAN26  12,487.71  Cigna         OB/GYN      
+Los Angeles  60c439f8-758c-4b1d  28FEB2018  60.8  163.0  05JAN26  19JAN26  18,262.14  BlueCross     Surgery     
+Houston      f6c7599e-da6b-476a  22MAR2005  66.8  130.6  30DEC25  05JAN26  9,559.80   Cigna         Surgery     
+New York     a3acb60c-5641-4bd1  07MAR1970  74.0  181.5  05JAN26  10JAN26  13,467.69  Kaiser        OB/GYN      
+Phoenix      1b59ac1a-a9d5-4783  03JUL2014  67.0  189.5  16NOV25  27NOV25  21,490.23  Aetna         Oncology    
+Houston      c578d976-3ce7-4e95  26APR1947  62.0  175.3  14DEC25  23DEC25  23,213.46  Aetna         Surgery     
+Chicago      e7a8f131-2135-4c39  24JUN1964  58.6  121.6  27NOV25  06DEC25  16,806.48  Cigna         Emergency   
+Houston      0e9ae770-ca0c-4573  11MAY1961  64.6  166.0  11NOV25  17NOV25  13,114.05  UnitedHealth  Oncology    
+Phoenix      b6a6a7df-97db-4240  09DEC1954  63.6  117.8  14NOV25  21NOV25  10,837.53  UnitedHealth  Emergency   
+New York     8ae2ec93-9f3a-4f62  01NOV2017  71.4  133.5  09NOV25  15NOV25  9,808.92   Aetna         Emergency   
+Houston      f774b201-9638-4752  28JUL1941  62.2  239.0  11NOV25  22NOV25  22,740.69  UnitedHealth  Emergency   
+New York     decb61e8-b6fe-4a24  12NOV1993  66.4  165.4  16DEC25  19DEC25  5,960.67                 OB/GYN      
+Chicago      b4f3d663-31ef-4cc9  29APR1943  63.7  163.7  09NOV25  23NOV25  23,908.44  BlueCross     Emergency   
+New York     5c9c4b34-b617-45ed  28MAY1950  59.2  189.6  23DEC25  01JAN26  20,888.79  Aetna         Cardiology  
+Los Angeles  08f20e7a-8cb4-4b19  09JAN1965  65.9  213.1  10DEC25  17DEC25  15,873.87  UnitedHealth  Cardiology  
+Houston      54245082-f7a5-49fe  11MAY1954  59.8  148.0  26DEC25  08JAN26  29,967.00  Kaiser        Surgery     
+Phoenix      2db7b0c7-6440-473e  27JAN2019  68.5  189.2  05JAN26  17JAN26  16,078.32  Aetna         Cardiology  
+Chicago      358af0cf-7fd7-45a6  10MAR1972  58.9  194.3  11DEC25  25DEC25  13,707.87  Cigna         Emergency   
+Chicago      2563c667-178d-4476  28OCT1956  65.7  178.6  16DEC25  27DEC25  13,265.64  Aetna         OB/GYN      
+New York     b5d02d45-b544-47c1  29JUN1992  70.3  163.6  15NOV25  25NOV25  22,180.05  BlueCross     Oncology    
+Chicago      529a6014-99d4-484b  10APR1913  68.2  192.4  10DEC25  14DEC25  10,384.38  BlueCross     Emergency   
+New York     6ba00876-4687-4a18  26MAY1946  64.2  179.0  23DEC25  05JAN26  22,252.53  BlueCross     Emergency   
+Los Angeles  5a957289-59c0-4307  21NOV1954  67.7  166.2  26DEC25  07JAN26  14,100.42  Kaiser        Cardiology  
+New York     cc531ba0-a145-42b3  18APR2014  69.3  164.0  22DEC25  28DEC25  6,966.63   BlueCross     Surgery     
+Chicago      69528a0b-6510-4b0b  04OCT1973  61.7  191.6  19DEC25  25DEC25  16,583.49  Aetna         Oncology    
+Los Angeles  5c920784-17f9-491e  01JAN2014  70.5  157.6  08NOV25  17NOV25  22,081.71  Aetna         OB/GYN      
+Los Angeles  f52d6d53-abc8-436d  12MAY1962  69.8  144.5  16DEC25  19DEC25  4,999.83   UnitedHealth  Cardiology  
+Phoenix      983d2eeb-7c7c-435e  05MAY1984  60.4  175.0  28NOV25  12DEC25  14,438.28  Aetna         OB/GYN      
+Los Angeles  2a87165c-dae2-46f4  23JAN1963  66.9  145.6  19NOV25  27NOV25  12,694.20  Cigna         Oncology    
+Los Angeles  959af0c3-b7b6-4145  19JAN2021  65.0  164.0  22DEC25  30DEC25  12,340.17  Kaiser        Emergency   
+Chicago      a6908492-5b6b-4290  08FEB1938  71.8  165.9  03NOV25  14NOV25  15,911.31  BlueCross     Emergency   
+Chicago      142f1494-aa2c-4fb8  28APR1985  69.5  168.5  13DEC25  24DEC25  21,794.10  Cigna         Oncology    
+New York     c7179bcf-24df-4faf  09MAR1975  66.3  192.0  25NOV25  03DEC25  21,322.56  Kaiser        OB/GYN      
+Chicago      f2b083bc-d4a3-4f0b  24JAN1938  70.9  139.5  01NOV25  12NOV25  17,558.22  Aetna         Surgery     
+Houston      af073303-b25d-4b67  25JUN2002  75.2  149.1  21DEC25  04JAN26  33,416.67  Kaiser        Oncology    
+Houston      3020a5f1-7a08-4a0c  11AUG2021  59.3  107.2  02DEC25  16DEC25  29,987.07  Aetna         Cardiology  
+Los Angeles  db4a3e35-2b85-4210  23SEP1992  64.3  151.5  10DEC25  17DEC25  11,668.23  Cigna         Surgery     
+Phoenix      a0567250-c6df-44c0  01JUN1993  62.0  128.5  08JAN26  13JAN26  8,102.46   Kaiser        Cardiology  
+Houston      e3a57e82-ab16-4801  29MAY1982  65.9  167.0  19DEC25  24DEC25  9,458.94   BlueCross     OB/GYN      
+New York     fb5d5206-0bea-4691  30OCT1986  61.7         15DEC25  25DEC25  26,099.31  Aetna         Surgery     
+Los Angeles  e5b942d4-8bf5-47bd  09JUL1937  69.9  153.6  28NOV25  08DEC25  26,005.17  Kaiser        Oncology    
+Los Angeles  8f2faa06-c634-49fe  18APR2010  75.2  140.1  02DEC25  12DEC25  12,006.60  Kaiser        Oncology    
+New York     55528993-50f2-431d  18SEP1978  66.7  174.8  21DEC25  01JAN26  21,633.18  BlueCross     Surgery     
+Houston      57c29215-cb9a-4eff  27NOV1995  59.7  162.2  02JAN26  03JAN26  3,917.76   Cigna         Surgery     
+Los Angeles  336d1bdc-1b1a-4be2  22JAN2010  63.5  143.3  01DEC25  03DEC25  7,006.50   Kaiser        Surgery     
+Houston      4a450c84-07d9-47d1  16MAY1974  64.0  155.0  03JAN26  06JAN26  10,033.14  UnitedHealth  Oncology    
+Phoenix      177700c4-2dcb-48b7  28FEB1952  71.7  142.9  16NOV25  22NOV25  14,117.01  Cigna         OB/GYN      
+Chicago      e1cba7e2-2ad0-4e4d  02DEC1945  67.4  148.7  11NOV25  25NOV25  17,055.90  UnitedHealth  Surgery     
+Houston      4e154687-ea7b-41c9  28JAN1959  66.8  114.5  29DEC25  11JAN26  24,674.79  Kaiser        Surgery     
+New York     41e91737-6bfd-4c84  13FEB1945  62.6  164.9  16NOV25  24NOV25  20,435.43  BlueCross     Oncology    
+Los Angeles  ab210971-9a1f-4b3e  07FEB2022  63.5  148.4  29DEC25  12JAN26  33,796.44  Aetna         OB/GYN      
+Chicago      a39719bf-a0cd-4d74  13APR2004  68.2  192.5  06NOV25  08NOV25  6,183.09   Aetna         Cardiology  
+Chicago      eb0c400f-9078-4ea1  30SEP1981  65.3  136.1  07NOV25  16NOV25  14,437.56  BlueCross     Emergency   
+Chicago      e7fa607c-5220-492b  12MAY1972  69.5  131.5  10NOV25  21NOV25  19,418.34  Kaiser        OB/GYN      
+Houston      958df3ea-696d-4653  15MAR1941  63.9  166.7  24NOV25  08DEC25  32,850.42  Kaiser        Cardiology  
+Los Angeles  34ea3751-f891-4e40  09MAY1937        133.9  28NOV25  06DEC25  16,330.68  BlueCross     OB/GYN      
+Phoenix      52b52345-19d7-42b8  26DEC2007  64.0  191.3  24DEC25  30DEC25  13,922.58  Cigna         Oncology    
+New York     9f251d3c-57ad-47d9  25SEP1924  59.4  173.9  17NOV25  28NOV25  26,996.88  Aetna         Surgery     
+Houston      06a4c55c-703e-46e5  21SEP1959  68.4  193.3  16DEC25  18DEC25  7,262.10   UnitedHealth  Cardiology  
+New York     bb2af10d-c900-4eaf  11FEB1939  67.6  181.5  01NOV25  06NOV25  13,533.12  Aetna         Cardiology  
+New York     ac3d280b-080a-408d  12NOV1978  70.3  195.1  25NOV25  29NOV25  9,854.01   Cigna         Oncology    
+Houston      64acef30-a38b-46a3  29SEP1982  63.4  174.4  14DEC25  22DEC25  20,484.54  Kaiser        OB/GYN      
+Houston      65b1eb1f-b6fb-47bc  26JAN1960  65.3  164.4  10NOV25  20NOV25  15,032.13  UnitedHealth  Emergency   
+New York     9a8b7c03-7366-4d34  16JAN2000  63.2  174.8  05JAN26  19JAN26  32,012.76  Aetna         OB/GYN      
+Houston      d4906b00-f6f7-4c7a  05JUL1938  66.1  198.4  01NOV25  06NOV25  6,057.48   BlueCross     Surgery     
+Los Angeles  d08ccaa0-f956-41a9  20OCT1951  69.3  115.3  23NOV25  01DEC25  21,929.07  Aetna         Oncology    
+Chicago      a5f550b6-0ad4-43ae  11APR1977  60.6  182.4  14DEC25  16DEC25  6,482.43   Kaiser        OB/GYN      
+Chicago      22c43815-d2d5-4149  18OCT1996  72.0  166.4  04JAN26  05JAN26  3,792.57   Aetna         Surgery     
+Los Angeles  44d36980-47c1-46eb  19MAR2002  67.0  207.3  26DEC25  28DEC25  7,666.77   Aetna         Cardiology  
+Los Angeles  e7e7cd54-5314-4789  21MAY1973  70.8  116.8  27DEC25  07JAN26  28,054.17  Cigna         Cardiology  
+New York     819fe0b9-c358-4818  18JAN2010  64.2  165.8  16NOV25  29NOV25  17,842.56  Kaiser        Oncology    
+Los Angeles  bb5ae75b-a342-4d82  01NOV1941  64.5  165.2  06JAN26  19JAN26  24,422.79  Cigna         Oncology    
+New York     23709e7c-6781-497e  09DEC2002  70.8  114.3  13NOV25  27NOV25  12,552.69  Cigna         Oncology    
+Phoenix      1b99f727-da2f-45e6  18DEC1952  67.5  144.2  01JAN26  05JAN26  5,577.03   UnitedHealth  Surgery     
+Los Angeles  28c5e58a-c2f4-4cb9  28FEB1982  72.3  158.0  08NOV25  21NOV25  26,789.10  Cigna         Cardiology  
+Chicago      9a85abdd-1fdb-40f6  13FEB1941  59.2  147.8  06DEC25  20DEC25  36,527.55  UnitedHealth  Oncology    
+Phoenix      7408cde3-8497-489e  12AUG1957  60.2  94.0   05DEC25  10DEC25  7,472.61   UnitedHealth  Cardiology  
+New York     67550d96-2199-424a  02JUN1981  68.6  189.6  04DEC25  07DEC25  5,992.17   BlueCross     Surgery     
+Los Angeles  288e51d1-c833-4160  04OCT2008  67.0  143.1  08JAN26  18JAN26  20,781.21  Kaiser        Cardiology  
+Los Angeles  873218b2-84a6-4221  29MAR1945  65.1  125.6  28DEC25  02JAN26  14,492.55  BlueCross     Oncology    
+Houston      4053d714-5d53-48cd  15JUN2012  73.4  127.9  17DEC25  26DEC25  14,841.03  BlueCross     Cardiology  
+Houston      d43d77d7-4e80-485d  14JAN1995  69.6  153.8  16NOV25  24NOV25  11,111.34  Kaiser        OB/GYN      
+Phoenix      b0d6d4fe-4173-4827  10MAR2023  61.0  203.3  21NOV25  23NOV25  7,311.69   Aetna         OB/GYN      
+Los Angeles  77b358cf-adca-493d  05FEB2025  68.0  159.1  12NOV25  22NOV25  12,339.45  BlueCross     OB/GYN      
+Chicago      0b765e89-a711-47d4  08AUG1960  67.4  173.7  26DEC25  03JAN26  18,901.26  BlueCross     Cardiology  
+Houston      14ba5c28-3120-406d  13JAN2014  67.8  178.2  27DEC25  10JAN26  27,180.75  Aetna         Emergency   
+New York     73c0a515-78c6-4355  09APR2004  66.8  181.3  30DEC25  07JAN26  19,270.14  Aetna         Cardiology  
+New York     b7568e9a-b183-41c4  31OCT1951  61.9  158.5  23DEC25  29DEC25  7,952.01   Cigna         Oncology    
+New York     1d2daade-7d0d-4254  07AUG1997  63.3  214.0  26DEC25  29DEC25  5,882.82   Kaiser        OB/GYN      
+Phoenix      7894b9a0-1287-410c  21FEB2019  63.0  159.6  10NOV25  19NOV25  17,827.95  Kaiser        Emergency   
+Phoenix      581383cb-dc3e-48fb  15APR1976  69.4  140.4  17DEC25  26DEC25  13,427.85  Kaiser        Emergency   
+Phoenix      6e664b52-a1ca-49e2  12JUN1974  64.9  159.2  05JAN26  15JAN26  10,304.04  Aetna         Cardiology  
+New York     9aac0f74-a65b-4187  20JAN2020  64.2  87.3   04DEC25  18DEC25  26,520.51  Cigna         Oncology    
+Houston      be4569ed-abaf-4b3d  27JUN1958  70.1  127.2  11NOV25  19NOV25  20,185.77  UnitedHealth  Emergency   
+Chicago      5be84d30-cc86-42cd  04APR2005  62.1  158.6  24DEC25  07JAN26  17,499.54  Aetna         Emergency   
+Houston      a714a19f-aa1e-497b  19DEC2021  75.6  159.3  28DEC25  09JAN26  25,373.25  BlueCross     Surgery     
+Houston      bd39ce27-7dff-4167  05JUL1981  65.1  160.8  31DEC25  06JAN26  10,125.78  Kaiser        Surgery     
+Los Angeles  f02b31b8-af03-438f  27OCT1980  62.5  161.1  12NOV25  23NOV25  16,542.42  Aetna         Cardiology  
+New York     958e7f48-25b6-4835  25FEB1959        151.6  16DEC25  30DEC25  25,702.02  BlueCross     Cardiology  
+Houston      54a2883b-624e-4955  15MAR1968  70.0  178.7  02NOV25  04NOV25  4,920.54   Kaiser        Oncology    
+Phoenix      15234f30-5994-4b43  09MAY1988  71.6  187.7  01NOV25  02NOV25  3,656.85   Cigna         OB/GYN      
+Phoenix      055f52ac-2103-47a5  21NOV2015  73.2  170.7  14DEC25  20DEC25  16,006.47  BlueCross     Emergency   
+Chicago      55497549-040d-4825  20AUG2021  69.6  179.1  01DEC25  15DEC25  19,954.14  Aetna         Cardiology  
+Chicago      f8d320dd-cdb7-424a  04APR1981  66.5  188.5  03NOV25  13NOV25  23,711.37  Kaiser        Surgery     
+New York     4a393972-1e9c-4ba0  09JUN1943  74.3  139.3  30DEC25  09JAN26  18,475.26  Cigna         Oncology    
+Los Angeles  00d356d7-b9c7-4811  11JUN1998  64.5  166.1  02NOV25  13NOV25  10,794.96  Aetna         Oncology    
+New York     3697cbe5-1d62-4729  17JUN1940  63.4  145.5  26NOV25  02DEC25  16,015.26  Cigna         Surgery     
+New York     a8bb4695-49b1-412f  29MAY1984  61.9  144.1  03DEC25  16DEC25  29,278.95  Kaiser        OB/GYN      
+Los Angeles  b2c58da0-0c86-420d  31JAN1971  65.9  224.3  15DEC25  28DEC25  23,795.52  Aetna         OB/GYN      
+Phoenix      42512b02-4f0f-421f  06JUL1964  62.3  182.6  04NOV25  14NOV25  26,934.00  Cigna         Cardiology  
+Phoenix      13a0b513-4d44-4ad4  31MAY1972  66.2  163.6  22DEC25  02JAN26  13,550.94  Kaiser        Cardiology  
+Los Angeles  3477a3a9-9f62-4793  12MAY1944  64.0  166.3  25NOV25  30NOV25  6,275.88   Kaiser        Surgery     
+Chicago      750b0c2f-9993-4646  25SEP1967  65.0  109.9  11DEC25  12DEC25  5,162.88   UnitedHealth  Oncology    
+Phoenix      b80bb7d1-009c-4e25  08NOV1941  69.7  186.2  02NOV25  13NOV25  18,024.78  Aetna         Cardiology  
+Los Angeles  d4329629-ee52-4e06  18APR1963  61.1  116.1  26DEC25  07JAN26  31,533.24  BlueCross     Cardiology  
+Phoenix      20620278-677c-41c6  17MAY2016  59.8  220.1  21DEC25  25DEC25  10,621.86  Aetna         Emergency   
+Houston      cbb3ca5b-af80-4e85  23JUN1990  70.3  158.8  03JAN26  09JAN26  16,327.59  UnitedHealth  Surgery     
+Chicago      ac2c5ba7-86ce-4553  29MAR1938  59.5  142.8  27DEC25  08JAN26  22,994.76  Kaiser        OB/GYN      
+Phoenix      3755a6b3-db58-4f58  19MAR2017  71.9  201.4  10DEC25  12DEC25  6,839.22   BlueCross     Oncology    
+Los Angeles  f3dc1077-c09f-4453  29MAR1980  67.6  139.4  20NOV25  03DEC25  32,071.35  Cigna         Cardiology  
+New York     b4b0e2ef-8cb5-483e  19DEC1994  63.8  139.9  02NOV25  07NOV25  14,742.57  Aetna         Emergency   
+Houston      7c28769f-037c-4fd4  23JAN1968  67.3  151.3  25DEC25  04JAN26  17,861.01  Aetna         Emergency   
+Chicago      79b51d28-d548-440f  03JUN1968  68.2  148.9  01JAN26  05JAN26  8,606.19   Cigna         Cardiology  
+Chicago      40667a93-ca6a-4c27  02DEC1983  57.1  167.1  24DEC25  31DEC25  14,671.17  BlueCross     Surgery     
+Phoenix      03800a6f-6899-4f59  16JUN1938  64.6  126.4  31DEC25  08JAN26  21,759.54  Cigna         Surgery     
+New York     db55b633-7c8b-4b61  29DEC2023  69.2  122.6  09NOV25  13NOV25  7,741.38   Aetna         OB/GYN      
+New York     84d22f8b-20c2-4dbf  22OCT2021  64.1  170.4  15DEC25  16DEC25  5,345.67   UnitedHealth  Surgery     
+Los Angeles  5a071a98-b191-41e1  11MAY1973  59.8  151.8  16NOV25  29NOV25  12,519.81  UnitedHealth  Surgery     
+Chicago      3f9c7a40-dd22-4a7f  25JUN2014  66.3  121.5  02JAN26  08JAN26  10,239.63  BlueCross     Cardiology  
+Houston      160da6c5-f3ec-43e3  06AUG1992  65.0  197.0  04DEC25  16DEC25  15,572.22  Aetna         Oncology    
+Los Angeles  51b1d618-84fc-4018  09OCT1942  72.0  185.5  17DEC25  24DEC25  9,304.74   Cigna         Oncology    
+Phoenix      44a94c9f-f73b-4f56  05JAN2011  69.4  196.7  07DEC25  16DEC25  16,089.03  Kaiser        Cardiology  
+Houston      6fe70ad1-e1f0-403f  20JAN2019        172.9  07NOV25  21NOV25  26,150.94  BlueCross     Emergency   
+New York     9d9f52ce-373a-4451  26NOV2001  64.8  171.4  10DEC25  18DEC25  9,411.63   BlueCross     Surgery     
+Phoenix      44343b26-ac01-42bb  02MAR1969  65.7  158.9  08NOV25  15NOV25  13,892.73  Cigna         Emergency   
+Houston      ee1fc696-99ef-49c9  27AUG1935  65.5  129.0  11NOV25  16NOV25  14,404.89  BlueCross     Emergency   
+New York     8250cc61-47a0-4ae0  14JUL1941  66.3  100.1  04JAN26  10JAN26  7,048.98   UnitedHealth  OB/GYN      
+Houston      5c201952-21ba-4c8f  29JAN1981  66.6  173.6  06DEC25  20DEC25  33,271.53  Kaiser        Cardiology  
+Houston      98fa2829-f02a-4e9d  03JUL1974  70.0  73.1   08JAN26  22JAN26  23,718.93  BlueCross     Oncology    
+Houston      4f2ceede-a292-4f7c  01JUN2024  62.5  172.1  06DEC25  16DEC25  9,539.52   Aetna         OB/GYN      
+New York     953728bd-39cc-4e1e  28OCT1964  70.4  128.8  14NOV25  21NOV25  9,743.34   Kaiser        Surgery     
+Los Angeles  10544f35-4edf-4c3c  08AUG2015  67.1  140.5  03DEC25  09DEC25  11,392.50  UnitedHealth  Cardiology  
+Phoenix      b8652937-a7a3-4b32  12NOV1975  65.2  166.5  31DEC25  11JAN26  23,313.99  BlueCross     OB/GYN      
+Phoenix      9f5502bc-f590-4982  19NOV1988  65.9  220.1  17DEC25  21DEC25  9,848.49   Kaiser        Surgery     
+Los Angeles  c21ab1f1-2f19-4baa  22DEC1978  66.8  191.5  24NOV25  28NOV25  5,618.79   BlueCross     Oncology    
+Chicago      7e746337-e6fe-4f49  03APR2025  66.8  173.5  21DEC25  25DEC25  10,270.89  UnitedHealth  OB/GYN      
+Los Angeles  dcbfb846-155f-41ae  18JUN1950  68.6  125.7  12NOV25  25NOV25  20,016.42  BlueCross     Oncology    
+Houston      f6635073-697b-4bc5  28AUG1935  62.9  168.9  23NOV25  01DEC25  17,272.98  Cigna         OB/GYN      
+Houston      3d84e9fa-6cdf-4c3a  20FEB2007  65.7  169.9  16DEC25  27DEC25  26,840.91  Cigna         OB/GYN      
+Chicago      91d7bf67-9c31-40e7  27AUG2024  67.4  203.1  17DEC25  31DEC25  30,008.91  Kaiser        Oncology    
+Houston      1e78346d-ecaf-4414  18MAR1948  65.0  188.9  07DEC25  09DEC25  5,377.32   Aetna         Emergency   
+Chicago      4a228d27-3c1f-4079  09FEB1969  70.2  177.1  03DEC25  16DEC25  28,637.46  Kaiser        OB/GYN      
+New York     40ae5a6c-bfd0-4153  11JUL2014  64.8  201.3  21DEC25  27DEC25  15,432.60  Cigna         Cardiology  
+Chicago      ba3ad942-c898-4902  25APR1942  66.5  129.1  18DEC25  26DEC25  7,882.92   Aetna         Cardiology  
+New York     316e5ae9-c570-4aa7  15MAR1975  61.6  116.8  25NOV25  01DEC25  10,878.66  Kaiser        Cardiology  
+New York     198bc507-e01b-4b91  27JAN1973  62.5  206.6  19DEC25  29DEC25  17,076.48  Cigna         OB/GYN      
+Houston      13f3910b-f92b-43f6  06OCT1966  63.4  120.3  02JAN26  10JAN26  11,072.67  Cigna         OB/GYN      
+New York     86b27da9-d502-4651  12APR1978  66.7  139.0  24DEC25  01JAN26  17,422.26  Cigna         Oncology    
+Chicago      a68e2f61-adaf-4c42  10DEC2019  63.2  227.6  03JAN26  13JAN26  15,836.13  Aetna         OB/GYN      
+Los Angeles  aefdf4ca-0812-451c  26JAN1945  66.2  193.8  30DEC25  31DEC25  4,462.53   Aetna         Cardiology  
+Chicago      47835b4c-767e-475d  01SEP1992  60.4  110.6  21NOV25  03DEC25  22,731.72  BlueCross     OB/GYN      
+Los Angeles  c33ac287-cb99-4298  11OCT1954  75.3  181.8  26DEC25  27DEC25  4,976.79   UnitedHealth  Emergency   
+Houston      f8fc056f-0c8e-409d  09APR2012        185.6  06NOV25  15NOV25  23,879.49  Cigna         OB/GYN      
+Los Angeles  cbac23b6-631f-4707  12SEP1942  65.0  171.8  18NOV25  24NOV25  16,611.96  Kaiser        Surgery     
+Houston      b8069d43-9030-4e67  05JAN2023  63.0  151.6  12NOV25  19NOV25  13,321.98  Kaiser        OB/GYN      
+New York     36f5a12e-0aee-462c  28FEB2015  62.5  130.5  25NOV25  08DEC25  17,990.58  Kaiser        Cardiology  

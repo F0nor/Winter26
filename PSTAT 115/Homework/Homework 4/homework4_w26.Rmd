@@ -1,0 +1,291 @@
+---
+title: "Homework 4"
+author: "PSTAT 115, Winter 2026"
+date: "__Due on March 15, 2025 at 11:59 pm__"
+output: pdf_document
+urlcolor: blue
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(echo=TRUE, 
+                      cache=FALSE, 
+                      fig.width=5, 
+                      fig.height=5,
+                      fig.align='center')
+r = function(x, digits=2){ round(x, digits=digits) }
+indent1 = '    '      
+indent2 = paste(rep(indent1, 2), collapse='')
+library(tidyverse)
+library(reshape2)
+library(magrittr)
+library(rstan)
+library(coda)
+library(cmdstanr)
+```
+
+__Note:__ You may work with a partner and submit a single assignment with both names on the submission. (Select the option in Gradescope to submit as a group.)  Submit your Rmarkdown (.Rmd) and the compiled pdf on Gradescope in a zip file.  Include any additional files (e.g. scanned handwritten solutions) in zip file with the pdf. 
+ 
+ 
+### Problem 1. Frequentist Coverage of The Bayesian Posterior Interval. 
+
+
+In quiz 1 we explored the importance and difficulty of well-calibrated prior distributions by examining the calibration of subjective intervals.  Suppose that $y_1,..,y_n$ is an IID sample from a $Normal(\mu, 1)$.  We wish to estimate $\mu$.  
+
+**1a.** (20 points) For Bayesian inference, we will assume the prior distribution $\mu \sim Normal(0,\frac{1}{\kappa_0})$ for all parts below. Remember, from lecture that we can interpret $\kappa_0$ as the pseudo-number of prior observations with sample mean $\mu_0 = 0$.  State the posterior distribution of $\mu$ given $y_1,..,y_n$. Report the lower and upper bounds of the $95\%$ quantile-based posterior credible interval for $\mu$, using the fact that for a normal distribution with standard deviation $\sigma$, approximately $95\%$ of the mass is between $\pm 1.96\sigma$. \newline
+
+$$
+p(\mu | y_1, \ldots , y_n) \propto L(\mu) p(\mu)
+$$
+
+| We have a normal conjugacy, so we have a normal-normal distribution so our posterior is:
+
+$$
+p(\mu | y_1, \ldots, y_n) \sim N(\mu_n , \sigma^2_n)
+$$
+
+| where $\mu_n = w \bar{y} + (1-w) \mu_0$ and $\sigma_n^2 = \frac{1}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} = \frac{\sigma^2}{n+\kappa_0} = w \frac{\sigma^2}{n}$
+|
+| and $w = \frac{\frac{n}{\sigma^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} = \frac{n}{n+\kappa_0}$
+| So, $\mu_n = w \bar{y}$ and $\sigma_n = \sqrt{\frac{w}{n}} = \sqrt{\frac{1}{n+\kappa_0}}$
+|
+
+$$
+p(\mu | y_1, \ldots, y_n) \sim N(\frac{n}{n+\kappa_0} \bar{y}, \frac{1}{n+\kappa_0})
+$$
+
+|
+| Thus, the $95\%$ quantile-based credible interval is given by:
+
+$$
+\frac{n}{n+\kappa_0} \bar{y} \pm 1.96 \sqrt{\frac{1}{n+\kappa_0}}
+$$
+
+**1b.** (20 points) Plot the length of the posterior credible interval as a function of $\kappa_0$, for $\kappa_0 = 1, 2, ..., 25$ assuming $n=10$.  Report how this prior parameter effects the length of the posterior interval and why this makes intuitive sense.
+
+|
+| Interval length: $(\mu_0 + 1.96 \sigma_n) - (\mu_0 - 1.96 \sigma_n) = 3.92\sigma_n = 3.92 \sqrt{\frac{1}{n + \kappa_0}}$
+
+
+```{r}
+n <- 10
+k_0 <- seq(1, 25)
+
+
+length_ci <- 3.92 * sqrt(1 / (n+k_0))
+
+temp_df <- tibble(
+  kappa_0 = k_0,
+  length = length_ci
+)
+
+ggplot(temp_df, aes(x=kappa_0,y=length)) +
+  geom_line() +
+  labs(
+    title = "Length of Posterior Credible Interval as Function of Kappa_0",
+    x = 'Prior observations (kappa_0)',
+    y = 'Length of CI'
+  )
+```
+
+| We see that the credible interval narrows as we increase our $\kappa_0$ or prior observations. This makes sense because we are basically increasing our certainty in our prior belief when we are increasing $\kappa_0$ which also strengthens our certainty that the true parameter is closer to our prior. Thus, tightening the credible interval length.
+
+**1c.** (20 points) Now we will evaluate the _frequentist coverage_ of the posterior credible interval on simulated data.  Generate 1000 data sets where the true value of $\mu=0$ and $n=10$.  For each data set, compute the posterior $95\%$ interval endpoints (from the previous part) and see if it the interval covers the true value of $\mu = 0$.  Compute the frequentist coverage as the fraction of these 1000 posterior 95\% credible intervals that contain $\mu=0$.  Do this for each value of $\kappa_0 = 1, 2, ..., 25$.  Plot the coverage as a function of $\kappa_0$.
+
+```{r}
+set.seed(3112026)
+coverage <- numeric(length(k_0))
+n <- 10
+k_vals <- k_0
+
+for(k in 1:length(coverage)){
+  kappa_0 <- k_vals[k] # kappa_0 takes on value 1 - 25 throughout the iterations
+  covered <- numeric(1000)
+  
+  for(i in 1:length(covered)){
+    y <- rnorm(n,0) # simulate y
+    ybar <- mean(y)
+    
+    # compute the posterior mean and standard deviation
+    
+    mu_n <- (n / (n+kappa_0)) * ybar 
+    sigma_n <- sqrt(1 / (n + kappa_0))
+    
+    upper <- mu_n + 1.96 * sigma_n
+    lower <- mu_n - 1.96 * sigma_n
+    
+    covered[i] <- (lower <= 0 & 0 <= upper) # store a boolean value whether or not the interval captures the true mean
+  }
+  coverage[k] <- mean(covered) # store the amount of intervals that captured over the total amount of intervals
+   # the corresponding kappa_0 will show the fraction of its intervals that captured the true mean
+}
+
+covered_by_k0.df <- tibble(
+  kappa_0 = k_vals,
+  coverage = coverage
+)
+
+ggplot(covered_by_k0.df, aes(x = k_vals, y = coverage)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = 'Coverage of 95% Posterior Credible Intervals',
+    x = 'kappa_0',
+    y = 'Frequentist Coverage'
+  ) 
+# Our prior mean is 0, so as kappa_0 gets bigger the intervals shrink around 0 so we do eventually guarantee capturing the true mean
+```
+    
+**1d.** (20 points) Repeat the process as in 1c, but now generate data assuming the true $\mu=1$.
+
+```{r}
+for(k in 1:length(coverage)){
+  kappa_0 <- k_vals[k] # kappa_0 takes on value 1 - 25 throughout the iterations
+  covered <- numeric(1000)
+  
+  for(i in 1:length(covered)){
+    y <- rnorm(n,1) # simulate y
+    ybar <- mean(y)
+    
+    # compute the posterior mean and standard deviation
+    
+    mu_n <- (n / (n+kappa_0)) * ybar 
+    sigma_n <- sqrt(1 / (n + kappa_0))
+    
+    upper <- mu_n + 1.96 * sigma_n
+    lower <- mu_n - 1.96 * sigma_n
+    
+    covered[i] <- (lower <= 0 & 0 <= upper) # store a boolean value whether or not the interval captures the true mean
+  }
+  coverage[k] <- mean(covered) # store the amount of intervals that captured over the total amount of intervals
+   # the corresponding kappa_0 will show the fraction of its intervals that captured the true mean
+}
+
+covered_by_k0.df <- tibble(
+  kappa_0 = k_vals,
+  coverage = coverage
+)
+
+ggplot(covered_by_k0.df, aes(x = k_vals, y = coverage)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = 'Coverage of 95% Posterior Credible Intervals',
+    x = 'kappa_0',
+    y = 'Frequentist Coverage'
+  ) 
+# The coverage is significantly less, especially when kappa_0 is low. It increases as kappa_0 gets bigger
+# But eventually when kappa_0 gets too big we'll probably see the coverage rate peak below 90% coverage and then dip as our prior concentrates on 0
+```
+
+    
+**1e.** (20 points) Explain the differences between the coverage plots when the true $\mu$ = 0 and the true $\mu = 1$.  For what values of $\kappa_0$ do you see closer to nominal coverage (i.e. 95\%)?  For what values does your posterior interval tend to over-cover (the interval covers the true value more than 95\% of the time)? Under-cover (the interval covers the true value less than 95\% of the time)?  Why does this make sense?
+
+
+| When the true $\mu = 0$, the coverage plot starts at a very high coverage around $95\%$ and then increases exponentially and reaches $100\%$ coverage since our prior is defined with $\mu_0 = 0$. 
+| But, when true $\mu = 1$ then we see that the coverage plot starts significantly lower at around $0.10\%$ and increases somewhat linearly as $\kappa_0$ gets larger. This makes sense since the true $\mu=1$ so that as we strengthen our certainty around $\mu_0 = 0$ we get closer to $1$. But we will overshoot it and constrain tightly around $0$, and we will have significantly lower coverage at really big $\kappa_0$ values. 
+ 
+\section*{Problem 2.  Logistic regression for toxicity data}
+
+### Logistic regression for pesticide toxicity data.
+
+A environmental agency is testing the effects of a pesticide that can cause acute poisoning in bees, the world's most important pollinator of food crops. The environmental agency collects data on exposure to different levels of the pestidicide in parts per million (ppm).  The agency also identifies collapsed beehives, which they expect could be due to acute pesticide poisoning.  In the data they collect, each observation is pair $(x_i, y_i)$, where $x_i$ represents the dosage of the pollutant and $y_i$ represents whether or not the hive survived.  Take $y_i=1$ means that the beehive has collapsed from poisoning and $y_i=0$ means the beehive survived.  The agency collects data at several different sites, each of which was exposed to a different dosages. The resulting data can be seen below:
+
+
+```{r, echo=FALSE}
+inv_logit <- function(x) { exp(x)/(1 + exp(x)) }
+x <- round(runif(20, 1, 2), 2)
+theta <- inv_logit(-5 + 4*x)
+y <- rbinom(length(x), 1, theta)
+```
+
+```{r logistic_reg_setup}
+x <- c(1.06, 1.41, 1.85, 1.5, 0.46, 1.21, 1.25, 1.09, 
+       1.76, 1.75, 1.47, 1.03, 1.1, 1.41, 1.83, 1.17, 
+       1.5, 1.64, 1.34, 1.31)
+    
+y <- c(0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 
+       1, 0, 0, 1, 1, 0, 0, 1, 1, 0)
+```
+
+Assume that beehive collapse, $y_i$, given pollutant exposure level $x_i$, is $Y_i \sim \text{Bernoulli}(\theta(x_i))$, where $\theta(x_i)$ is the probability of death given dosage $x_i$.  We will assume that $\text{logit}(\theta_i(x_i)) = \alpha + \beta x_i$ where $\text{logit}(\theta)$ is defined as $\text{log}(\theta / (1-\theta))$. This model is known as _logistic regression_ and is one of the most common methods for modeling probabilities of binary events.  
+
+**1a.** Solve for $\theta_i(x_i)$ as a function of $\alpha$ and $\beta$ by inverting the logit function.  If you haven't seen logistic regression before (it is covered in more detail in PSTAT 127 and PSTAT131), it is essentially a generalization of linear regression for binary outcomes. The inverse-logit function maps the linear part, $\alpha + \beta x_i$, which can be any real-valued number into the interval [0, 1] (since we are modeling probabilities of binary outcome, we need the mean outcome to be confined to this range).
+
+$$
+\begin{aligned}
+\log(\frac{\theta}{1-\theta}) 
+& = \alpha + \beta x_i 
+\\
+\frac{\theta}{1-\theta} 
+& = e^{\alpha + \beta x_i} 
+\\
+\theta
+&= (1-\theta)e^{\alpha + \beta x_i}
+\\
+\theta 
+&= e^{\alpha + \beta x_i} - \theta e^{\alpha + \beta x_i} 
+\\
+\theta( 1+  e^{\alpha + \beta x_i}) 
+&= e^{\alpha + \beta x_i}
+\\
+&= \frac{e^{\alpha + \beta x_i}}{1+e^{\alpha + \beta x_i}} 
+\\
+&= \frac{1}{(1 + e^{\alpha + \beta x_i})e^{-(\alpha + \beta x_i)}}
+\\
+\theta (x_i) 
+&= \frac{1}{1 + e^{-(\alpha + \beta x_i)}}
+\end{aligned}
+$$
+
+**1b** The dose at which there is a 50\% chance of beehvive collapse, $\theta(x_i) = 0.5$, is known as LD50 ("lethal dose 50%"), and is often of interest in toxicology studies.  Solve for LD50 as a function of $\alpha$ and $\beta$.  
+
+
+$$
+\begin{aligned}
+0.5 
+&= \frac{1}{1 + e^{-(\alpha + \beta x_i)}}
+\\
+1+e^{-(\alpha + \beta x_i)}
+&= 2
+\\
+\frac{1}{e^{\alpha + \beta x_i}} &= 1
+\\
+1 
+&= e^{\alpha + \beta x_i} 
+\\
+\log ( 1) 
+&= \alpha + \beta x_i
+\\
+x_i 
+&= - \frac{\alpha}{\beta}
+\end{aligned}
+$$
+
+**1c**  Implement the logistic regression model in stan by reproducing the stan model described here: [https://mc-stan.org/docs/stan-users-guide/regression.html#logistic-probit-regression.section](https://mc-stan.org/docs/stan-users-guide/regression.html#logistic-probit-regression.section).  In this model, we assume the improper prior $p(\alpha, \beta) \propto \text{const}$.  Run the stan model on the beehive data to get Monte Carlo samples. Compute Monte Carlo samples of the LD50 by applying the function derived in the previous part to your $\alpha$ and $\beta$ samples. Report and estimate the posterior mean of the LD50 by computing the sample average of all Monte Carlo samples of LD50. 
+
+```{r, stan_logistic}
+n <- length(y)
+stan_model <- cmdstan_model("hw4.stan")
+
+logistic_fit <-  
+  stan_model$sample(
+    data = list(N=n, y=y, x=x),
+    refresh = 0, show_messages=TRUE
+  )
+logistic_samples <- logistic_fit$draws(format = 'df')
+
+
+alpha_samples <- logistic_samples$alpha
+beta_samples <- logistic_samples$beta
+
+ld50 <- mean(-(alpha_samples / beta_samples))
+print(ld50)
+```
+

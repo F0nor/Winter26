@@ -1,0 +1,29 @@
+remove.packages("cmdstanr")
+
+install.packages("cmdstanr", repos = c('https://stan-dev.r-universe.dev', getOption("repos")))
+install.packages("Rtools44")
+library(cmdstanr)
+
+check_cmdstan_toolchain()
+
+install_cmdstan(cores = 2)
+
+cmdstan_path()
+
+
+# test
+file <- file.path(cmdstan_path(), "examples", "bernoulli", "bernoulli.stan")
+mod <- cmdstan_model(file)
+
+# names correspond to the data block in the Stan program
+data_list <- list(N = 10, y = c(0,1,0,0,0,0,0,0,0,1))
+
+fit <- mod$sample(
+  data = data_list,
+  seed = 123,
+  chains = 4,
+  parallel_chains = 4,
+  refresh = 500 # print update every 500 iters
+)
+
+fit$summary()

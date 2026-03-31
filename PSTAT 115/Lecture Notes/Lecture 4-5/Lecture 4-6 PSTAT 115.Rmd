@@ -1,0 +1,724 @@
+---
+title: "Lecture 4-6 PSTAT 115 Bayesian Inference"
+author: "Felix Ngo"
+date: "2026-01-14"
+output:
+  pdf_document: default
+  html_document: default
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Bayesian Inference
+
+| In frequentist inference, $\theta$ is treated as a fixed unknown constant; it exists in nature and is absolute.
+|
+| In Bayesian inference, $\theta$ is treated as a random variable. Sure, there may be a one true $\theta$ but it's not useful when estimating. Treat $\theta$ as a random variable to *encode* our uncertainty of what $\theta$ actually is.
+|
+| - Need too specify a model for the joint distribution
+|           - $p(y,\theta) = \underbrace{p(y | \theta)}_{\text{Our sampling model, our likelihood}} \overbrace{p(\theta)}^{\text{Our prior distribution}}$
+| We are purposefully making the choice to declare $\theta$ as a random variable.
+| - $p(\theta)$ is our prior distribution and encodes our uncertainty. We are modeling our belief about $\theta$
+| - $p(y|\theta)$ is our observed data, our likelihood. Our posterior distribution
+
+## Bayesian Inference in a Nutshell
+
+| 1. (New) The prior distribution $p(\theta)$ describes our belief about the true population characteristics, for each value of $\theta \in \Theta$
+| 2.(same deal as before)  Our Sampling model $p(y | \theta)$ describes our belief what data we are likely to observe if $\theta$ is true.
+| 3. Once we observe the data, $y$, we update our beliefs about $\theta$ by computing *the posterior distribution* $p(\theta | y)$. We do this with Bayes' rule!!!
+|           - For example, we start with a prior belief that a person will not do well since they don't play regularly and we start with the prob $\theta = 0.25$
+|           - Then, when they go and shoot and make 10 for 10 shots we will update our belief to say $\theta = 0.70$
+|
+
+## Bayes' Rule
+
+$$
+P(A|B) = \frac{P(B|A)P(A)}{P(B)}
+$$
+
+## Bayes' Rule for Bayesian Statistics
+
+$$
+\begin{aligned}
+p(\theta | y) = \frac{p(y|\theta)p(\theta)}{p(y)}
+\end{aligned}
+$$
+
+| - $p(\theta | y)$ is the posterior distribution / our updated belief
+| - $p(y | \theta)$ is the likelihood / sampling model
+| - $p(\theta)$ is the prior distribution
+| - $P(y) = \int_{\Theta} p(y | \tilde{\theta} p(\tilde{\theta}) \ d\tilde{\theta}$ is the model evidence (across all possibliities)
+|
+| we can say the posterior distribution is proportionate to the prior multiplied by the likelihood:
+| Any time we have terms that aren't useful drop them
+| Anything that doesn't have $\theta$: it's proportionate
+| The computation will be the same, it'll just be easier
+|
+| $p(\theta | y) \ \alpha \ p(y|\theta)p(\theta)$
+| because $\frac{1}{p(y)}$ is constant is $\theta$
+|
+| But choosing $p(\theta)$ (a prior) is really difficult.
+|
+
+$$
+\begin{aligned}
+p(\theta | y) &= \frac{p(y | \theta)p(\theta)}{p(y)} 
+\\
+& \alpha \ p(y|\theta)p(\theta)
+\end{aligned}
+$$
+
+| - start with a subjective belief (prior)
+| - Update it with evidence from data (likelihood)
+| - Summarize what you learn (posterior)
+|           - The posterior is proportional to the likelihood times the prior
+
+### Example: Estimating COVID infection Rates
+
+| - We need to estimate the prevalence of COVID in Isla Vista
+| - Get a random sample of 20 individuals to check for infection
+|
+| $\theta$ true population fraction that is infected
+| $Y \sim Bin(20, \theta)$
+| 
+| The frequentist would do: $\hat{\theta}_{\text{MLE}} = \frac{y}{20}$
+|
+| - $\theta$ represents the population fraction of infected
+| - $Y$ is a random variable reflecting the number of infected in the sample space
+| $\Theta = [0,1]$
+|
+| Sampling model: $p(y|\theta)$
+| Suppose $Y = 0$
+| The MLE tells us to use $\theta \approx 0$ since we don't record any observations. But that doesn't mean that the infections didn't happen
+|
+| Bayesian: 
+| Assume *a priori* that the population rate is low
+| 
+| We are going to assume continuous distribution,
+| and with $y=0$ we will have a prior distribution where $\theta = 0.70 - 0.80$
+|
+| After collecting the data, our posterior ($p(\theta | y)$) will show us a higher chance
+|
+
+## Bayesian vs Frequentist
+
+| In frequetist inference, unknown parameters are treated as containers
+| - Estimators are random (due to sampling variability) $Y$
+|
+| The varability comes from the question:
+| "What would I expect to see if I repeated the experiment?"
+| Let's hypothetically go through a bunch of parallel universes and sample from those.
+|
+| In Bayesian inference, uknown parameters are random variables
+| - need to specify a prior distribution for $\theta$ 
+| - Asks: "What do I *believe* are plausible values for the unknown parameters given the data?"
+| - Who cares what might have happened, focus on what *did* happen by conditioning on observed data. $p(\theta | y)$, all possible values $\theta$ can take is contained in this distribution.
+| Given what we saw we update our beliefs
+|
+| If we have $0$ cases, we have observed so let's condition on it. After that, we can tell you what's more likely *now*.
+
+### Example: Estimating Shooting Skill in Basketball
+
+| On Nov 18, 2017, an NBA basketball player Robert Covington had made 49 out of 100 three point shot attempts
+|
+| At that time his three point field goal percentage, 0.49, was the best in the league and would have ranked in the top ten of all time
+|
+| How can we estimate his true shooting skill
+| - Think of "true shooting skill" as the fraction he would make if he took infinitely many shots
+| Frequentist approach
+
+$$
+\hat{\theta}_{\text{MLE}} = \frac{49}{100} = 0.49
+$$
+
+| Bayesian approach: 
+| Still make assumptions of independence, but consider a prior distribution.
+|
+| Let $Y \sim Bin(n=100, \theta)$ where $\theta$ occurs to his true skill
+|
+| Frequentist inference tells us the max likelihood est is simply $\frac{y}{n} = \frac{49}{100} = 0.49$
+|
+| Our estimates if we use Bayesian inference:
+| - what properties
+| $p(\theta | y) \ \alpha \ p(y|\theta) p(\theta)$
+| $\theta \in [0,1], p(\theta) > 0 \text{ for all } \theta \in[0,1]$
+| What values can $\theta$ take? Consider the support.
+| We want our prior to have positive $\theta$, a positive probability across the entire support
+|
+| - What if we want to incorporate prior domain knowledge?
+|         Suppose we want to make no prior knowledge, we know nothing. If that's the case what is the least informative prior we can have? The percentage of the probability has to be between 0 and 1, but since we don't know that then the least informative prior would be **all possible values are equally possible**. Uniform? $p(\theta) \ \alpha \ \mathbb{1}_{\theta \in [0,1]}$
+
+$$
+\begin{aligned}
+p(\theta | y) \ &\alpha \mathcal{L}(\theta) p(\theta)
+\\
+\text{Unif} : \ p(\theta) \ &\alpha  \ \mathbb{1}_{[\theta \in [0,1]]}
+\\
+\mathcal{L}(\theta) \ &\alpha \ \theta^y(1 - \theta)^{n-y} 
+\\
+p(\theta | y) \ &\alpha \ \theta^y(1 - \theta)^{n-y} \mathbb{1}_{[\theta \in [0,1]]} 
+\end{aligned}
+$$
+
+| Our posterior is the likelihood times the prior
+| Looks like a binomial pdf, but that is over y this is over the posterior
+
+$$
+\begin{aligned}
+\int_0^1 k\theta^y (1-\theta)^{n-y} d\theta = 1 \text{ (Beta Distribution)}
+\\
+p(\theta | y) = \text{Beta}(y +1, n- y-1)
+\end{aligned}
+$$
+
+
+
+| Looks like a binomial but the difference is what we are integrating over. We have $k$ in the front instead of a choose function
+
+## Cromwell's Rule
+
+| The use of priors placing a prob of 0 or 1 on events should be avoided except where those events are excluded by logical impossibility
+| Priors should not be placed on 0 or 1 probabilities. If we have 0 or 100% probability, then no amount of data can change the posterior.
+|
+| Always leave room for uncertainty.
+|
+| If $p(\theta = a) = 0$ for a value of $a$, then the posterior dist is always zero, regardless of what the data says. If we rule something out of the prior, it will never make it into the posterior
+
+$$
+p(\theta = a | y) \ \alpha \ p(y | \theta = a) p(\theta = a) = 0
+$$
+ 
+## The Binomial Model
+
+| Possterior: $p(\theta | y) \ \alpha \ \theta^y(1- \theta)^{n-y} \times \mathbb{1}_{\theta \in [0,1]}$
+|
+| The above posterior density is a density of $\Theta$
+|
+| If 
+
+$$
+X \sim Beta(\alpha, \beta), \text{then} \\
+p(x|\alpha, \beta) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{a-1} (1-x)^{\beta - 1}
+$$
+ 
+| We are term matching
+
+$$
+p(\theta | y) \sim Beta(y+1, n-y+1) = \frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}\theta^y(1-\theta)^{n-y}
+$$
+
+| Note, in our Beta pdf, $\frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}$ is our $k$
+|
+| Looking at the Likelihood, Prior, Posterior graph
+| We see that Our Likelihood (MLE) is at 0.49
+| We see that our posterior is also at 0.49
+|
+| This is because our prior was so uninformative so our posterior is a lot like our MLE.
+
+## Summarizing Posterior Results
+
+| An entire distribution describes our beliefs about the value for $\theta$. How can we summarize these beliefs?
+|
+| Point estimates: posterior mean or mode:
+| - $E[\theta | y] = \int_{\Theta} \theta p(\theta | y) d\theta$ (the posterior mean)
+| - arg $\underset{\theta}{\max} p(\theta | y)$ (maximum a posteriori estimate)
+|
+| Posterior variance: $Var[\theta | y] = \int_{\Theta} (\theta - E[\theta | y])^2p(\theta | y) d\theta$
+|
+| As a Bayesian we can say there is a probability of Robert's true skill even though in reality there is a true skill or there is not.
+| His true skill is now a random quantity.
+|
+| Posterior credible intervals: for any region $R(y)$ of the parameter space, compute the
+probability that $\theta$ is in that region: $p(\theta \in R(y))$
+| - $\theta$ is random and $R(y)$ is constant
+|
+| - $Beta(y+1, n-y+1) = \frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}\theta^y(1-\theta)^{n-y}$
+|
+| The mean of a Beta($\alpha, \beta)$ dist r.v is $\frac{\alpha}{\alpha + \beta}$
+| - If $\alpha = \beta = 1$ then $E[\theta] = \frac{1}{1+1} = 1/2$
+| - If $\alpha = 2, \beta = 5$ then $E[\theta] = \frac{2}{2+5} = 2/7$
+|
+| The mode of a Beta($\alpha, \beta$) dist r.v is $\frac{\alpha - 1}{\alpha + \beta - 2}$
+|
+| The variance of a Beta$(\alpha, \beta)$ dist r.v is $\frac{\alpha\beta}{(\alpha + \beta)^2 (\alpha+ \beta + 1)}$
+| 
+| In R: `dbeta` = density, `pbeta` = distribution/cumulative (CDF), `qbeta` = quantile/inverse CDF, `rbeta` = random generation
+
+## Beta Distributions
+
+
+| Our beta binomial model
+
+$$
+p(\theta | y) \sim Beta(y+1, n-y+1) = \frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}\theta^y(1-\theta)^{n-y}
+$$
+
+
+| $\frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}$ is our $k$ and is our normalizing constant
+|
+| $\Gamma(n) = (n - 1)!$, for $n \in \mathbb{Z}^+$
+|
+| Our general form for the gamma function
+
+$$
+\Gamma(z) = \int_0^\infty x^{z-1}e^{-x} dx
+$$
+
+| The parameter of interest is $\theta$
+|
+| For Beta$(1,1)$
+
+$$
+\begin{aligned}
+\frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)}\theta^{\alpha -1}(1-\theta)^{\beta-1} &=
+\\
+&=\frac{\Gamma(2)}{\Gamma(1)\Gamma(1)} \theta^0 (1-\theta)^0
+\\
+&= \frac{1!}{0! 0!} = 1
+\end{aligned}
+$$
+
+## Informative prior distributions
+
+| At that time, his three point field goal percentage, 0.49, It seems very unlikely that this level of skill would continue for an entire season of play
+|
+| A uniform prior dist doesn't reflect our known beliefs. We need to choose a more informative prior dist.
+|
+| options
+| - ask an expert
+| - League or team overage: R.C similar to other players in the league (or on the team) (Implicitly saying that R.C's skillset isn't going to be markedly different than that)
+| - past history (that is implicitly saying that R.C's skillset isn't that different from that prior history or that it is informing his current skill)
+|
+| When $p(\theta) \sim U(0,1)$ then the posterior was a Beta distribution
+|
+| Remember: the binomial likelihood is $L(\theta) \ \alpha \ \theta^y (1-\theta)^{n-y}$
+|
+| Choose a prior with a similar looking form: $p(\theta) \ \alpha \ \theta^{\alpha - 1}(1- \theta)^{\beta -1}$
+|
+| Then $p(\theta | y) \ \alpha \theta^{y + \alpha -1}(1 - \theta)^{n-y + \beta -1}$ is a $Beta(y + \alpha, n -y + \beta)$
+|
+| For the binomial model, a beta prior distribution implies a beta posterior distribution! 
+|
+| The family of Beta distributions is called a conjugate prior distribution for the binomial likelihood
+
+## Conjugate Prior Dist
+
+| Choosing a beta prior we are saying it is conjugate
+| **Def**: A class of prior dist, $\mathcal{P}$ for $\theta$ is called a conjugate for a sampling model $p(Y | \theta)$ if $p(\theta) \in \mathcal{P} \implies p(\theta | y) \in \mathcal{P}$
+|
+| The prior dist and the post dist are in the same family
+|
+| Conjugate priors are very convenient because they make calculations easy
+|
+| The parameters for conjugate prior dist have nice interpretations
+|
+| Note: convenience is not correctness. Best to choose prior dist that reflect your true knowledge / experience, not convenience.
+| We need to make sure that the prior dist is modeling our beliefs
+
+## Psuedo-Counts Interpretation
+
+| Observe $y$ successes, $n-y$ failures
+|
+| If $p(\theta) \sim Beta(\alpha, \beta)$ then $p(\theta | y) = Beta(y + \alpha, n-y + \beta)$
+|
+| What is $E[\theta | y]$?
+
+$$
+\begin{aligned}
+Y &\sim Bin(n, \theta) 
+\\
+\theta &\sim Beta(\alpha, \beta)
+\\
+p(\theta | y) &\sim Beta(y + \alpha, n-y + \beta)
+\end{aligned}
+$$
+
+| $y$ = made shots
+| $n-y$ = missed shots
+| $alpha$ = prior made shots
+| $\beta$ = prior missed shots
+|
+| We must have matching units or context.
+|
+| If $\alpha = \beta = 1$ We see he made one shot and missed one shot. Our guess is good as yours, we don't have any new info.
+|
+| That $\alpha$ and $\beta$ must represent matching to the parameters: $\alpha$ = prior made, $\beta$ = prior missed. **The units have to match**.
+|
+| The posterior expectation of our theta (recall $E[\theta] = \frac{a}{a+b}$ for $Beta(a,b)$)
+
+$$
+E[\theta | y] = \frac{y + \alpha}{y + \alpha + n -y + \beta} = \frac{y + \alpha}{n + \alpha + \beta}
+$$
+
+| We update our belief. 
+| 
+| We are going to multiply each by a special $1$
+
+
+$$
+\begin{aligned}
+E[\theta | y] &= \frac{y + \alpha}{y + \alpha + n -y + \beta} = \frac{y + \alpha}{n + \alpha + \beta}
+\\
+&= (\frac{n}{n}) \frac{y}{n+\alpha+\beta} + \frac{\alpha}{n + \alpha +\beta} \left(\frac{\alpha+ \beta}{\alpha + \beta}\right)
+\\
+&= \frac{y}{n} \frac{n}{n+\alpha +\beta} + \frac{\alpha}{\alpha +\beta} \frac{\alpha + \beta}{n + \alpha + \beta}
+\end{aligned}
+$$
+
+| Recall that $\frac{y}{n}$ is our MLE and $\frac{\alpha}{\alpha + \beta}$ is our $E[\theta]$, our expectation of our prior.
+| Both are being multiplied by something.
+|
+| Let's call $\frac{n}{n+\alpha +\beta} = w$, the number of observed attempts over the total imagined makes and misses (with our priors).
+| $w$ is the proportion of what we observe over the observed and imagined attempts (a priori attempts)
+|
+| $\frac{\alpha}{\alpha +\beta} \frac{\alpha + \beta}{n + \alpha + \beta} = w-1$
+| $w-1$ is our proportion of our imagined (a priori attempts) attempts over the total of observed and imagined attempts.
+|
+| These are our weights. So,
+
+$$
+\begin{aligned}
+E[\theta | y] &= \frac{y + \alpha}{y + \alpha + n -y + \beta} = \frac{y + \alpha}{n + \alpha + \beta}
+\\
+&= (\frac{n}{n}) \frac{y}{n+\alpha+\beta} + \frac{\alpha}{n + \alpha +\beta} \left(\frac{\alpha+ \beta}{\alpha + \beta}\right)
+\\
+&= \frac{y}{n} \frac{n}{n+\alpha +\beta} + \frac{\alpha}{\alpha +\beta} \frac{\alpha + \beta}{n + \alpha + \beta}
+\\
+&= w \frac{y}{n} + (1-w) \frac{\alpha}{\alpha + \beta} 
+\\
+&= w \hat{\theta}_{\text{MLE}} + (1-w) E[\theta]
+\end{aligned}
+$$
+
+| $w = \frac{n}{n+\alpha+\beta}$
+| $\alpha + \beta$ is our **"pseudo-attempts"**
+|
+| $n$ large $\implies w \approx 1$
+| - When $n$ gets really big, $w$ becomes close 1. The more data we have, the more it should tell more of the story than the pseudo-counts.
+|
+| $n$ small $\implies w \approx 0$
+| - When $n$ is really small, $w$ becomes close to 0. If we don't have any or much data, we will probably weight our prior beliefs more heavily than our data.
+|
+| The prior is what we are adding, an addition to what the frequentist would do; they would stop at the data.
+| How much we weight our prior belief should be dictated by the data we have.
+|
+|
+| Note, outliers to a distribution will change with the size of the sample (the larger the sample, the outliers will regress towards the mean)
+
+## What is a Reasonable Model?
+
+| If we believe that his skill doesn't change much year to year, use past data to inform prior.
+|
+| In his first 4 seasons combined, R.C made a total of $478$ out of $1351$ three point shots ($35%$, just below average). We can translate this to pseudo-count.
+|
+| Choose a $Beta(478, 873)$ prior (pseudo-count interpretation). $478$ prior makes and $873$ prior misses.
+| 
+| But recognize we made the decision, as the modeler, to take his first 4 seasons. We could have just as easily excluded the first season or just include the last season (thinking that not much change matters throughout the seasons and it makes more sense to include his recent performance)
+|
+| We are no longer coming up with a random number, we are using actual data.
+|
+| We can figure out a way to input it in a way to represent how much strength it has.
+| The proportion of $\alpha$ and $\alpha + \beta$ is our expectation. We can take this expectation and scale it to represent the weight. If we pick the scale $100$ shots we are weighing with a lot of strength on the 4 seasons.
+|
+| After $100$ shots Robert Covington's 3PT% was $0.49$ (MLE)
+|
+| If we multiply the prior (a beta dist) to the likelihood we get a posterior mean of $0.36$. This is our updated belief.
+|
+
+## The Poisson Distribution
+
+| A use full model for count data
+|
+| Event occur independently at some rate $\lambda$
+|
+| Mean = variance = $\lambda$
+|
+| Example: 
+| - the count of accidents on Hollister and Storke ever month. If we have $\lambda = 4.5$ we expect 4 crashes and a conceptual half to happen every month.
+| - Astronomy (e.g. the number of asteroids entering the solar system each year)
+| -- Number of patients entering the emergency room
+|
+| Everytime we are counting stuff Poisson is useful
+| It is the best distribution for discreet. 
+
+### Poisson Model
+
+
+
+| obs $Y_1, \ldots, Y_n$ are i.i.d
+
+$$
+\begin{aligned}
+p(y_1, \ldots, y_n | \lambda) &= \prod^n \frac{\lambda^{y_i} e^{-\lambda}}{y_i!} \\
+& \propto \ \lambda^{\sum y_i} e^{-n\lambda} = \mathcal{L(\lambda)}
+\end{aligned}
+$$
+
+| $\propto$ means proportional to.
+
+### With Exposure
+
+| Often times we include an exposure term in the model:
+
+$$
+p(y_i | \lambda) = (\nu_i \times \lambda)^y e^{\nu_i \lambda}/y_i!
+$$
+
+| How many cars do we expect to pass an intersection in one hour?
+| - How many in two hours?
+|           - If we model the dist as Poisson we expect twice as many in two hours as in one hours.
+| 
+| How many hours are we here? 
+
+$$
+E[y_i | \nu_i , \lambda] = \nu_i \lambda
+$$
+
+| Given the true value and the rate, the expectation is the rate times the exposure.
+|
+| Things get more interesting when the rate itself is changing.
+
+### Example:
+
+| In a particular county, 3 people out of population of $100,000$ died of asthma.
+|
+| Assume a Poisson sampling model with a rate $\lambda$ (units are rate of deaths per $100,000$ people)
+|
+| How do we specify a prior distribution for $\lambda$?
+|
+| 
+|
+| How would our Bayesian estimate for $\lambda$ differ? $P(Y_i | \lambda)$
+|
+| When deciding our prior We want to think about something that looks similar
+
+$$
+\begin{aligned}
+Y \sim Pois(\lambda) \ \lambda:\text{ rate per 100k ppl} 
+\\
+\hat{\lambda}_{\text{MLE}} : \frac{3 \text{deaths}}{100k \text{ ppl}} = 3 (\text{per 100k})
+\end{aligned}
+$$
+
+| We'll want to look at the nationwide asthma mortality rate
+|
+| Previous year's asthma mortality rate
+|
+| Air quality
+|
+| Access to medicine
+| -  There are a lot of factors to account, you may think you can use the average response time in a county. But if you travel to rural counties that are remote there are parts that are far away from medical services where an asthma attack there will have a very different outcome to other places.
+|
+| Overall health
+|
+| We can include all of this into the prior. We need to encode all of these into something we can compute mathematically. 
+| One of the hardest things to do in Bayesian is coming up with a prior.
+|
+| Conjugate prior may not be possible in practice, if you can't you should still try to encode all the relevant information into the prior.
+|
+|
+
+## Conjugate Prior for the Poisson Distribution
+
+
+
+$$
+\begin{aligned}
+p(y_1, \ldots, y_n | \lambda) = \propto \ \lambda^{\sum y_i} e^{-n\lambda} = \mathcal{L}(\lambda) 
+\end{aligned}
+$$
+
+| $\lambda$ must be positive
+|
+| Can we find a density of the form $p(\lambda) \propto \lambda^{k_1}e^{k_2 \lambda}$
+|
+| $\lambda$ to the something, $e$ to the something. We can call $k_1 =a$ and $k_2 = b$
+|
+| Gamma(a,b) $= \frac{b^a}{\gamma(a)}\lambda^{a-1}e^{-b\lambda}$ This is the parameterization we are trying to stick with.
+|
+| $p(\lambda |y) \ \propto \ \lambda^{\sum y_i + a} e^{-(n+b) \lambda}$
+|
+| The conjugate prior is the gamma distribution: We end up with a gamma posterior
+|
+| **We have Gamma prior $\times$ Poisson Likelihood = Gamma Posterior**
+
+$$
+Gamma(\sum y_i + a, n + b)
+$$
+
+$$
+Gamma(a,b) \times Pois(\lambda) = Gamma(\sum y_i + a, n+ b)
+$$
+
+
+| $\sum y_i$ is our sum of counts (total asthma deaths)
+|
+| $n$ is the number of observations in our sample (# of counties)
+|
+| $a$ are the prior counts
+| 
+| $b$ is the prior exposure (or # of counties)
+|
+| We are trying to make our best guess for our parameters.
+|
+| The posterior expectation of $y$ given $\theta$:
+
+$$
+E[\lambda |y] = \frac{\sum y_i + a}{n + b} = \frac{\sum y_i}{b+b} + \frac{a}{n+b}
+$$
+
+| We are going to separate the fraction out by multiplying by a clever "one"
+
+$$
+\begin{aligned}
+E[\lambda |y] = \frac{\sum y_i + a}{n + b} &= \frac{\sum y_i}{b+b} + \frac{a}{n+b}
+\\
+&= \frac{n}{n} \frac{\sum y_i}{b+b} + \frac{a}{n+b} \frac{b}{b} 
+\\
+&= \frac{n}{n+b}\frac{\sum y_i}{n} + \frac{b}{n+b}\frac{a}{b}
+\\
+&= w\hat{\lambda}_{\text{MLE}} + (1-w)\hat{\lambda}_{\text{prior mean}}
+\end{aligned}
+$$
+
+| Recall $Gamma(a,b)$ mean is $\frac{a}{b}$
+|
+| Our expectation is a combination of our MLE and our prior belief. We can call $\frac{n}{n+b}$ and $\frac{b}{n+b}$ as $w$ and $(1-w)$ respectively
+| These are our weights
+|
+| The more data we have, the less prior information we need so the right hand term will become larger (the $w$ becomes negligible and $(1-w)$ tends to 0 as $n \to \infty$)
+| The less data we have, the more weight $(1-w)$ will have on our prior mean
+|
+| The gamma distribution tends to skew to the left, and increasing a and b at the same time shifts the distribution to concentrate on the mean.
+|
+| The $Var(x) = \frac{a}{b^2}$ this makes sense since when we increase a and b while keeping the ratio the same, the denominator is increasing faster so the variance gets smaller and smaller. The larger the parameters, the smaller the variance, more concentrated around the mean.
+|
+| If we are saying our prior is a Gamma and a lot of parameters so we should put more faith in this prior. If we don't have a lot of parameters we would put less faith in that prior and more into the data.
+|
+| Consider what data we have and what data we want to include.
+|
+|
+| The beta distribution for our binomial is super flexible. The gamma distribution for our Poisson is also super flexible.
+
+## Gamma Distribution
+
+| Useful properties of the gamma distribution
+
+* $E[\lambda] = \frac{a}{b}$ We need $a$ and $b$ greater than one
+
+* $Var[\lambda] = \frac{a}{b^2}$
+
+* mode$[\lambda] = \frac{a-1}{b}$ if $a >1$, $0$ otherwise
+
+## The posterior in the POisson-Gamma Model
+
+| Assume one obs with $y_i \sim Pois(\lambda \nu_i)$ where $\nu_i$ is the exposure.
+
+$$
+\begin{aligned}
+p(\lambda | y_i) \ & \propto L(\lambda) \times p(\lambda)
+\\
+& \propto \ (\lambda\nu_i)^{y_i}e^{-\lambda \nu_i} \times \frac{b^a}{\gamma(a)} \lambda^{a-1}e^{-b\lambda} 
+\\
+& \propto \ \lambda^{y_i + a -1}e^{-(b|\nu_i)\lambda}
+\\
+p(\lambda | y,a,b) &= Gamma(y_i + a, b+ \nu_i)
+\end{aligned}
+$$
+
+## Poisson Model Example
+
+| Experts know that typical rates of asthma mortality in the US are closer to 0.6 per 100,000.
+|
+| This makes 3 deaths per 100,000 more significant than thought
+|
+| Let's choose a gamma distribution with a mean of 0.6 and appropriate uncertainty.
+|
+| How sure are we? How narrow should we make our prior distribution? 
+| 
+| If we think that the rate that the expert gave us fits with the county we are given we should pick a high amount of parameters (a is large, b is large) same ratio of 0.6.
+|
+| If we think there is a lot of variability we should pick the low amount of parameters. 
+|
+| We can choose our curve based on the certainty of the experts giving info for our prior, or really, we are picking our certainty.
+|
+| **Asthma Mortality**
+| Using Gamma(3,5) prior
+| - Our likelihood is super diffuse with only one observation and its mean is 3
+| - Our posterior: $Gamma(y + a, n + b) = Gamma(3 + 3, 1 + 5) = Gamma(6,6)$. Then our posterior mean is $1$ which is less than what we thought from our likelihood and more than what the expert has said.
+|
+| Suppose that nine additional years of data are obtained for the county
+|
+| The mortality rate of $3$ per $100,000$ is maintained: we find $y=30$ deaths over 10 years.
+| - our exposure is 10 years
+| - 3 people dying every year
+|
+| Say that we are still not convinced that the rate is not 3 per 100,000
+|
+| If we observe more data, our prior remains the same, but the likelihood is more powerful. The likelihood should pull the posterior closer to the likelihood mean.
+| This changes the posterior:
+| $Gamma(30 + 3, 10 + 5) = Gamma(33,15)$, so our mean is now $E[\lambda | y] = \frac{33}{15}=2.2$ deaths a year.
+|
+| Two related approaches: use 
+| - "exposure approach"
+| - "Bayesian updating"
+
+## Bayesian Updating Perspective
+
+$$
+\begin{aligned}
+Y_1, \ldots, Y_n \sim Pois(\lambda)
+\\
+p(\lambda) \sim Gamma(3,5)
+\\
+p(\lambda | y) \ & \propto \ \prod_{i=1}^n p(Y_i | \lambda) p(\lambda)
+\\
+ &\propto \ p(y_n | \lambda) \times \ldots \times p(y_2 | \lambda) p(y_1 | \lambda)p(\lambda)
+\\
+ &\propto \ p(y_n | \lambda) \times \ldots \times p(y_2 | \lambda) p^1 (\lambda)
+\end{aligned}
+$$
+
+| Instead of looking at all these years together, we can look at these things by the likelihood times the first year and combine 
+| 
+| We can update this sequentially
+| We can update over the years one by one.
+|
+| prior mean, previous data $(3+3)/(5+1) = 1$
+|
+| New data $27$ deaths in 9 more years, $27/9 = 3$
+|
+| Prior mean, previous data 33/15 $\approx 2$
+| 
+| New data, 20 deaths in 10 more years $20/10 = 2$
+|
+| We are shifting the prior with every new data we obtain. It shifts the prior distribution as well so eventually as we get a lot of data the distributions sort of converge onto a mean.
+|
+| Ends up at the same place as the exposure method.
+|
+| We can update the data each year and we will get the same result as we would if we looked at all 10 years.
+|
+
+## Summary 
+
+| The Beta Distribution
+| - Conjugate prior for Binomial likelihood
+
+| The Gamma Distribution
+| - Conjugate prior for the Poisson likelihood
+|
+| pseudo-counts interpretations of conjugate prior distributions
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,193 @@
+---
+title: "Lab 7: Rejection Sampling"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+library(rmutil)
+library(HDInterval)
+library(tidyverse)
+library(ggplot2)
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Posterior Predictive Distribution
+
+## Posterior Predictive Distribution
+
+An important feature of Bayesian inference is the existence of a predictive distribution for new observations.
+
+Let $\tilde{y}$ be a new (unseen) observation, and $y_1, \dots, y_n$ the observed data.
+
+The posterior predictive distribution is defined as
+$$
+p(\tilde{y} \mid y_1, \dots, y_n).
+$$
+
+The predictive distribution does not depend on unknown parameters. It depends only on the observed data.
+
+The posterior predictive distribution allows us to find the probability distribution for new data given observations of old data. It describes our uncertainty about a new observation after seeing $n$ observations.
+
+$$
+p(\tilde{y} \mid y_1, \dots, y_n)
+=
+\int p(\tilde{y}, \theta \mid y_1, \dots, y_n)\, d\theta
+=
+\int p(\tilde{y} \mid \theta)\, p(\theta \mid y_1, \dots, y_n)\, d\theta
+$$
+
+It incorporates uncertainty due to the sampling model $p(\tilde{y} \mid \theta)$ and our posterior uncertainty about the data-generating parameter $p(\theta \mid y_1, \dots, y_n)$.
+
+
+## Prior Predictive Distribution
+
+The prior predictive distribution describes our uncertainty about a new observation before seeing any data.
+
+It incorporates uncertainty due to the sampling model $p(\tilde{y} \mid \theta)$ and our prior uncertainty about the data-generating parameter $p(\theta)$.
+
+The prior predictive distribution is given by
+
+$$
+p(\tilde{y})
+=
+\int p(\tilde{y}, \theta)\, d\theta
+=
+\int p(\tilde{y} \mid \theta)\, p(\theta)\, d\theta.
+$$
+
+## Data Generating Process for Posterior Predictive Distribution
+```{r, eval = FALSE}
+for(i in 1:n)
+generate p_post[i] from beta(a,b) #sample from posterior or prior
+generate y_tilde[i] from bern(p_post[i]) #sampling model
+return y_tilde
+```
+ 
+
+\vspace{1cm} 
+
+# Rejection Sampling
+
+## Algorithm
+
+1. Choose a proposal density, $q(\theta)$ that we can easily sample from (e.g. uniform or normal) such that:
+
+2. Find $M = \text{max } \frac{p(\theta \mid y)}{q(\theta)}$
+
+    + If $M = \infty$ then $q$ cannot be used as a proposal distribution
+    + If $M$ is finite, $Mq(\theta)$ "envelopes" $p(\theta \ y)$
+    
+3. Draw a sample, $\theta^{(s)}$ from $q(\theta)$
+
+4. Draw a $u^{(s)} \sim \text{Unif}(0, 1)$ 
+    + If $u^{(s)} < \frac{p(\theta^{(s)} \mid y)}{Mq(\theta^{(s)})}$ then accept $\theta^{(s)}$ as a samples
+    + Otherwise throw out $\theta^{(s)}$ and try again
+
+- Discussion:
+
+  + The crucial part is to find a good proposal density that can envelope our target density and make sampling efficient.
+  + Uniform distribution  won't work when our target distribution has a domain $(-\infty, +\infty)$
+  + In the case where target distribution has a domain $(-\infty, +\infty)$, normal distribution might be a good proposal but it is not always a good choice.
+  
+## An Example on Rejection Sampling
+
+### Problem and Analysis
+
+- Suppose our target density is $p(x)\propto \frac{1}{4}e^{-|x|/2}|\sin 2x|$. We can find the constant part using Laplace transformation but for now let's consider it as $C$. So $p(x)=C \frac{1}{4}e^{-|x|/2}|\sin 2x|$
+
+- If we look closely we can notice that the nonperiodic part $\frac{1}{4}e^{-|x|/2}$ is the pdf of laplace distribution.
+
+- Let's visualize the laplace density and the main part of $p(x)$: $\frac{1}{4}e^{-|x|/2}|\sin 2x|$
+
+Two methods are introduced to draw the same plot, we recommend you using ggplot
+```{r}
+#Method 1
+ggplot(aes(x=x), data = data.frame(x=0) )+
+  stat_function(fun = function(x) dlaplace(x, 0, 2), aes(colour = "Laplace(0,2)"))+
+  stat_function(fun = function(x) dlaplace(x, 0, 2)*abs(sin(2*x)), aes(colour = "p(x)"))+
+  stat_function(fun = function(x) dnorm(x, 0, 2.2), aes(colour = "Normal(0,4.84)"))+
+  xlim(c(-6,6))+theme_bw()+scale_y_continuous(name = "Density")+scale_colour_manual(name="density",values = c('Laplace(0,2)'='red', 'p(x)'='black', 'Normal(0,4.84)'='blue'))+ggtitle("Three Densities")
+
+#Method 2
+curve(dlaplace(x, 0, 2), from=-6, to=6, xlim=c(-7, 7), lwd=2, col = "red", ylab = "density")
+curve(dlaplace(x, 0, 2)*abs(sin(2*x)), from=-6, to=6, xlim=c(-7, 7), lwd=2, add = TRUE)
+curve(dnorm(x, 0, 2.2), add = TRUE, col = "blue")
+```
+
+
+The above plot shows that we can always evenlopes $p(x)$ by $Cq(x)$ where $q(x)=\frac{1}{4}e^{-|x|/2}$ is the density for Laplace(0,2). Thus Laplace(0,2) can be our proposal density
+
+- The other potential proposal density is normal density. We want to see whether normal density can be a proper proposal distribution. As we can see from the blue line of the plot. A N(0, 4.84) density can cover the middle of our density but not the tails. That's because Laplace distribution have heavier tails than normal distribution and our target is originated from laplace distribution.
+
+- Is it possible that if we amplify N(0, 4.84) by a constant, it will cover the target? No. Because of the heavier tail property, the amplified N(0, 4.84) will eventually goes under our target distribution
+
+
+### Solve the problem with Laplace(0,2)
+
+- Follow the algorithm, our proposal density $q(x)=\frac{1}{4}e^{-|x|/2}$ is Laplace(0,2)
+
+- Next, we should find $M = \text{max } \frac{p(\theta \mid y)}{q(\theta)}$. 
+
+- If $q(\theta) \propto p(\theta \mid y)$, then $M = C$, and ignoring the normalizing constant implies $M = 1$. The following code verifies this.
+
+
+*important code for HW*
+```{r}
+density_ratio<-function(x){#ratio of densities, in HW you should use the exact form of density.
+  dlaplace(x, 0, 2)*abs(sin(2*x))/dlaplace(x, 0, 2)
+}
+
+M <- optimize(density_ratio, lower = -10, upper = 10, maximum = TRUE)$objective
+M
+```
+
+- Then we should draw sample from $q(theta)$ and then use another uniform sample to decide whether we should accept or reject the sample.
+
+*important code for HW*
+```{r}
+set.seed(123)
+n <- 1e6
+laplace_sample<- rlaplace(n, 0, 2)
+accept <- runif(n)< density_ratio(laplace_sample)/M
+samples <- laplace_sample[accept]
+head(accept)
+mean(accept)
+var(samples)
+mean(samples)
+```
+
+### Estimated 60% quantile interval and 60% HPD(Highest Posterior Density) region
+
+To calculate HPD based on samples we need `HDInterval` package.
+
+*important code for HW*
+
+```{r}
+hd_region <- hdi(density(samples), allowSplit = TRUE, credMass = 0.6)
+hd_region
+```
+
+The total length HPD region is given by:
+
+```{r}
+sum(hd_region[,"end"]-hd_region[,"begin"])
+```
+
+The quantile interval and it's lenght is given by:
+
+```{r}
+quantile_interval<-quantile(samples,c(0.2,0.8))
+quantile_interval
+quantile_interval[2] - quantile_interval[1]
+```
+
+```{r}
+curve(dlaplace(x, 0, 2)*abs(sin(2*x)), from=-6, to=6, xlim=c(-7, 7))
+segments(x0=hd_region[1, 1], y0=0, x1=hd_region[1, 2], y1=0, col="red", lwd=3)
+segments(x0=hd_region[2, 1], y0=0, x1=hd_region[2, 2], y1=0, col="red", lwd=3)
+segments(x0=hd_region[3, 1], y0=0, x1=hd_region[3, 2], y1=0, col="red", lwd=3)
+segments(x0=hd_region[4, 1], y0=0, x1=hd_region[4, 2], y1=0, col="red", lwd=3)
+segments(x0=quantile_interval[1], y0=0.01, x1=quantile_interval[2], y1=0.01, col="blue", lwd=3)
+```

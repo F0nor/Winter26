@@ -1,0 +1,4653 @@
+---
+title: "PSTAT 130 Lecture 1-2"
+author: "Felix Ngo"
+date: "2026-01-06"
+output:
+  pdf_document: default
+  html_document: default
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+- \usepackage{textcomp}
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(eval = FALSE)
+library(knitr)
+library(kableExtra)
+library(dplyr)
+```
+
+# Lectures 1-2
+
+| Comments: Use "\*" to start a comment and end with ";".
+| Multi-line comments: Start with "/\*"
+| and end with "\*/"
+| 
+
+## Libraries
+
+| SAS references libraries when accessing data sets, libraries are simply pointers to folder locations and think of them as basically bookmarks for datasets.
+| 
+| libref references must start with a character or underscore and be 8 characters or less.
+| To define a library the common format where home is the generic keyword:
+| `libname home '/home/user'`
+
+## Steps
+
+| There are two types of steps in a SAS program
+
+### Data Step
+
+| Used in the first 2 parts of the SAS process.
+| Inputting and refining the data
+| 
+| keyword: "DATA"
+| 
+| ex:
+| `DATA NewData;`
+|           `infile 'C:\rawdata.txt';`
+|           `input name $ age;`
+| `run;`
+| 
+| Note, name is a character type since the dollar sign is put after it and age is not.
+| 
+
+#### input
+
+| If the value for the input is mismatched or empty, it will show up as a period: .
+
+### Proc Step
+
+| Used in the last few steps of the process
+| performing statistical anlysis and creating reports.
+| 
+| keyword: "PROC"
+| 
+| ex:
+| `PROC freq data=NewData;`
+| `tables age;`
+| `run;`
+| 
+| 
+
+#### Print property
+
+| You can exclude the observation by including the no obs option in the statement:
+| `proc print data=data1.stresstest noobs;`
+| `run;`
+| 
+| It will print the observations index to the left, it will print the order of the columns based on the default of the dataset or by the order which the `var` statement orders them.
+| 
+| You need to write the `label`, `split`, `N`, `noobs` options in the proc line in order for them to work.
+
+#### Var
+
+| Var statement gives us the ability to change the display of variables:
+| `proc print data=data1.stresstest;`
+| `var Name  MAXHR RestHR;`
+| `run;`
+
+### Observation selection
+
+| How do we take subset of the data?
+| 
+| Use the
+
+#### Where
+
+| **Where statement**
+| General form : WHERE where-expression
+| where-expression is a sequence of operands and operators
+| 
+| ex:
+| `proc print data=data1.stresstest;`
+| `var name maxhr resthr;`
+| `where maxhr >= 170;`
+| `run;`
+| 
+
+### Operators
+
+| **Comparison**
+
+| Note Not equal to operator is represented by: \~=, \^=, \<\>
+| We can also use the mnemonic for the operators: \> is the same as lt or \~= is the same as ne
+| the in operator allows commas or spaces to separate arguments
+| 
+| = EQ equal to a=3
+| \^= NE not equal to a ne 3
+| ¬= NE not equal to
+| \~= NE not equal to
+| \> GT greater than num\>5
+| \< LT less than num\<8
+| \>= GE greater than or equal to sales\>=300
+| \<= LE less than or equal to sales\<=100
+|   IN equal to one of a list num in (3, 4, 5)
+| 
+| **Logical**
+| 
+| Symbol Mnemonic Equivalent Example
+| & AND (a\>b & c\>d)
+| \| OR (table note 1) (a\>b or c\>d)
+| ! OR
+| ¦ OR
+| ¬ NOT (table note 2) not(a\>b)
+| ˆ NOT
+| \~ NOT
+
+### Special Operators
+
+#### Between-And
+
+| selects observations in which the value of the variable falls within a range of values, inclusively.
+| 
+| ex:
+| `where Salary between 50000 and 70000;`
+| $\implies$ `where 50000 <= Salary <= 70000;`
+
+#### contains or ? operator
+
+| selects observations that include the specified substring:
+| `where LastName ? 'LAM';`
+| `selects (LAMBERT, BELLAMY, ELAMY)`
+
+#### Like operator
+
+| selects observations by comparing character values to specific patterns.
+| 
+| Like uses two wildcard symbols
+| - a percent sign (%) replaces any number of characters
+| - an underscore (\_) replaces one character
+| 
+| Ex:
+| `where Code like 'E_U%'`;
+| 
+| selects observations where the value of code begins with an E followed by a single character, followed by a U, followed by any number of characters.
+| Note, the like special operator is a more flexible version of the contains special operator.
+
+#### Sounds Like (=\*) Operator
+
+| operator selects observations that contain spelling variations of the word or words specified.
+| 
+| where `NAME =* 'SMITH'`;
+| - selects names like SYMTHE or SMITT
+| 
+
+#### Is Null or Is Missing Operator
+
+| selects observations which the value of the variable is missing
+| where Flight is missing;
+| where Flight is null;
+| You can use the NOT operator to select non-missing variables
+
+### Column Headers
+
+| Assigning labels is accomplished with the "LABEL" statment:
+| `LABEL variable1='label1';`
+| 
+| Enclosing the label in quotes is not necessary
+| 
+| Color coding:
+| text in bright green is a comment
+| text in purple is a string
+| text in blue are keywords or options
+| text in dark teal are numbers or constants
+| 
+| labels will only displayed in print procedure if using the label operator in print, and note that the labels do not actually change the variable names themselves
+| 
+| The split= option allows us to split the label over multiple lines depending on the specified delimiter
+
+### Request Column Totals
+
+| The SUM statement produces column totals for numeric variables
+| General form of the SUM statement:
+| 
+| `SUM variable(s)`
+| 
+| Ex:
+| `proc print data=data1.empdata noobs;`
+| `var JobCode EmpID Salary;`
+| `sum Salary;`
+| `run;`
+| 
+| Note: the SUM statement also produces subtotals if you print the data
+
+in groups.) \|
+
+### Display number of observations
+
+| The N option in PROC print allows you to
+| - Print the number of observations in the data set
+| - Specify explanatory text to print with the number
+| 
+| General form of the N option
+| `PROC print ... N='explanatory text';`
+| 
+| Example:
+| `proc print data=data1.empdata N;`
+| `run;`
+
+# Lecture 3-4
+
+## Formats
+
+| We can display our numeric variables and recode their display variable forwith natural language.
+
+```{r}
+Ex: CREDIT_SCORE
+    781-850 = 'excellent'
+    661-780 = 'good'
+    501-600 = 'fair'
+```
+
+| We want to enhance the readability of the data
+| 
+| General form:
+
+```{r}
+FORMA variable(s) format;
+```
+
+| Ex:
+
+```{r}
+proc print data=data1.empdata;
+format salary dollar11.2;
+run;
+```
+
+| Structure:
+| `<$>format<w>.<d>`
+| - `$` Indicates a character format
+| - `format` is the format name
+| - `w` is the total width (Including decimal places and special characters)
+| - `.` is the required delimiter
+| - `d` is the number of decimal places
+
+## How SAS Stores Date variables
+
+| - SAS stores dates with a numeric variable
+| Example:
+
+```{r}
+data datetest;
+input days;
+date = days;
+datalines;
+0
+01
+59
+365
+366
+22072
+;
+run;
+
+proc print format data mmddy10.;
+run;
+```
+
+Output
+
+$$
+\begin{array}{c|c|c|} 
+\text{obs} & \text{days} & \text{date} \\ \hline
+1 & 0 & 01/01/1960 \\
+2 & 1 & 01//02/1960 \\
+3 & 59 & 02/29/1960 \\
+4 & 365 & 01/01/1961 \\
+5 & 366 & 01/01/1961 \\
+6 & 22072 & 06/06/2020
+\end{array}
+$$
+
+## Date Formats
+
+| Use mdy function to return a date value from month day and year values.
+| 
+
+-   month: Integer value for month from 1 to 12
+
+-   day: Integer value for day of the month from 1 to 31
+
+-   year: A two-digit or four-digit integer that represents the year
+
+```{r}
+/*create dataset*/
+data my_data;
+    input month day year sales;
+    datalines;
+4 15 2022 94
+6 17 2022 88
+7 25 2022 90
+8 14 2022 105
+10 13 2022 119
+12 15 2022 100
+1 4 2023 87
+3 15 2023 90
+5 29 2023 130
+;
+run;
+
+/*view dataset*/
+proc print data=my_data;
+
+```
+
+| Create dates using numeric values
+
+```{r}
+/*create new dataset*/
+data new_data;
+    set my_data;
+    date_numeric = mdy(month, day, year);
+    date_worddate = put(mdy(month, day, year), worddate.);
+    date_date9 = put(mdy(month, day, year), date9.);
+    date_mmddyy10 = put(mdy(month, day, year), mmddyy10.);
+run;
+
+/*view dataset*/
+proc print data=new_data;
+```
+
+| MMDDYYw.
+
+$$
+\begin{array}{c|c}
+\text{Format} & \text{Displayed Value} \\ \hline
+\text{MMDDYY6.} & 101601 \\
+\text{MMDDYY8.} & 10/16/01 \\
+\text{MMDDYY10.} & 10/16/2001
+\end{array}
+$$
+
+| DATEw.
+
+$$
+\begin{array}{c|c}
+\text{Format} & \text{Displayed Value} \\ \hline
+\text{DATE7.} & 16\text{OCT01} \\
+\text{DATE9.} & \text{16OCT2001}
+\end{array}
+$$
+
+### User-Defined Formats
+
+| To create, use the FORMAT procedure to create the format and apply the format to specific variables:
+| General form:
+
+```{r}
+PROC FORMAT;
+      VALUE format=name range1='display-value1'
+                        range2='display-value2'
+                        ...;
+RUN;
+```
+
+| - Format-name
+|         - Name of the format
+|         - Character formats
+|                     - must have a dollar \$ as the first character
+|                     - a letter or underscore as the second
+|                     - letters, numbers, and underscores as additional
+|         - Numeric Formats
+|                     - must have a letter or underscore as the first character
+|                     - then letters, numbers, and underscores as additional
+| 
+| Format-names
+| - cannot end in a number
+| - cannot be the same as an existing SAS format
+| - does not end with a period in the VALUE statement
+| 
+| When the format name is later applied in the format statement, it will need a delimiter to recognize. So don't end with a period.
+| 
+| - Range(s)
+|         - Can be single or range of values
+| 
+| - Display-value(s)
+|         - Can be up to 32,767 characters in length
+|         - Are typically enclosed in quotes, although it is not required.
+| 
+| Example of numeric format:
+
+```{r}
+proc format;
+  value gender  0='Male'
+                1='Female'
+                Other='Other';
+run;
+```
+
+| - Other is a keyword that represents numbers that are simply not 0 or 1
+| 
+| Example of character format:
+
+```{r}
+proc format;
+  value $grade  'A'='Excellent'
+                'B'-'C'='Good'
+                'D'='Fair'
+                'F'='Poor'
+                'I','U'='See Instructor'
+                Other='Miscoded';
+run;
+```
+
+| **Applying the format**:
+
+```{r}
+proc print data=data1.empdata;
+      format Jobcode $codefmt.;
+run;
+```
+
+| We can define multiple formats within the same FORMAT procedure
+
+```{r}
+proc format;
+      value $codefmt 'FLTAT' = 'Flight Attendant'
+                      'PILOT'='Pilot';
+
+      value money     low-2500='Less than 25,000'
+                      25000-5000='25,000 to 50,000'
+                      50000-high='More than 50,000';
+run;
+```
+
+Applying:
+
+```{r}
+proc print data=data1.empdata split=' ';
+  label LastName='Last Name'
+        FirstName='First Name'
+        Salary='Annual Salary';
+  format Salary money. Jobcode $codefmt.;
+run;
+```
+
+| Forgetting to end with a period when applying will throw an error!
+
+## Define Titles
+
+| - Titles appear at the top of the report
+| - there is no default title in SAS Studio
+| - You can have more than one title line
+| - the value of n ranges from 1 to 10 and refers to the title line
+| - a unnumbered TITLE is equivalent to TITLE1
+| - Titles remain in effect until they are changed
+| - The null TITLE statement (title;) cancels all titles
+
+## Define Footnotes
+
+| - Footnotes appear at the bottom
+| - There is no default
+| - You can have more than one footnote line
+| - the value of n ranges from 1 to 10 and refers to the title line
+| - footnotes remain in effect until they are changed
+| - the null FOOTNOTE statement (footnote;) cancels all footnotes
+| 
+
+## Define Titles and Footnotes
+
+| General form of the TITLE statement
+| `TITLEn <options> 'text';`
+| 
+| General form of the FOOTNOTE statement
+| `FOOTNOTEn <optoins> 'text';`
+| 
+| examples:
+| `title1 c=red j=right 'PSTAT 130 Students';`
+| `footnote2 'Summer 2020';`
+| 
+| They can be defined globally
+| 
+| - TITLEn or FOOTNOTEn
+|         - Replaces a previous title or footnote with the same number
+|         - Cancels all titles or footnotes with higher numbers
+
+## Title and Footnote Options
+
+| - Color= / C=
+|       - Set the color (i.e. red, green, blue)
+| - Height= / H=
+|       - Set the size of the text and can also specify unit of measurement
+| - Font= / F=
+|       - Set the system font
+| - Bold
+| - Italic
+| - Justify = Left \| Center \| Right
+| 
+| Note: These options are not applied to the output directed to the reports, they are applied to output directed to the Results window.
+
+## System Options
+
+| - General form of the OPTIONS statement
+| `options <optoin1><option2><...>;`
+| 
+| We can see a full list of options by running
+| `proc options;`
+| `run;`
+| 
+| Select options:
+| - date/nodate
+|         - Displays the date / Suppresses the date
+| - number/nonumber
+|         - Displays page numbers / Suppresses page numbers
+| - pageno=
+|         - Setes the starting page number for future output
+| - pagesize= (ps=)
+|         - Sets the number of lines in a page (range: 15-32,767)
+| - linesize= (ls=)
+|         - Sets the line size in characters (range: 64 - 256)
+| - firstobs=
+|         - Sets the first obs to be read
+| - obs=
+|         - Sets the last obs to be read
+| When firstobs= and obs= are used together, the number of observations that are read
+| - (obs-firstobs)+1
+| 
+| These affect the output directed to the report
+| 
+| System Options Properties:
+| - Can be globally defined, can be defined outside of data and proc steps
+| - stay in effect until changed
+| - most apply to output directed to report
+| 
+| How to create a List Report:
+| - Place the following code before your procedures
+|           - ODS LISTING file='/home/user/list_report_name.lst';
+| - Place the following code after the procedure(s)
+|           - ODS LISTING close;
+
+## SAS Data Sets
+
+| - have a descriptor portion and data portion
+| - the general info includes:
+|       - the data set name
+|       - data set label
+|       - date/time created
+|       - storage info
+|       - # of observations
+| - Info for each var
+|       - Name
+|       - Type
+|       - length
+|       - Position
+|       - Format
+|       - Informat
+|       - Label
+| 
+
+### Data Portion
+
+| presented as a rectangular table of character and/or numeric data values.
+| 
+| **Missing Data Values**
+| - a missing character value is displayed as a blank
+| - a missing numeric value is displayed as a period
+| - missing values are considered to be valid values
+
+### Descriptor Portion
+
+| Contains
+| - General Info
+| - Variable attributes
+
+#### CONTENTS procedure
+
+| displays the descriptor portion of a SAS dataset
+| 
+| general form:
+| `proc contents data=<SAS-data-set>;`
+| `run;`
+| 
+| When displaying the variable attributes
+| - The # column shows the order the var shows up in the data sets.
+| - Are usually listed in alphabetical order
+| 
+| 
+| Contents of entire library
+| - using `_ALL_` keyword to list all the SAS files in the library and the `NODS` option to suppress the descriptor portions of the data sets.
+| 
+| General form of `NODS`:
+| `proc contents data=libref._all_ nods;`
+| `run;`
+| 
+| - `NODS` must be used in conjunction with the keyword `_all_`
+
+#### SORT procedure
+
+| - Sequencing and grouping observations
+|           - sequence observations in a SAS data set based on a set of instructions
+|           - group obs in a list report, a list report of the individual observations
+|           - Having a sorted dataset allows us to print column subtotals in a list report
+|           - Allows us to control page breaks for subgroups.
+| This will not generate a report
+| 
+| General form:
+
+```{r}
+proc sort data=input-SAS-data-set
+          <out=output-SAS-data-set>;
+    by <descending> by-variable(s);
+run;
+```
+
+| Examples (sorts the data by `Salary`)
+
+```{r}
+proc sort data=data1.empdata;
+  by Salary;
+run;
+```
+
+| This will overwrite the original data set with the sorted data set.
+| 
+
+```{r}
+proc sort data=data1.empdata out=work.jobsal;
+  by Salary;
+run;
+```
+
+| Saves the sorted data in new_data
+| 
+| The `by` statement tells SAS which variable(s) to sort on.
+
+### Sort a SAS Data Set
+
+| We can request subgroup totals in `proc print`, the obs must be grouped first
+| 
+| - The SORT procedure
+|           - Rearranges the obs in a SAS data set
+|           - Can create a new SAS data set containing the rearranged obs, if it is not requested it will overwrite the original data set with the newly sorted one. Recommended to always create an output data set
+|           - Can sort on multiple var
+|           - by default sorts ASCENDING and can be specified to sort DESCENDING
+|           - Does not generate printed output
+|           - Treats missing values as the smallest possible values
+| 
+| In order to see the sorted data set, we should use the print procedure on the newly sorted data set.
+| 
+| When you include more than one SORT variable in the BY statement
+| - SAS sorts the data set by the first variable listed
+| - Then sorts by the second variable WITHIN the values of the first variable
+| - Then sorts by the third variable WITHIN the values of the second variable, etc.
+| 
+| By default SAS sorts in ascending order. The keyword descending applies to the following variable. It applies to the one variable that immediately follows it
+
+### Create Subgroups
+
+| The by statement (in proc print) allows
+| - create a separation between listings of several subgroups
+| - Identify each subroup by the top of its listing
+| - But, data set must be sorted on the `by` variable first
+| 
+| General form:
+| `by variable(s);`
+| 
+| ex:
+| `proc print data=data1.admit;`
+|     `by Sex;`
+| `run;`
+| 
+| This will produce two tables for when Sex=M and when Sex=F since the variable Sex only has two values.
+| 
+| If you attempt to use the `by` statement on an unsorted data set, you will get one table with one result because it will try to generate tables by Sex until it discovers after a couple obs that the data set is not sorted.
+| 
+| The log will show an error
+
+### Print Sub & Grand Totals
+
+| If we use a `by` statement and a `sum` statement in a `proc print` step it will produce subtotals and grand totals
+
+### Page Breaks
+
+| Use the `pageby` statement to put each subgroup on a separate page
+| 
+| General form:
+| `pageby by-variable`
+| 
+| Ex:
+
+```{r}
+proc print data=work.admit;
+  by ActLevel;
+  pageby ActLevel;
+  sum Fee;
+run;
+```
+
+| The `pageby` statement must be used in conjunction wit ha `by` statement.
+| 
+
+### Identify Observations
+
+| The ID statement allows you to
+| - suppress the obs column in the report
+| - Specify which variable(s) should replace the obs column
+| 
+| General form:
+| `id variable(s);`
+| 
+| ex:
+
+```{r}
+proc print data=data1.empdata;
+  id Jobcode;
+  var EmpID Salary;
+run;
+```
+
+### Special By-Group Format
+
+| When the `id` and `by` statements specify the same variable then it creates a special by-group format in the report
+| - the obs col is suppressed
+| - the `by` line is suppressed
+| - the `id` / `by` variable prints in the leftmost col
+| - each `id` / `by` value only prints at the start of each `by` group (and on the subtotal line, if a SUM statement is used)
+| 
+| There won't be a by line above each table
+| 
+
+## Creating a SAS Data Set
+
+```{r, echo=FALSE, eval=TRUE}
+SASconvert.table <- data.frame(
+  Data_Source = c("Data in a permanent SAS dataset or created by another SAS program", "Data created in another software program (e.g., Excel)", "Data Entry", "Raw Data in a SAS Program", "Raw Data in an external text file"),
+  Keyword = c("SET", "Import (interactive", "Table Editor", "DATALINES", "INFILE")
+)
+
+colnames(SASconvert.table) <- c("Data Source", "Keyword / Method")
+
+kable(SASconvert.table, caption = "Methods for creating SAS Data Set") %>%
+  kable_styling()
+```
+
+### Use an existing SAS Data Set
+
+| Use the SET statement:
+| ex,
+
+```{r}
+data work.temp_empdata;
+  set data1.empdata;
+run;
+```
+
+| SET can refer to an existing SAS data set, temporary (in the work library), or permanent
+
+### Name a SAS Data Set
+
+| General form of the data statement
+| - This data statement creates a temporary SAS data set
+| `data work.dfwlax;`
+|     `set data1.dfwlax;`
+| `run;`
+| 
+| - This data statement creates a permanent SAS data set
+| `data home.dfwlax;`
+|     `set data1.dfwlax;`
+| `run;`
+
+### Import Excel File
+
+| Use the import option in the file menu to read it in
+| 
+| You will need to tell SAS
+| - what format the data are in
+| - Where the file is stored
+| - the delimiter
+| - where to save it
+| 
+| In SAS studio
+| - upload the excel file to your folder
+| - double click on the excel file
+| This will bring up a new window so you can
+| - specify desired library and output data set name
+| - Then run the code
+
+### Table Editor
+
+| SAS 9.4
+| 
+| Go to menu -\> tools -\> table editor
+| - enter data values into the table
+| - set the variable attributes
+| - save the data set into a library
+| 
+| SAS studio
+| 
+| Use data satement to name the output
+| - use infile or datalines statement to identify where to find the raw data
+| - use an input statement to identify the variables in the raw data file
+
+# Lecture 5: Manage a Data Set
+
+| Were all the variables in the input data set written to the output data set? Yes
+| 
+| We are controlling which variables are output
+
+```{r}
+data work.temp_allgoals;
+  set data1.allgoals;
+run;
+```
+
+| Will write all of the var and obs from the input data set to the output data set.
+
+## Keep and Drop Examples
+
+| Use `DROP` if you want to keep most of the variables
+| 
+
+```{r}
+data work.tempdata;
+  set data1.empdata;
+  drop EmpID Salary;
+run;
+```
+
+| Use `KEEP` if you only want to keep a few var
+
+```{r}
+data work.tempdata;
+  set data1.empdata;
+  keep Firstname Lastname;
+run;
+```
+
+| Both controls what is written out of the data step.
+| 
+| Use the `keep=` or `drop=` option in a SAS statement to elimante var from the input statement. The eliminated var cannot be used in expressions.
+| 
+| Imagine we have a data set that has 100+ var most which we don't need. If we want to limit the # of var we need to specify it in the `set` statement.
+
+```{r}
+data libref.new-data-set;
+  set SAS-data-set(keep=variables)
+or
+  set SAS-data-set(drop=variables)
+run;
+```
+
+## Read Data Fields
+
+| The `input` statement tells SAS the name and type of variable in the data set, and how to read the data.
+| 
+| It provides info such as the var names, the order of the var, type, format, etc
+| 
+| Simple form:
+
+```{r}
+input variable <$> <options>;
+```
+
+| General form:
+
+```{r}
+input variable <$> start-column <-- end-column> <.decimals> <@|@@>;
+input <pointer-control> variable <$> <:|&|~> <informat.> <@|@@>;
+```
+
+| Examples:
+
+```{r}
+data work.students;
+input firstname $ gender $ age;
+datalines;
+John Male 19
+Wendy Female 22
+;
+run;
+```
+
+### Types of Raw Data Input
+
+| List input statements is used to read in raw data which each value is separated by a space, the "delimiter".
+| Ex:
+
+```{r}
+John Male 22
+Wendy Female 19
+```
+
+| 
+| Column input is used to read in raw data where each data value is in a fixed location or column
+| Ex:
+
+```{r}
+John     Male     22
+Wendy    Female   19
+```
+
+| 
+| Formatted input uses SAS formats. Allow use for SAS formats called informats.
+
+```{r}
+John Male 4/12/91
+Elizabeth Female 8/24/90
+```
+
+## Format vs. Informat
+
+| A `Format` controls the way data look SAS outputs (displays) data.
+| 
+| An `Informat` controls the way SAS reads in data
+| - This is useful when the data set has weird values like "\$10,200" etc, SAS will read that as a string but what if you want to use it as a numeric so you can use it in arithmetic expressions? Informat is for that, use dollar12.2 to convert it into numeric.
+
+## Simple List Input
+
+| reads in data values separated by a single space
+
+```{r}
+data work.students;
+input Name $ Team $ Age;
+datalines;
+David Male 19
+Amelia Female 23
+Ravi Male 17
+Ashley Female 20
+;
+run;
+```
+
+### Default Attributes of List Input
+
+| All data values must be separated by a single space
+| 
+| All variables must be in standard format
+| - Char and num values cannot contain spaces
+| - Char values cannot be longer than 8 characters
+| - Num values cannot contain commas or dollar signs
+| - Dates will be read as characters rather than date values
+| 
+
+## Column Input
+
+| Reads in data that are in fixed columns and consist of "standard" character and numeric values.
+
+```{r}
+data work.students;
+input Name $ 1-6 Gender $ 9-14 Age 18-20;
+datalines;
+David      Male       19
+Amelia     Female     21
+Ravi       Male       17
+Ashley     Female     20
+;
+run;
+```
+
+| We say: The char var `Name` falls in columns 1-6 and the char var `Gender` falls in columns 9-14 and num char `Age` falls in col 19-20
+| 
+| Note, that the col is counting every character. So, the columns SAS sees are:
+
+```{r}
+1 D
+2 a
+3 v
+4 i
+5 d
+6  # This is white space
+7
+8
+9  M
+10 a
+11 l
+12 e
+13
+14
+15
+16
+17
+18 1
+19 9
+20
+```
+
+| In SAS column input, variables are read from fixed character positions, and spaces are treated as valid columns.
+
+### Default Att of Column Inputs
+
+| The data must occupy the same columns within each obs.
+| 
+| Char var can
+| - Be longer than 8 char
+| - Contain spaces since it is no longer a delimiter
+| 
+| You can skip some data fields, if desired. You do not need to read in the var in order and you can skip var you do not need.
+| 
+| The data must be in "standard" format
+| - Numbers may not contain commas or dollar signs
+| - Dates will be read as character, instead of numeric, variables
+
+## Formatted Input
+
+| If your data contains "non-standard" values, use formatted input, called "informats".
+| 
+
+```{r}
+data students;
+input Name $ Gender $ Age Enroll mmddyy8.;
+datalines;
+David Male 19 06/18/10
+Amelia Female 23 08/02/10
+Ravi Male 17 07/22/10
+;
+run;
+```
+
+### Default Attr of Formatted Input
+
+| Data can be in "non-standard" format
+| 
+
+Data can be free-form or in fixed col
+
+#### Pointer Controls
+
+| With formatted input, you can "point" at the first col of each var, instead of using start and end col.
+| 
+| Note: If you supply the informat *after* the var, an informat specifies
+| - The width of the input field
+| - How to read the data values that are stored in the field.
+| 
+| Absolute pointer control
+| - You can move the pointer to a specific col using the \@ symbol
+| - @n moves pointer to col n
+| `input <@n1> var1 <$>fmt1. <@n2> var2 <$>fmt2. ...;`
+| 
+| We say: at n1 we have variable 1 which has fmt1, at n2 we have variable 2 which has fmt2, and so on.
+| 
+| Relative pointer control
+| - You can also move the pointer forward a specific number of spaces forward, using the + symbol
+| - +n moves the pointer n columns
+| `input <+n1> var1 <$>fmt1. <+n2> var2 <$>fmt2.;`
+| 
+| It tells us to: move the pointer n1 columns and you will have variable 1 which is formatted by fmt1, then move the pointer forward by n2 columns and you will have variable 2 which is formatted by fmt2 and so on.
+| 
+| Ex:
+
+```{r}
+data census3;
+input @1  State $10.
+      @13 Pop comma10.;
+datalines;
+California 36,961,664
+Texas 24,82,302
+New York 19,541,453
+Florida 18,537,969
+;
+run;
+```
+
+| When printing this data set we will not see the format applied. We are using informat to read in the formatted data, so to see the format applied we need to use the format option in proc print.
+
+## Named Input
+
+| Used to read in a particular kind of raw data. One where all the values are assigned to their respective var name
+| 
+
+```{r}
+data alumni;
+input Fname=$ Lname=$ Age=;
+datalines;
+fname=Jack lname=Johnson age=45
+age=44 fname=Jason lnam=Lezak
+lname=Douglas fname=Michael age=75
+;
+run;
+```
+
+| In each obs, each variable is assigned to its value.
+| Its benefit is apparent when you compare the 3 rows of obs.
+| You'll notice the var values no longer have to be listed in a particular order.
+
+## Input Statement
+
+| Can have mixed input styles
+| - Caveat: when the named input style appears in an input statement, all following var must be in the same form
+| 
+| The other 3 input styles can be mixed more freely
+
+```{r}
+data students;
+input Name $ Gender $ Age Enroll mmddyy8.;
+datalines;
+David Male 19 06/18/20
+Amelia Female 23/08/02/19
+Jim Male 26 08/26/19
+;
+run;
+```
+
+## Column Pointer Control
+
+| Column pointer control
+| - Absolute: @n
+| - Relative: +n
+|         - Generally moves the pointer forward
+|         - Can move pointer back, but still needs + symbol
+|                       - i.e. +(-1)
+| 
+| ex:
+
+```{r}
+data people;
+input name $12. +(-1) age;
+datalines;
+john smith 25
+jane doe   29
+;
+run;
+```
+
+| The 12 in \$12. tells SAS to read exactly 12 columns for the character variable name, counting spaces as characters. The . in \$12. is the terminator for the inforamat. So it is saying:
+| \$12. $\to$ character informat, width 12
+
+## Line Pointer control
+
+| Line pointer control
+| - absolute: #n
+|       - We can use #n to move the line pointer to line n
+| - Relative: /
+|       - We can use / to move the line pointer 1 line, or use // to move the line pointer 2 lines forward.
+| 
+| ex:
+
+```{r}
+data ucsb_alumni;
+input name $ 1-15 #2 age 13-14 #3;
+datalines;
+Leroy Chiao
+male           59
+astronaut
+Benjamin Bratt
+male           56
+actor
+;
+run;
+```
+
+| What's happening:
+| - We are reading in char var `name` which can be found in col 1-15
+| - We are reading in num var `age` which starts at line 2 and can be found in col 13-14
+| - At line 3 we are not reading in anything
+| 
+| So our data set will only have 2 var: `name` and `age`.
+| 
+| If we remove `#3` SAS will think we will have 3 observations instead of 2. And will read in the data incorrectly.
+| Even if we do not plan to read in anything on line 3, we still need to specify line 3 exists. Otherwise, SAS will think each obs spans only 2 lines.
+
+# Read Excell Spreadsheet
+
+| Create a SAS data set from an Excel spreadsheet using the Import Wizard (SAS 9.4)
+| 
+| Create a SAS data set from an Excel spreadsheet using `proc import`
+| 
+
+## Import Procedure
+
+| General form:
+
+```{r}
+proc import datafile='external-file-name'
+            out=SAS-data-set
+            DBMS=file-type;
+     getnames=YES;
+run;
+```
+
+| Ex:
+
+```{r}
+proc import datafile='/home/user/DallasLA.xls'
+            out=work.tdfwlax
+            dbms=xls replace;
+     sheet='DFWLAX';
+     getnames=YES;
+run;
+```
+
+| 1. line: Imports the file
+| - `'/home/user/DallasLA.xls'`
+| 
+| 2. line: Outputs the data set to `work.tdfwlax`
+| 
+| 3. line: Specifies the type of file to import as xls (dbms)
+| 
+| 3. line: Overwrites an existing SAS data set (replace)
+| 
+| 4. line: Specifies which sheet SAS should import (default is $1^{\text{st}}$ sheet)
+| 
+| 5. line: Specifies to SAS to use the first row of data as var names
+
+## Assign Var Attributes
+
+| SAS allows you to
+| - Assign perm attr to SAS var
+| - Change or override perm var attr
+| 
+
+### Default Variable Attributes
+
+| When a var is created in a Data step, the
+| - Name, type, and length of the var are automatically assigned
+| - Remaining attributes such as label and format are not automatically assigned
+| 
+| When the var is used in a later Proc step, the output uses
+| - the var name
+| - a system determined format
+
+### Specify Var Attr
+
+| Use `label` and `format` statements in the
+| - Data step to permanently assign the attr (stored in the data set descriptor portion)
+| -Proc step to temp assign the attr (for the duration of the step only)
+
+### Assignments in Data vs Proc steps
+
+```{r}
+data work.bonus;
+   set data1.empdata;
+   Bonus = Salary * .1;
+   label Bonus = 'Annual Bonus';   # label and format statements make these permanent attributes
+   format Bonus Dollar12.2;
+run;
+
+proc print data=work.bonus label;
+    label Bonus = 'Incentive Bonus'; # here they are temp
+    format Bonus Dollar12.;
+run;
+```
+
+## Datasets procedure
+
+| You can use the DATASETS procedure to modify a var's
+| - name
+| - label
+| - format
+| - informat
+| 
+| General form:
+
+```{r}
+proc datasets library=libref;
+     modify SAS-data-set;
+     rename old-name-1 = new-name-1
+            <. . . old-name-n = new-name-n>;
+     label variable-1 = 'label-1'
+            <. . . variable-n = 'label-n'>;
+     format variable-list-1 format-1
+            <. . . variable-list-n format-n>;
+     informat variable-list-1 informat-1
+            <. . . variable-list-n informat-n;
+run;
+```
+
+| We are permanently modifying these attributes.
+
+# Lecture 6: Create New Variables
+
+| Use variable assignment statements in Data step to create new var.
+| 
+| An assignment statement
+| - Evaluates an expression
+| - Assigns the resulting value to a var
+| - SAS will automatically assign the var type based on the resulting value character or numeric expression
+| 
+| General form of an assignment statement:
+
+```{r}
+data output-SAS-data-set;
+set input-SAS-data-set;
+variable = expression;
+run;
+```
+
+| We are assigning a variable in an expression
+
+```{r}
+data transaction2;
+	set work.transactions(drop=Age);
+	if Location = 'AP' then Store = 'Airport';
+	else if Location = 'CP' then Store = 'Campus';
+	else if Location = 'DT' then Store = 'Downtown';
+	else if Location = 'SB' then Store = 'Suburb';
+	else if Location = 'UP' then Store = 'Uptown';
+
+	if Amount < 10 then Bill = 'Less than $10';
+	else if 10 < Amount < 20 then Bill = 'Between $10 and $20';
+	else if Amount > 20 then Bill = 'More than $20';
+run;
+```
+
+| Note, we are creating the variable Store in the if-then else statement so we don't have to declare variable = <expression> when assigning a new variable
+
+## SAS Expressions
+
+| An expression contains operands and operators.
+
+-   Operands are
+
+|       - Variable names
+|       - Constants
+
+-   Operators are
+
+|       - Arithmetic symbols
+|       - SAS functions
+
+### Arithmetic operators:
+
+```{r, eval=TRUE}
+arth_op.df <- data.frame(
+  Operator = c('+', '-', '*', '/', '**', '-'),
+  Action = c('Addition', 'Subtraction', 'Multiplication', 'Division', 'Exponent', 'Negative'),
+  priority = c('III', 'III', 'II', 'II', 'I', 'I')
+)
+
+kable(arth_op.df) %>%
+  kable_styling()
+```
+
+## Variable Assignments
+
+| Examples of creating new var using arth operators
+| 
+| - TotalComp = Salary + Bonus
+| - NewPay = Salary \* (1 + Raise)
+| - Percent = Score/Maximum
+
+## SAS Functions
+
+| SAS function is a routine that returns a value that is determined from specified args
+| 
+| General form:
+| `Function-name(argument1, argument2, ...);`
+| 
+| Ex:
+| `Total=sum(Salary,Bonus);`
+| 
+| Some...
+| - perform arth operations
+| - compute sample stats
+| - manipulate SAS dates and process char var
+| - perform many other tasks
+| 
+| Sample statistics functions **ignore** missing values.
+| 
+| 
+
+### Ex of Numeric functions:
+
+| 
+| - min(x,y,z) : returns the smallest of values
+| - max(x,y,z) : returns the largest
+| - median(x,y,z) : calculates the median
+| - mean(x,y,z) : calculates the mean
+| - std(x,y,z) : returns the standard deviation
+| - abs(x) : returns the abs value of x
+| - fact(x) : calculates the factorial x!
+| - cos(x) : returns the cosine of x
+| - tan(x) : returns the tangent of x
+| 
+| 
+
+### Character functions
+
+| - lowcase(x) : converts all letters in x to lowercase
+| - upcase(x) : converts all to uppercase
+| - trim(x) : removes all trailing blanks
+| - substr(string, position, length) : returns a substring of given length within the characters in the string starting at the given position:
+|         - `substr('Statistics', 1, 4) = 'Stat'`
+| - reverse(string) : reverses the order of the letters
+|         - `reverse('Statistics') = 'scistitatS`
+
+### Date Functions
+
+| - today() : obtains the SAS date value from the system clock
+| - mdy(month, day, year) : uses numeric month, day, and year values to return the corresponding SAS date value
+| - year(SAS-date) : extracts the year from a SAS date and returns a four-digit value for year.
+| - qtr(SAS-date) : extracts the quarter from a SAS date and returns a number from 1 to 4.
+| - month(SAS-date) : extracts the month from SAS date and returns a number from 1 to 12
+| - weekday(SAS-date) : extracts the day of the week from SAS date and returns a number from 1 to 7 where 1 represents Sunday, and so on.
+
+### SAS Date Constants
+
+| Recall that dates are stored in SAS as numeric variables of days passed since Jan 1 1960. There are times we are interested in determining SAS date values but wish not to calculate this
+| 
+| Use a Date Constant to return a SAS date value for a specific date. Take the desired date and write it as a string in a Date9. or Date7. format and leave a d at the end of the substring.
+| Ex: `evaldate = '1JAN2020'd;`
+| - This sets the value of `evaldate` to 21915, which is the SAS date (number of days since 1/1/1960) corresponding to January 1, 2020. The text portion can be in the form of 'ddmmmyyyy' or 'ddmmmyy'
+
+### Datetime Values and Date Part
+
+| A SAS datetime value is the number of seconds between midnight, Jan 1st 1960, and a specific date and time.
+| Ex: 12/01/2009 9:15 am is stored as 1,291,281,300 seconds since 01/01/1960 12:00 am
+| 
+| The Datepart function will return just the date portion, 14945, which is the number of days since 01/01/1960
+| Ex: `Birthdate = datepart(Birthdatetime);`
+
+## Conditional processing
+
+| Execute statements conditioned on if-then logic.
+| 
+| Select rows to include in a SAS data set
+| 
+| General form of `if-then` and `else` statement:
+
+```{r}
+if <expression> then <statement>;
+else <statement>
+```
+
+-   Expression contains operands and operators that form a set of
+    instructions that produces a value
+
+-   Examples:
+
+```{r}
+if Hours < 40 then Status = 'Part Time';
+```
+
+```{r}
+if JobCode = 'PILOT' then Bonus = 'Salary' * 0.1;
+else Bonus = 0;
+```
+
+-   **Only one executable statement is allowed per if-then or else
+    statment**
+
+## Conditional Execution
+
+| To allow more than one statement, use `do` and `end` statement
+
+```{r}
+if <expression> then do;
+    <executable statements>
+end;
+else do;
+    <executable statements>
+end;
+```
+
+| This will allow SAS to think it is executing a single `do` `end` statement even though it contains multiple executable statements.
+| 
+| In a data step, you can subset rows (observations) in a SAS dataset using
+| - `where` statement
+| - subsetting `if` statement
+| `if-then delete` statement
+| 
+| The `where` statement in a data step is the same as the `where` statement in a proc step.
+
+## Operators and Special Operators
+
+| Comparison operators work in `if` statements
+| - GT (\>)
+| - LT (\<)
+| - EQ (=)
+| - etc.
+| 
+| Logical operators work in `if` statements
+| - and (&)
+| - or (\|)
+| 
+| The special operators we've discussed do not work in `if` statements.
+| 
+
+## Index Function
+
+| For example, the `contains` operator does not work in an `if` statement
+| 
+| the `index()` function is a viable alternative: it finds the starting location of an excerpt in a source
+| 
+| `index()` reads in two arguments
+| - Source
+| - Excerpt
+| 
+| General form:
+| `index(source, excerpt)`
+| 
+| Ex:
+| - `a = 'University of California';`
+| - `b = index(a, 'Cali');`
+|         - Or equivalently: `b = index('University of California', 'Cali');`
+| - Then `b` would be equal to 15
+| 
+| If the index function is unable to find the excerpt in the source it was return 0.
+
+## Select and Delete rows
+
+| Use an `if` statement to include the rows that meet the criteria
+| `if <expession>;`
+| 
+| Use an `if-then delete` statement to exclude rows that meet the criteria
+| `if <expression> then delete;`
+
+## Where vs. if
+
+| If the variable already exists in the input data set you can use a `where` or `if` statement.
+
+```{r}
+data work.empdata;
+  set data.empdata;
+  where jobcode = 'PILOT';
+run;
+```
+
+| If you are eval a calculated var, or creating a new variable within the data step, use `if`:
+
+```{r}
+data work.empdata;
+  set data1.empdata;
+  Bonus = Salary * 0.1;
+  if Bonus > 5000;
+run;
+```
+
+| - Here we are creating a new variable `Bonus` and we are filtering the observations in the data set by the criteria `Bonus > 5000`
+| 
+| Note that `if-then` does not work in proc step
+
+```{r}
+data transaction2;
+	set work.transactions(drop=Age);
+	if Location = 'AP' then Store = 'Airport';
+	else if Location = 'CP' then Store = 'Campus';
+	else if Location = 'DT' then Store = 'Downtown';
+	else if Location = 'SB' then Store = 'Suburb';
+	else if Location = 'UP' then Store = 'Uptown';
+
+	if Amount < 10 then Bill = 'Less than $10';
+	else if 10 < Amount < 20 then Bill = 'Between $10 and $20';
+	else if Amount > 20 then Bill = 'More than $20';
+run;
+```
+
+| Note, we are creating the variable Store in the if-then else statement so we don't have to declare variable = <expression> when assigning a new variable
+
+| 
+
+### Where or Subsetting If
+
+```{r, eval=TRUE}
+where_or_if_subset.df <- data.frame(
+  step = c('Proc step', 
+            'Date step - Source of Variable', 
+            '     Input statement (i.e., existing variable)', 
+            '     assignment statement (i.e., created variable)', 
+            'Set/Merge (multiple data sets)', 
+            '     Variable in ALL data sets', 
+            '     Variable not in ALL data sets'),
+  Where = c('Yes', ' ' , 'Yes', 'No', ' ', 'Yes', 'No'),
+  If = c('No', ' ', 'Yes', 'Yes', ' ', 'Yes', 'Yes')
+)
+
+colnames(where_or_if_subset.df) <- c('Step and Usage', 'Where', 'If')
+
+kable(where_or_if_subset.df) %>%
+  kable_styling()
+```
+
+| - Where statement can be used in proc and data step. If cannot
+| - Where can only be used on existing var in data step, If can be used on both existing and created var in data step
+| - where can only be used on var in all the data sets while combining data sets, but If can also be used on var not in all the data sets.
+| 
+
+## Looking Behind the Scenes
+
+| The Data step is processed in two phases
+| - Compile
+| - Execution
+| 
+| At compile time, SAS creates
+| - an input buffer to hold the current raw data file record that is being processed
+| - A program data vector (PDV) to hold the current SAS observation
+| - The descriptor portion of the output data set
+
+```{r}
+data work.lax; *SAS creates the data set placeholder, compile time;
+    infile 'raw-data-file'; *SAS opens the data source;
+    input   Flight $ 1-3 *will prepare the input buffer, create the PDV and the descriptor;
+            Date $ 4-11
+            Dest $ 12-14
+            FirstClass 15-17
+            Economy 18-20;
+run;
+```
+
+### Data Step Execution: Details
+
+| At compile time, SAS created an empty input Buffer, and an empty Program Data Vector, to store the incoming data
+| 
+| At execution, it loads each line of data into the input buffer and parses it into var, and outputs those values to the SAS data set.
+
+### What are Data Errors
+
+| SAS detects data errors when
+| - the input statement encounters invalid data in the field
+| - illegal args are used in functions
+| - impossible mathematical operations are requested
+
+#### Examining Data Errors
+
+| When SAS encounters a data error
+| - a note that describes the error is printed in the SAS log
+| - the input record being read is displayed in the SAS log (contents of the input buffer)
+| - the values in the SAS observation being created are displayed in the SAS log (contents of the PDV)
+| - a missing value is assigned to the appropriate SAS variable
+| - execution continues
+
+# Lecture 7 Combining Data Sets
+
+## Separating Data Sets
+
+| Allows for efficient storage, keeping only the data you need
+| 
+| Allows for efficient processing, smaller data sets can be processed faster than larger data sets
+| 
+
+## Append Data sets
+
+| Use the `Set` statement to concatenate data sets. Two data sets each with the same variables
+| - Data set A has $m$ observations and $k$ variables
+| - Data set B has $n$ observations and $k$ variables
+| Combined, they have $(m+n)$ observations and $k$ variables
+| 
+| General form:
+
+```{r, eval=FALSE}
+data output-sas-data-set;
+  set sas-data-set1 sas-data-set2 . . .;
+  <other sas statements>
+run;
+```
+
+Ex:
+
+```{r}
+data work.qtr1;
+  set work.jan
+      work.feb
+      work.mar;
+run;
+```
+
+| The order of the data sets listed in the set statement determines the order which they are written into the new data set.
+| 
+| Note: You may want to create a new var that identifies the source of each observation. (An identifier var). Do this in a separate data step *prior* appending the data sets.
+| 
+| Ex for identifier var:
+
+```{r}
+data morning; 
+  input name $ score;
+  class = 'M';
+datalines;
+...
+run;
+
+data afternoon;
+  input name $ score;
+  class = 'A';
+datalines;
+...
+run;
+
+data allsections;
+  set morning afternoon;
+run;
+```
+
+| We are able to see in the data set `allsections` which observation comes from morning or afternoon as they are labelled by class `M` or class `A`.
+| 
+
+### If we append data sets with different var?
+
+| ex:
+
+```{r}
+data morning;
+  input name $ birthdate mmddyy10.;
+  format birthdate mmddyy8.;
+datalines;
+Mark 01/12/1981
+Mike 02/15/1983
+;
+run;
+
+data afternoon;
+  input name $ birthdate mmddyy10.;
+  format birthdate date9.;
+datalines;
+Abby 01/12/1981
+Alice 02/15/1983
+;
+run;
+
+data combined1;
+  set morning afternoon;
+run;
+# In the html report, birthdate takes on the mmddyy8. format
+
+
+data combined2;
+  set afternoon morning;
+run;
+# In the html report, birthdate takes on the date9. format
+```
+
+| SAS will use the variable attributes from the first input data set in the set statement when assigning attributes to the variables
+
+## Merge & By Statements
+
+| Match merge by using merge & by statements
+| - Two data sets with at least one common var and other unique var
+|       - Data set A has $m$ observations and $k$ unique var
+|       - Data set B has $n$ obs and $j$ unique var
+|       - Combined data set has at most $m+n$ obs (typically much less) and $k+j+1$ var (in the case where they have one common var)
+| 
+| - In match merging the obs from each data sets with the same value of the unique by var are linked together and output as one obs
+| 
+| - If you omit the `by` statement, SAS does not have instructions on how to link the obs and will link the obs from each data set by its obs number.
+|       - The first obs from each data set are output together as one obs, then the second obs from each data set are output together as another obs, etc
+| 
+| General form:
+
+```{r}
+data sas-data-set;
+  merge sas-data-sets;
+  by by-variables(s);
+  <other sas statements>
+run;
+```
+
+| All of the input data sets must already be sorted by that `by-variable`
+| 
+| Ex of what not to do:
+
+```{r}
+data Midterm;
+  input Name $ Midscore;
+datalines;
+Wendy 32
+Andy 38
+John 27
+;
+run;
+
+data Final;
+  input Name $ Finalscore;
+datalines;
+John 91
+Wendy 73
+Andy 82
+;
+run;
+
+data allscores;
+  merge midterm final;
+run;
+# This will merge by obs number since we did not provide a by statement or by-variable
+# We will then have 
+# Name   midscore   finalscore
+# John    32          91
+# Wendy   38          73
+# Andy    27          82
+```
+
+| What you should do:
+
+```{r}
+proc sort data=midterm out=midterm_scorted;
+  by name;
+run;
+
+proc sort data=final out=final_sorted;
+  by name;
+run;
+
+data allscores;
+  merge midterm final;
+  by name;
+run;
+# We will then have
+# Name    midscore    finalscore
+# Andy      38            82
+# John      27            91
+# Wendy     32            73
+```
+
+| Recap:
+| 
+| To merge data sets
+
+-   At least one common var must exist in the data sets
+
+-   Some unique var should exist in the data sets
+
+-   You can merge multiple data sets in a single `merge` statement
+
+-   You will need to pre-sort the data by the desired `by-variable`.
+
+### Types of Merges
+
+-   One-to-one
+    -   Unique `by` values in one data set and *unique* matching `by`
+        values in the other data set
+    -   Each obs in one data set will be matched to at most one obs in
+        the other data set
+-   One-to-many
+    -   Unique `by` values in one data set and *duplicate* matching `by`
+        values in the other data set
+    -   Each obs in one data set may be matched to more than one obs in
+        the other data set
+
+| Ex:
+
+```{r}
+# work.one          work.two
+# X   Y             X     Z
+# 1   A             1     A1
+# 2   B             1     A2
+# 3   C             2     B1
+#                   3     C1
+#                   3     C2
+# Merged: 
+data work.three;
+  merge work.one work.two;
+  by X;
+run;
+# work.three
+# X     Y        Z
+# 1     A        A1
+# 1     A        A2
+# 2     B        B1
+# 3     C        C1
+# 3     C        C2
+
+# The first obs of work.one is linked to the first and second obs of work.two
+# The second obs of work.one is linked to the third obs of work.two
+# The third obs of work.one is linked to the fourth and fifth obs of work.two
+```
+
+-   Many-to-many
+    -   Duplicate matching `by` values in both data sets.
+
+| Ex:
+
+```{r}
+# work.one          work.two
+# X   Y              X     Z
+# 1   A1             1     AA1
+# 1   A2             1     AA2
+# 2   B1             1     AA3
+# 2   B2             2     BB1
+#                    2     BB2
+#
+data work.three;
+  merge work.one work.two;
+  by X;
+run;
+# work.three
+# X     Y          Z
+# 1     A1        AA1 
+# 1     A2        AA2
+# 1     A2        AA3
+# 2     B1        BB1
+# 2     B2        BB2
+#
+# First obs of work.one is linked to the first obs of work.two
+# Second obs of work.one is linked to second and third obs of work.two
+# Third obs of work.one is linked to the fourth obs of work.two
+# Fourth obs of work.one is linked to the fifth obs of work.two
+#
+# This is many to many since work.one has duplicate by values (X values) and so does work.two 
+```
+
+## Rename=Data set option
+
+| Often useful to rename certain var
+| 
+| General form
+
+```{r}
+SAS-data-set(rename=(old-name-1=new-name-1
+                     old-name-2=new-name-2
+                              .
+                              .
+                              .
+                     old-name-n=new-name-n))
+```
+
+| - When appending data sets, use the `rename=` option to create **common** var names
+|         - If you don't do this, var with different names but with same meanings will be be added as another variable different than the one that has the same meaning.
+|         - Ex: testscores and scores have same meaning but without using `rename=` testscores will appear as another variable.
+| - When merging data sets, use the `rename=` option to create **unique** var names
+|         - If you don't do this, var with common names will have the second input values to overwrite the first input values
+|         - Ex: dataset `Midterm` has var name `score` and dataset `Final` has var name `score` as well. Merging as: `merge Midterm Final` will have first obs score = `<score from first obs of Final>`
+
+Ex:
+
+```{r}
+data allsections;
+  set morning
+      afternoon(rename=(testscore = score));
+run;
+```
+
+## In= Data Set Option
+
+| Use the `In=` option is used to create var and identifies which data sets contain the observation. It will create an indicator var with value 1 for all the obs originating from the data set it was applied to.
+| 
+| General form:
+
+```{r}
+sas-data-set(In=variable)
+```
+
+Ex:
+
+```{r, eval=FALSE}
+data allscores;
+  merge midterm(in=InMidterm)
+        final(in=InFinal);
+  by Name;
+  if InMidterm and Ininal;
+  # We are using an if statemen to only select the obs that contains values from both the midterm and final dataset
+    # we are only selecting students that have both a midterm and final score
+run;
+```
+
+| The resulting indicator var is temporary and can only be used in the data step. It will not be seen in the descriptor portion of the output data set.
+
+## Lookup Tables
+
+| Another example of match merging is useful
+| 
+| If we have data set var that contains "codes"
+| - Males are coded as 1
+| - Females are coded as 2
+| 
+| Lookup table can be created to contain labels that can be merged with "codes"
+
+```{r, echo=FALSE, eval=TRUE}
+g_lookup.df <- tibble(
+  GenderCode = c(1,2),
+  GenderLabel = c("Male", "Female")
+)
+
+kable(g_lookup.df, caption="GenderLookup") %>%
+  kable_styling()
+```
+
+| Ex:
+
+```{r}
+
+/*
+Sort the observations in Permits on the values of Lot in the following order: Lot C, Lot
+B, Lot T, Lot F, and Lot A. (Hint: Create a lookup table with a variable called Order.)
+Note: make sure you have the same number of observations as before.
+*/
+
+data lookuptable;
+input Order Lot $3-7;
+datalines;
+1 Lot C
+2 Lot B
+3 Lot T
+4 Lot F
+5 Lot A
+;
+run;
+
+proc sort data=lookuptable;
+by Lot;
+run;
+
+proc sort data=permits out=permits_sorted;
+by Lot;
+run;
+
+data Permit_LotSort;
+merge permits_sorted(in = inP)
+	  lookuptable(in = inO);
+by lot;
+if inO and inP;
+run;
+
+proc sort data=Permit_LotSort;
+by order;
+run;
+
+
+/*
+h) Create a report using the Permits data set from part G. Display the groups of Order
+on separate pages. Only display the variables Lot, Type, Plate, IssueDate, First, and Last
+(in this order). Display the values of IssueDate in the form of mm/dd/yy. Display
+‘Parking Permits’ on the first title line. Display the footnote ‘Confidential’. Do not
+display the Obs. column. Display the number of observations at the bottom of each
+group
+*/
+
+proc print data=permit_lotsort noobs N;
+title1 'Parking Permits';
+footnote 'Confidential';
+by order;
+pageby order;
+var Lot Type Plate IssueDate First Last;
+format IssueDate mmddyy8.;
+run;
+```
+
+# Lecture 8 Proc Functions
+
+-   Proc Means - Select Var - Specify Keywords - Specify groups
+
+-   Proc Freq - Select tables - Cross-tabular tables - Categorize values
+
+-   Proc Tabulate - Table construction - Class vs. analysis var -
+    Display Statistics
+
+## Summarize Data
+
+| When summarizing a data set, we are interested in the following characteristics
+| 
+
+-   The Center - Mean, Median, Mode
+
+-   The Spread - Standard Deviation, Range
+
+-   The Shape - Freq Dist, Outliers
+
+## Proc to Summarize Data
+
+-   Proc Means - Calc and display simple summary stats
+
+-   Proc Freq - Calc and display freq counts
+
+-   Proc Tabulate - Calc and display multi-dimensional tables with
+    summary stats
+
+-   Proc Report - Create list and summary reports
+
+### The Means Proc
+
+| - Calculates common summary statistics
+| 
+| - Summarizes numeric var
+| 
+| - `By` and `Class` statements can be used to create summaries for subgroups
+| 
+| - Can create an output data set of summary stats
+| 
+| - General form of a simple `mean` procedure
+
+```{r}
+proc means data=sas-data-set;
+run;
+```
+
+| - Example
+
+```{r}
+proc means data=data1.admit;
+run;
+```
+
+##### Proc means default output
+
+```{r, eval=TRUE}
+means_proc_df. <- tibble(
+  Variable = c('Age', 'Date', 'Height', 'Weight', 'Fee'),
+  N = c(21,21,21,21,21),
+  Mean = c(38.0476190, 14.5238095, 68.2380952, 156.5238095, 127.9500000),
+  Std_Dev = c(10.3124982, 9.1630729, 4.3116674, 22.6398301, 24.1524222),
+  Minimum = c(22.0000000, 1.0000000, 61.0000000, 118.0000000, 65.200000),
+  Maximum = c(60.0000000, 31.0000000, 76.0000000, 193.0000000, 149.7500000)
+)
+
+kable(means_proc_df., caption="The Means Procedure") %>%
+  kable_styling()
+
+```
+
+-   By default, Proc Means
+-   Analyzes every numeric variable in the SAS data set
+-   Displays five statistics
+    -   N
+    -   Mean
+    -   STD
+    -   Min
+    -   Max
+-   Excludes missing values before calculating statistics
+
+#### Statements and Options
+
+-   `Var <variable list>`
+
+-   selects [numeric] var to be summarized
+
+-   Statistical Keywords
+
+    -   option(s) in the Proc Means statement
+
+-   `By <variable list>`
+
+    -   creates separate summaries for each `by` group
+
+-   `Class <variable list>`
+
+    -   creates separate summaries for each `Class` group
+
+-   `Output out=sas-data-set`
+
+    -   creates an output data set containing summary statistics
+
+#### Select Variables
+
+| Use the `Var` statement (as seen in the print procedure) to select specific var
+| 
+| Ex:
+
+```{r}
+proc means data=data1.admit;
+  var age height weighted.mean;
+run;
+```
+
+#### Specify Statistical Keywords
+
+| List keywords for statistics as options to the Proc means statement
+
+```{r}
+proc means data=data1.admit n mean sttdev;
+  var age height weighted.mean;
+run;
+```
+
+| The default statistics will not be shown unless by request,
+| 
+
+##### Common Statistical Keywords
+
+-   Min
+
+-   Max
+
+-   Range
+
+-   Mean
+
+-   Median
+
+-   Stddev
+
+-   Sum
+
+-   N
+
+-   Nmiss: the num of obs misssing a value for each var
+
+-   Confidence intervals, percentiles, and probability functions can
+    also be requested - see the SAS help for statistic keywords in the
+    means procedure
+
+#### Analyze Subgroups: By statement
+
+| Use the `By` Statement to request summaries for subgroups
+| 
+| Example:
+
+```{r}
+proc means data=work.admit n mean sttdev;
+  var age height weight;
+  by actlevel;
+run;
+```
+
+| Note: Data must be sorted on the `by` variable(s) first.
+
+#### Analyze Subgroups: Class Statement
+
+| Use the Class statement to request summaries for subgroups
+
+```{r}
+proc means data=data1.admit n mean sttdev;
+  title 'PROC MEANS With a CLASS Variable';
+  var age height weight;
+  class actlevel;
+run;
+```
+
+| Note: Data does not need to be sorted on the class variable
+| 
+| This statement specifies actlevel as a classification variable and will request summary statistics for each of its unique values
+
+![ProcMeans_class.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/ProcMeans_class.png)
+
+#### Save the Output
+
+| Use the `Output out=` statement to save the results
+
+```{r}
+proc means data=work.admit;
+  var age height weight;
+  by actlevel;
+  output out=meansout;
+run;
+```
+
+#### Limit Number of Decimals
+
+| Use the `maxdec=` option in the proc means statement to limit the number of decimal places
+
+```{r}
+proc means data=data1.admit n means sttdev maxdec=2;
+  var age heght weight;
+run;
+```
+
+### Freq Procedure
+
+| This procedure creates frequency distributions
+
+![FreqProc.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/FreqProc.png)
+
+| General form:
+
+```{r}
+proc freq data=sas-data-set;
+run;
+```
+
+| ex:
+
+```{r}
+proc freq data=data1.admit;
+run;
+```
+
+#### Proc Freq Default
+
+| By default,
+
+-   Analyzes every var in the SAS dataset
+
+-   Displays each distinct data value
+
+-   Displays the number of obs in which each data value appears (and the
+    corresponding relative and cumulative percentages)
+
+-   Indicates for each variable how many obs have missing values
+
+#### Proc Freq Options
+
+| Option    | Purpose                   |
+|-----------|---------------------------|
+| Tables    |  variables to tabulate    |
+| Out=      | output data set           |
+| Order=    | control category order    |
+| missing   | Include missing values in all tables |
+| noprint   | Suppress printed output   |
+| cumulative | sometimes used for cumulative percentages |
+
+#### Options in the Tables statement
+
+| Option    | Purpose                   |
+|-----------|---------------------------|
+| NoCum     | remove cumulative columns |
+| NoPercent | hides percentage          |
+| NoRow     | hide row percentages      |
+| NoCol     | hide col percentages      |
+
+
+```{r}
+proc freq data=EC1833;
+tables month / nocum;
+run;
+```
+
+
+#### Tables statement
+
+| Use the `tables` statement to select var and to specify the type of freq report.
+| 
+| General form:
+
+```{r}
+proc freq data=sas-data-set;
+  tables variable-list / options;
+run;
+```
+
+![FreqTable.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/FreqTable.png)
+
+#### Analyze Categories of Var
+
+| What if we would like to analyze categories of values?
+| 
+| For ex, instead of analyzing JobCode values individually, we would like to analyze two categories of JobCode; Flight Attendant and Pilot
+| 
+| Use the `format` statement to analyze the frequency of obs within user-defined categories
+| 
+| Ex:
+
+```{r}
+proc format;
+  value $codefmt
+    'FLTAT1' - 'FLTAT3' = 'Flight Attendant';
+    'PILOT1' - 'PILOT3' = 'Pilot'; 
+run;
+proc freq data = data1.crew;
+    format JobCode $codefmt.;
+    tables JobCode;
+run;
+```
+
+##### Crosstabular Frequency Reports
+
+| General form of the two-way tables, known as crosstabs (row $\times$ column)
+
+```{r}
+proc freq data=sas-data-set;
+  tables variable1 * variable2;
+run;
+```
+
+| Two-way tables categorize obs on the combination of two sets of categories (i.e., Male Pilots, Female Pilots, Male Flight Attendants, and Female Flight Attendants)
+| 
+| Ex:
+
+```{r}
+proc format;
+  value $codefmt
+    'FLTAT1' - 'FLTAT3' = 'Flight Attendant'
+    'PILOT1' - 'PILOT3' = 'Pilot';
+  value money
+    low - <25000 = 'Less than 25,000'
+    25000 - 50000 = '25,000 to 50,000'
+    50000 < -high = 'More than 50,000';
+run;
+proc freq data=data1.crew;
+    tables JobCode*Salary;
+    format JobCode $codefmt. Salary money;
+    title 'Salary Distribution by Job Codes';
+    label JobCode = 'Job Code';
+run;
+```
+
+![CrosstabularOutput.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/CrosstabularOutput.png)
+
+| The top left is basically a legend:
+| - "Frequency" = frequency count is shown in the first line
+| - "Percent" = The percentage (Frequency count / total count) is in the second line
+| - "Row Pct" = The row percentage (Freq count / row total) is in the third line
+| - "Col Pct" = The col percentage (Freq count / col total) is in the fourth line.
+
+### The Tabulate Procedure
+
+| The report writing features of Proc Tabulate include
+
+-   Control of table construction
+
+-   Differentiating between classification var and analysis var
+
+-   Specifying statistics
+
+    -   so we can only select numeric variables using the `var`
+        statement since we are computing their statistics
+
+-   Formatting of values
+
+-   Labelling of var and stats
+
+| General form:
+
+```{r}
+proc tabulate data=sas-data-set <options>;
+  class class-variables;
+  var analysis-variables;
+  table page-expression;
+        row-expression,
+        column-expression </ option(s)>;
+run;
+```
+
+#### Tabulate options:
+
+| Option   | Purpose                |
+|----------|------------------------|
+| DATA=    |  input dataset         |
+| MISSING  | include missing values |
+| ORDER=   | order categories       |
+
+Ex:
+
+```{r}
+proc tabulate data=EC1833 missing;
+run;
+```
+
+
+#### Options under table statement:
+
+| Option   | Purpose            |
+|----------|--------------------|
+| F=       | apply format       |
+| Style=   | style formatting   |
+| S=       | alias for style    |
+
+|
+| To apply label:
+
+```{r}
+proc tabulate data=EC1833;
+var cost;
+class month;
+table month, cost*sum='Total Cost' * f=dollar12.2;
+run;
+```
+
+
+#### Specify Classification Variables
+
+```{r}
+proc tabulate data=sas-data-set <options>;
+  class class-variables;
+  var analysis-variables;
+  table page-expression,
+        row-expression,
+        column-expression </ option(s)>;
+run;
+```
+
+-   `Class` variables are used to create subgroups on one or more
+    dimensions
+    - categorical grouping variables
+
+-   `Var` will be numeric analysis variables
+
+-   `Keylabel` will rename statistics
+
+-   `format` applies formats
+
+-   Summary statistics (e.g., means) are calculated for the `Var`
+    variables.
+
+-   The `table` statement specifies the format of the table
+
+#### Use of Class Variables Only
+
+```{r}
+title 'Flight Attendant Counts by Location';
+proc tabulate data=data1.fltat;
+  class Location;
+  table Location;
+run;
+```
+
+![ClassLocation.png](C:/Classes/25-26/Winter26/PSTAt%20130/imgs/ClassLocation.png)
+
+#### Obtain a Total
+
+```{r}
+proc tabulate data=data1.fltat;
+  class Location;
+  table Location All;
+run;
+```
+
+![ObtainTotal.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/ObtainTotal.png)
+
+#### Two-Dimensional Tables
+
+```{r}
+proc tabulate
+data=data1.fltat;
+  class Location JobCode;
+  table JobCode, Location;
+run;
+```
+
+| `JobCode` is the row dimension
+| the comma operator moves to a new dimension
+| `Location` is the column dimension
+
+#### Subset the Data
+
+```{r}
+title 'Counts for Cary and Frankfurt';
+proc tabulate data=data1.fltat;
+  where Location in ('CARY', 'FRANKFURT');
+  class Location JobCode;
+  table JobCode All, Location All;
+run;
+```
+
+| If we append total each we create an `All` row and column
+| We call also move `All` in front of the variable and it will change how it looks.
+| - it will move the `All` row to the top row and the `All` column to the far left.
+
+#### Use of Analysis Var
+
+```{r}
+title 'Total Salary for Cary and Frankfurt';
+proc tabulate data=data1.fltat;
+  where Location in ('CARY', 'FRANKFURT');
+  class Location JobCode;
+  var Salary;
+  table JobCode, Location*Salary; #We are modifying our Location var to be Location * Salary
+  format Salary dollar12.2;
+run;
+```
+
+| Our goal is to replace the freq counts with the total salaries for each jobcode and location pair.
+| 
+| We can accomplish this by modifying either the jobcode variable or location variable in our `table` statement
+| 
+| This tells SAS to use Salary to calculate the summary statistic. If no summary statistic is specified, the default is sum.
+
+![AnalysisWthVar.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/AnalysisWthVar.png)
+
+#### Format the statistic
+
+```{r}
+title 'Total Salary for Cary and Frankfurt';
+proc tabulate data=data1.fltat format=dollar12.;
+  where Location in ('CARY', 'FRANKFURT');
+  class Location JobCode;
+  var Salary;
+  table JobCode, Location*Salary; #We are modifying our Location var to be Location * Salary
+run;
+```
+
+| We use the `format=` option, but it applies to all the cells of all the tables in this step
+
+#### Specify a Statistic
+
+```{r}
+title 'Average Salary for Cary and Frankfurt';
+proc tabulate data=data1.fltat;
+  where Location in ('CARY', 'FRANKFURT');
+  class Location JobCode;
+  var Salary;
+  table JobCode, Location*Salary*mean; #We are modifying our Location var to be Location * Salary
+run;
+```
+
+| We specified to use the mean statistic with `*mean`.
+
+#### All with Analysis Variable
+
+| General form for generating overall information when using an analysis var
+| `All*analysis-variable*statistic-keyword`
+| 
+| Ex:
+
+```{r}
+proc tabulate data=data1.fltat;
+  where Location in ('CARY', 'FRANKFURT');
+  class Location JobCode;
+  var Salary;
+  table JobCode all, 
+        Location*Salary; #We are modifying our Location var to be Location * Salary
+run;
+```
+
+![tabulateSummary.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/tabulateSummary.png)
+
+# Lecture 9 Proc report
+
+## Proc Report
+
+![ProcReport.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/ProcReport.png)
+
+| Values are not displayed in each row, instead the value is displayed at the start of each job code group.
+| 
+| Proc report allows
+| - create list reports
+|       - lists individual observations
+| - summary reports
+|       - collapses obs together to display summary values for the grouped obs
+|       - also allows to enhance reports and request separate subtotals and grand totals
+| 
+| 
+| General form:
+
+```{r}
+proc report data=sas-data-set <options>;
+run;
+```
+
+| Ex:
+
+```{r}
+proc report data=data1.admit;
+run;
+```
+
+| The default list report displays:
+
+-   Each data value as it is stored in the data set, or formatted values
+    if a format is stored with the data
+
+-   Variable names or labels as report column headings
+
+-   A default width for the report columns
+
+-   Character values left-justified
+
+-   Numeric values right-justified
+
+-   Observations in the order in which they are stored in the data set
+
+### Proc Report vs Proc Print
+
+```{r, eval=TRUE}
+proc_compare.df <- tibble(
+  Feature = c('Detail Report', 'Summary Report', 'Crosstabular Report', 'Grand Totals', 'Subtotals', 'Labels used automatically', 'Sort data for report'),
+  Report = c('Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'),
+  Print = c('Yes', 'No', 'No', 'Yes', 'Yes, but not without Grand Total', 'No', 'No')
+)
+
+kable(proc_compare.df, caption="Proc Report vs. Proc Print") %>%
+  kable_styling()
+
+```
+
+| One thing to note is, the report procedure does not display a column observation numbers
+
+## Proc Report vs Proc Tabulate
+
+```{r, eval=TRUE}
+proc_compare_tab.df <- tibble(
+  Feature = c('Detail Report', 'Summary Report', 'Crosstabular Report', 'Grand Totals', 'Dividing Lines', 'Labels used automatically', 'Ability to create computed columns'),
+  Report = c('Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes'),
+  Tabulate = c('No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No')
+)
+
+kable(proc_compare_tab.df, caption="Proc Report vs. Proc Tabulate") %>%
+  kable_styling()
+
+```
+
+## Print Selected Variables (Column Statement)
+
+| To specify the variables we want displayed and the order in which we want them to be displayed, we can use the `column` statement
+| 
+| General form:
+
+```{r}
+Column SAS-variables;
+```
+
+| Ex
+
+```{r}
+title 'Salary Analysis';
+proc report data=data1.crew;
+  column JobCode Location Salary;
+run;
+```
+
+## Define Statement
+
+| Used to
+| - define how var is used in the report
+| - assign formats to var
+| - specify report col headers and col widths
+| - change the order of the rows in the report
+| 
+| Can only use define statement for one var. If you want to specify options for mult var we need mult define statements.
+
+### Define statement: Options
+
+-   `Display` option specifies a var to be a display var
+
+    -   Char var are assumed to be display var by default
+    -   You can specify display as an option for a character var but
+        this is assumed by default
+
+-   `Analysis` option specifies a var to be an analysis var
+
+    -   Numeric Var are assumed to be analysis var
+
+-   `Format=` option assigns a format to a var
+
+-   `Width=` controls the width of the report column
+
+-   `'report-column-header'` Instead of having a label= option we can
+    change the column header by doing this.
+
+-   `Order` option identifies the var used to order the rows of the
+    report.
+
+    -   If mult var are specified to be order var their position in the
+        report determines their ordering process.
+    -   The value of the order var that is displayed first in the report
+        will be displayed first, then the order var that is displayed
+        second and so on
+    -   This process is similar to the sort procedure which is
+        determined by the var in the accompanying `by` statement.
+    -   The `order` option orders values in ascending order by default
+        and needs to be specified to be descending when you want it.
+
+| Ex:
+
+```{r}
+proc report data=data1.crew;
+  column JobCode Location Salary;
+  define JobCode / order width=8 'Job Code';
+  define Location / 'Home Base';
+  define Salary / format=dollar10.;
+run;
+```
+
+| For JobCode we are setting width of 8 and renaming the column header to Job Code and we specified it to be an `order` var.
+| - the job code values are ordered in ascending values and that each value is only displayed the first time it appears in the group.
+| - This is still a list report since each row represents an obs:
+
+```{r}
+Job Code    Home Base        Salary
+  FLTAT1    LONDON           $28,000
+            FRANKENFURT      $25,000
+            CARY             $28,000
+            CARY             $25,000
+  FLTAT2    LONDON           $28,000
+            FRANKENFURT      $26,000
+            FRANKENFURT      $27,000
+```
+
+| 
+| Without the `order` option, the Job Code values would not be grouped and we would see same values displayed over and over:
+
+```{r}
+Job Codes   Home Base        Salary
+FLTAT1      LONDON           $28,000
+PILOT2      FRANKENFURT      $22,000
+FLTAT2      CARY             $24,000
+FLTAT1      CARY             $26,000
+```
+
+### Define Group Variables
+
+| Use the `Report` procedure to create a summary report by defining var as group var
+| 
+| All obs whose group var have the same values are collapsed into a single row in the report
+| 
+| If you have a group var, there must be no *display or order var*
+|   - Group var produce summary reports (obs collapsed into groups)
+|   - Display and order var produce list reports (one row for each obs)
+| 
+| Note that either report you can have analysis var
+
+### Analysis Var
+
+| Default usage for numeric var is `analysis` with a default stat of `sum`
+
+-   If the report contains group var, the report displays the sum of the
+    analysis var's values for each group
+
+-   If the report contains at least one display or order var and no
+    group var, the report displays all of the values of the analysis var
+
+-   If the report contains only numeric var, the report will display
+    grand totals for the numeric var
+
+#### Define Analysis Var
+
+| We can change the stat used for the analysis var to:
+
+-   Sum - sum(default)
+
+-   N - number of non-missing values
+
+-   MEAN - Average
+
+-   Max - Maximum Value
+
+-   Min - Minimum Value
+
+| Ex:
+
+```{r}
+define Salary / mean format = dollar10.;
+```
+
+## Summarize the Data
+
+| Use the group usage in the define statement to specify the var that define groups
+| 
+| Ex:
+
+```{r}
+proc report data=data1.crew;
+  title 'Salary Analysis';
+  column JobCode Location Salary;
+  define JobCode / group width=8 'Job Code';
+  define Location / group 'Home Base';
+  define Salary / analysis mean format=dollar10.;
+run;
+```
+
+| We've specified group usage for `JobCode` and `Location`. We did an optional specification for `Salary` to be used as an analysis variable which was unnecessary since it is done by default. So now we have something like:
+
+```{r}
+Job Code    Home Base        Salary
+  FLTAT1    LONDON           $28,000
+            FRANKENFURT      $25,000
+            CARY             $28,000
+  FLTAT2    LONDON           $28,000
+            FRANKENFURT      $26,000
+            CARY             $25,000
+```
+
+| The Job Code values are collapsed and so are the Home Base values.
+| 
+| The first salary for Flight Attendant 1 is the mean salary for the London Base.
+
+### Break & Rbreak Statement
+
+#### Break
+
+| We can use the `Break` statement to display a total at the beginning or end of a Group. (Subtotals)
+| 
+| Use the `Rbreak` statement to display the grand total at the beginning or end of the report
+| 
+| General form of the `Break` statement:
+
+```{r}
+Break before | after <break-variable>/ <options>;
+```
+
+| Selected options:
+
+-   Summarize - Prints the total
+
+    -   If not specified, it will not display the total
+
+-   OL - prints a single line above the total
+
+-   DOL - prints a double line above the total
+
+-   UL - prints a single line below the total
+
+-   DUL - prints a double line below the total.
+
+| Break Ex:
+
+```{r}
+proc report data=data1.crew;
+  title 'Salary Analysis';
+  column JobCode Location Salary;
+  define JobCode / group width=8 'Job Code';
+  define Location / group 'Home Base';
+  define Salary /  format=dollar10.;
+  break after JobCode / summarize dol dul;
+run;
+```
+
+| We are printing the subtotals of JobCode under the JobCode groups with two lines above and below the total. Looking something like:
+
+```{r}
+Job Code    Home Base        Salary
+  FLTAT1    LONDON           $131,000
+            FRANKENFURT      $100,000
+            CARY             $128,000
+=========                    ======== # double line above
+  FLTAT1                     $359,000 # Our subtotal
+=========                    ======== # double line below
+  FLTAT2    LONDON           $245,000
+            FRANKENFURT      $181,000
+            CARY             $206,000
+=========                    ========
+  FLTAT2                     $632,000
+=========                    ========
+```
+
+#### Rbreak
+
+```{r}
+RBreak before | after / <options>;
+```
+
+| Selected options:
+
+-   Summarize - Prints the total
+
+    -   If not specified, it will not display the total
+
+-   OL - prints a single line above the total
+
+-   DOL - prints a double line above the total
+
+-   UL - prints a single line below the total
+
+-   DUL - prints a double line below the total.
+
+| RBreak Ex:
+
+```{r}
+proc report data=data1.crew;
+  title 'Salary Analysis';
+  column JobCode Location Salary;
+  define JobCode / group width=8 'Job Code';
+  define Location / group 'Home Base';
+  define Salary /  format=dollar10.;
+  rbreak after / summarize dol;
+run;
+```
+
+| It will look something like:
+
+```{r}
+Job Code    Home Base        Salary
+  FLTAT1    LONDON           $131,000
+            FRANKENFURT      $100,000
+            CARY             $128,000
+  FLTAT2    LONDON           $245,000
+            FRANKENFURT      $181,000
+            CARY             $206,000
+                            =========
+                             $991,000
+```
+
+## Enhance the Report (Headline and Headskip)
+
+| We can use `headline` and `headskip` options to
+| - `Headline` places a line underneath the col headers
+| - `Headskip` places a blank line underneath the col headers
+| 
+| Ex:
+
+```{r}
+proc report data=data1.crew headline headskip;
+  title 'Salary Analysis';
+  column JobCode Location Salary;
+  define JobCode / group width=8 'Job Code';
+  define Location / group 'Home Base';
+  define Salary /  format=dollar10.;
+  rbreak after / summarize dol;
+run;
+```
+
+```{r}
+Job Code    Home Base        Salary
+------------------------------------- # Headline
+                                      # Headskip (Blank line)
+  FLTAT1    LONDON           $131,000
+            FRANKENFURT      $100,000
+            CARY             $128,000
+  FLTAT2    LONDON           $245,000
+            FRANKENFURT      $181,000
+            CARY             $206,000
+                            =========
+                             $991,000
+```
+
+## Summarize with Charts (GCHART)
+
+| GCHART we can
+| - Specify the physical form of the chart
+| - Specify a chart variable that determines the number of bars or pie slices to create
+| - Optionally specify an analysis var to use for calculating stats that determine the height (or length) of the bar or the size of the slice.
+| 
+| General form:
+
+```{r}
+proc gchart data=sas-data-set;
+run;
+```
+
+| Note that this by itself will not produce any charts
+| 
+| Use one of these statements to specify the desired type of chart:
+
+```{r}
+vbar chart-var . . .</options>; # vertical bar
+hbar chart-var . . .</options>; # horizontal bar
+pie chart-var . . .</options>; # pie chart
+```
+
+| We need to specify chart variables
+| We can specify options for each chart.
+
+### Chart Variable
+
+| The chart var
+| - Determines the number of bars or slices produced within a graph
+| - Can be char or numeric
+
+#### Vbar
+
+![Vbar.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/Vbar.png)
+
+| Each bar represents a different value of `shock`. Like a histogram
+| 
+| Ex:
+| - using the crew data in data1, to produce a vbar that displays the num of employees in the chart
+| 
+
+```{r}
+proc gchart data=data1.crew
+  vbar JobCode;
+run;
+```
+
+#### Hbar
+
+| Each bar represents a diff value,
+| - the length of the bar represents freq
+| - also includes statistics such as
+|         - freq count
+|         - Cumulative frequency
+|         - Percentage
+|         - Cumulative Percentage
+| 
+| Ex: Use crew data
+
+```{r}
+proc gchart data=data1.crew;
+  hbar JobCode;
+run;
+```
+
+![HbarJobCode.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/HbarJobCode.png)
+
+### Chart Numeric Var
+
+| `gchart` can graph char or numeric var
+| 
+| When graphing numeric var, by default, the values are grouped together to create a smaller num of lines
+| 
+| To override the default behavior for numeric chart var, use the `discrete` option in the `vbar, hbar`, or `pie` statement
+
+\newpage
+
+#### Numeric chart: Default Grouping
+
+![DefaultGroup.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/DefaultGroup.png)
+
+\newpage
+
+#### Numeric Chart: Discrete option
+
+![DiscreteOpt.png](../../imgs/DiscreteOpt.png)
+
+\newpage
+
+### Chart Summary Statistics
+
+| You can chart a summary stat using the `sumvar=` and `type=` options
+| 
+| General form:
+
+```{r}
+sumvar=analysis-variable Type=mean | sum
+```
+
+| Description:
+
++-------------------------+-------------------------+
+| `SUMVAR=`               | specifies the analysis  |
+|                         | variable to use for the |
+|                         | sum or mean calculation |
++=========================+=========================+
+| `Type=`                 | specifies the height or |
+|                         | length of the bar or    |
+|                         | size of the slice       |
+|                         | represents a mean or    |
+|                         | sum of the              |
+|                         | analysis-variable       |
+|                         | values                  |
++-------------------------+-------------------------+
+
+| Note that only the mean or sum can be specified for the `type=` option
+
+#### Chart Analysis Var
+
+| An analysis var can be used to chart summary stats
+| 
+| Ex:
+| - Produce a vbar that displays the average salary of employees in each job code
+
+```{r}
+proc gchart data=data1.crew;
+  vbar JobCode / sumvar=Salary type=mean;
+run;
+```
+
+![ChartwAnalysisVar.png](../../imgs/ChartwAnalysisVar.png)
+
+### Pie Chart
+
+| Each slice of the pie represents a freq count for the different values of the var. The entire pie represents the total
+| 
+| Ex:
+| - use crew data
+| - produce a pie chart displays the sum of the salaries for each job code
+| - format the salaries appropriately
+| - Fill the pie chart with a grid pattern
+
+```{r}
+proc ghcart data=data1.crew;
+  pie JobCode / sumvar=Salary
+                Type=sum
+                fill=x;
+  format Salary dollar8.;
+run;
+```
+
+![FillOption.png](../../imgs/FillOption.png)
+
+| Ex:
+| - use crew data
+| - produce a pie chart displays the sum of the salaries for each job code
+| - format the salaries appropriately
+| - Fill the pie chart with a grid pattern
+| - Bring the slice for `PILOT3` out to emphasize it
+
+![ExplodeOpt.png](../../imgs/ExplodeOpt.png)
+
+# Lecture 10 PLots and output reports
+
+## Proc GPLOT
+
+| Use to produce scatter plot sand line graphs
+| 
+| General form:
+
+```{r}
+proc gplot data=sas-data-set;
+  plot vertical-variable*horizontal-variable <options>;
+run;
+quit;
+```
+
+| Ex:
+
+```{r}
+proc gplot data=data1.admit;
+  plot weight * height;
+run;
+quit;
+```
+
+### Symbol Statement
+
+| Use to do the following
+
+-   Define plotting symbols
+
+-   Draw lines through the data points
+
+-   Specify the width and color of the plotting symbols and lines
+
+| General form:
+
+```{r}
+Symboln options;
+```
+
+-   n = 1-255
+
+| There are 255 possible symbol definitions, so n can be between one and 255
+
+#### Symbol Options
+
+| Options for the shape of the symbol:
+
+```{r}
+value = symbol | V = symbol
+```
+
+| Selected symbol values:
+
+| Plus   | Diamond                   |
+|--------|---------------------------|
+| Star   | Triangle                  |
+| Square | None (no plotting symbol) |
+
+| To change how data points are joined use:
+
+-   Interpolation
+
+```{r}
+I = interpolation
+```
+
+| Selected interpolation values:
+
++---------------+--------------------------------------+
+| Join          | joins the points with straight       |
+|               | lines.                               |
++===============+======================================+
+| Spline        | joins the points with a smooth line. |
++---------------+--------------------------------------+
+| Needle        | draws vertical lines from the points |
+|               | to the horizontal axes.              |
++---------------+--------------------------------------+
+
+| Note: Combining `symbol value = none` with `interpolation = join` produces a line-only plot
+
+| To change the width use:
+
+| 
+
++---------------+-----------------+
+| width = width | specifies the   |
+|               | thickness of    |
+| w = width     | the line        |
++===============+=================+
+| color = color | specifies the   |
+|               | color of the    |
+| c = color     | line            |
++---------------+-----------------+
+
+| Example:
+
+```{r}
+proc gplot data=data1.flight114;
+  where date between '02mar2001'd and '08mar2001'd;
+  plot Boarded * Date;
+  symbol value = circle i = join color = red width = 2;
+run;
+quit;
+```
+
+| Symbol statement shave the following characteristics:
+
++------------------------------+------------------------------+
+| global                       | After they are defined, they |
+|                              | remain in effect until       |
+|                              | changed or until the end of  |
+|                              | the SAS session.             |
++==============================+==============================+
+| additive                     | Specifying the value of one  |
+|                              | option does not affect the   |
+|                              | values of other options.     |
++------------------------------+------------------------------+
+
+#### Modify Symbol Options
+
+-   Set the attributes for Symbol1:
+
+```{r}
+symbol1 c=blue v=diamond;
+```
+
+-   Modify only the color of Symbol1, and not the value:
+
+```{r}
+symbol1 c=green;
+```
+
+-   To cancel symbol statements
+
+```{r}
+symbol1;
+*-or-;
+  goptions reset=symbo;
+```
+
+### Control the Appearance of the Axis
+
+-   You can modify the appearance of the axes that `proc gplot` produces
+    with the following
+    -   Plot statement options
+
+| haxis=values | scales the horizontal axis                   |
+|--------------|----------------------------------------------|
+| vaxis=values | scales the vertical axis                     |
+| caxis=color  | specifies the color of both axes             |
+| ctext=color  | specifies the color of the text on both axes |
+
+-   The `label` statement
+
+-   The `format` statement
+
+#### Modify Axis Scale
+
+-   Example: Define the scale on the vertical axis and display the axis
+    text in blue
+
+```{r}
+proc gplot data=data1.flight114;
+  where date between '02mar2001'd and '08mar2001'd;
+  plot Boarded*Date / vaxis=100 to 200 by 25 ctext=blue;
+  symbol value=square i=join;
+run;
+quit;
+```
+
+### Producing a Scatterplot
+
+-   A scatterplot typically plots two continuous variables
+
+-   Example
+
+```{r}
+proc gplot data=data1.admit;
+  plot weight * height;
+run;
+quit;
+```
+
+#### Add Options
+
+-   You can modify the symbol, axis labels and axis tick marks
+
+-   You usually do not connect the dots in a scatterplot
+
+-   Example
+
+```{r}
+proc gplot data=data1.admit;
+  plot weight*height;
+  symbol v=dot color=blue;
+  run;
+quit;
+```
+
+#### Scatterplot with Regression
+
+-   You can also add a
+    -   Regression equation
+    -   Regression line
+    -   Regression line and prediction confidence interval
+
+#### Regression Options
+
+-   Regression equation
+    -   Use `regeqn` as an option to the plot statement
+-   Regression line (linear)
+    -   Use an interpolation method of `i=rl`
+-   Regression line (linear) + Confidence limits
+    -   Use an interpolation method of `i=rlclm_`
+        -   Set the confidence level by writing it at the end of the
+            interpolation
+        -   i.e. 90% CL: `i=rlclm90`
+
+| Ex:
+| We have a 95% confidence interval
+
+```{r}
+proc gplot data=data1.admit;
+  plot weight*height / regeqn;
+  symbol v=dot i=rlCLM95;
+  run;
+quit;
+```
+
+![ScatterplotRegression1.png](C:/Classes/25-26/Winter26/PSTAT%20130/imgs/ScatterplotRegression1.png)
+
+## Generate a LST or HTML File
+
+### Generate a LST File
+
+-   The ODS Listing statement opens, closes and manages the LST file
+    destination.
+
+-   General form of the ods listing statement:
+
+```{r}
+ods listing file='LST-file-specificatoin' <options>;
+  SAS code that generates output
+ods listing close;
+```
+
+### Generate a HTML File
+
+-   The ODS HTML statement opens, closes, and manages the HTML
+    destination.
+
+-   General form of the ODS HTML statement:
+
+```{r}
+ods html file='html-file-specification' <options>;
+  SAS code that generates output
+ods html close;
+```
+
+### Generate a LST or a HTML File
+
+-   Output is directed to the specified LST or HTML file until you
+    -   Close the LST or HTML destination
+    -   Specify another destination file
+
+### Apply ODS Styles
+
+-   ODS Styles are pre-defined formats for output.
+
+-   Example:
+
+```{r}
+ods html file='output.html' style=analysis;
+```
+
+-   Complete list of styles;
+
+```{r}
+proc template;
+  list styles;
+run;
+```
+
+### ODS File Formats
+
+-   With ODS you can create file formats:
+
+    -   HTML: HyperText Markup Language – for web pages
+
+-   LST: Listing Reports
+
+-   RTF: Rich Text Format – for Word
+
+-   PDF: Portable Document Format – for Adobe
+
+-   PS: Post-Script – for printers
+
+-   CSV: Comma Separated Values
+
+-   and many others
+
+### Write a Comma-Separated File
+
+-   Many programs can read in a comma-separated values (CSV) file,
+    including Excel.
+
+-   Use the ODS CSVALL statement to convert a SAS data set to a CSV file
+
+```{r}
+ods csvall file='/home/user/admit.csv';
+title;
+proc print data=data1.admit noobs;
+run;
+ods csvall close;
+```
+
+-   You can use titles, footnotes, labels, and formats to change the
+    appearance of the data.
+
+### SAS Functions
+
+A SAS function is often categorized by the type of manipulation
+performed:
+
+-   truncation
+
+-   character
+
+-   date and time
+
+-   mathematical
+
+-   trigonometric
+
+-   sample statistics
+
+-   arithmetic
+
+-   financial
+
+-   random number
+
+-   state and ZIP code
+
+## Misc String functions
+
+### The Length Function
+
+-   The Length Function returns the number of characters in a string
+
+```{r}
+NewVar = length(string);
+```
+
+-   Example:
+
+```{r}
+length('Smith, John') = 11
+```
+
+### The INDEX Function
+
+-   Recall that the INDEX function returns the position of specific
+    character (or characters) within a string
+
+```{r}
+NewVar = index(string, target);
+```
+
+-   Example
+    -   INDEX('SMITH-JOHN', '-') = 6
+-   Returns ZERO (0) if the target isn’t in the string
+    -   Recall that we previously used this function to mimic the
+        CONTAINS special operator
+
+### The substr function
+
+-   The substr function extracts a portion of a character variable:
+
+```{r}
+NewVar= substr(string, start, <length>);
+```
+
+-   Example:
+    -   substr('PSTAT130 M20', 6) = '130 M20'
+    -   substr('PSTAT130 M20', 6,3) = '130'
+
+### Parse a Text String
+
+-   How can we turn 'Smith, John' into 'John Smith'?
+    -   Find the location of the comma
+    -   Last Name = text before the comma
+    -   First Name = text after the comma
+
+### Examples
+
+| All together:
+
+```{r}
+DATA mail_labels;
+input name $25.;
+name_len = length(name);
+comma_pos = index(name,',');
+last_name = substr(name,1,comma_pos-1);
+first_name = substr(name,comma_pos+2,name_len-comma_pos-1);
+
+datalines;
+Smith, John
+Johnson, Davy
+Quincy, Elizabeth
+;
+run;
+
+proc print;
+run;
+```
+
+### The Scan Function
+
+-   Parses a character string into a set of "words" using a delimiter.
+
+```{r}
+NewVar=SCAN(string,n, <delimiters>);
+```
+
+-   Example:
+    -   Scan('Smith, John', 1) = 'Smith'
+    -   Scan('Smith, John', 2) = 'John'
+
+| When it is used:
+
+-   The default delimiters include
+
+    -   blank . \< ( + \| & ! $\$$ \* ) ; $\neg$ - / , % and the cent
+        symbol
+
+-   Delimiters before the first “word” have no effect
+
+-   Any character or set of characters can serve as delimiters
+
+-   Two or more contiguous delimiters are treated as a single delimiter
+
+-   A missing value is returned if there are fewer than $n$ words in the
+    string
+
+-   If $n$ is negative, SCAN returns the “word” in the string starting
+    from the end (of the string)
+
+### Concatenation Operator
+
+-   Use the \| \| operator to "concatenate" or joint two strings
+    together
+
+-   Examples
+
+    -   'John' \| \| 'Smith' = 'JohnSmith'
+    -   'John' \| \| ' ' \| \| 'Smith' = 'John Smith'
+
+### A better mailing label program example
+
+```{r}
+DATA mail_labels2;
+input name $25.;
+last_name = scan(name,1);
+first_name = scan(name,2);
+datalines;
+Smith, John
+Johnson, Davy
+Quincy, Elizabeth
+;
+run;
+proc print;
+run;
+```
+
+## Numeric Truncation Functions
+
+-   Selected functions that truncate numeric values include
+    -   `Round` function
+    -   `CEIL` function
+    -   `FLOOR` function
+    -   `INT` function
+
+### Round Function
+
+-   The ROUND function performs a traditional Round Up/Round Down
+    operation:
+
+```{r}
+NewVar = Round(argument, <round-off-unit>);
+```
+
+-   Examples:
+
+```{r}
+data truncate;
+  NewVar1=round(12.12); # becomes 12
+  NewVar2=round(42.65,.1); # becomes 42.7
+  NewVar3=round(6.478,.01); # 6.48
+  NewVar4=round(96.47,10); # 100
+run;
+```
+
+### Ceil Function
+
+-   Performs a Round up operator
+
+```{r}
+NewVar = Ceil(argument);
+```
+
+-   Note: Ceil(4) = 4
+
+### Floor Function
+
+-   The Floor function performs a Round Down operation only
+
+```{r}
+Newvar = Floor(argument);
+```
+
+### Int Function
+
+-   The `int` function removes any decimals from a number
+
+```{r}
+NewVar = int(argument);
+```
+
+-   Examples:
+
+    -   `int(3.2)` = 3
+    -   `int(-4.8)` = -4
+
+-   For positive numbers, `int = floor`
+
+-   For negative numbers, `int = ceil`
+
+# Lecture 11 output statements
+
+## Default Output
+
+-   By default, SAS writes a data record to the output data set when it
+    reaches the RUN statement at the end of the DATA step.
+
+```{r}
+data forecast;
+  set data2.growth;
+  <additional SAS statement>;
+run; 
+```
+
+| Once the data has been written, SAS returns to the top of the data step for the next iteration of the step.
+
+## The Output Statement
+
+-   If you use an OUTPUT statement in the DATA step
+    -   SAS writes a record immediately
+    -   SAS DOES NOT write automatically at the end of the DATA step
+-   With an OUTPUT statement, you can
+    -   Create multiple records from one observation
+    -   Write to multiple output data sets
+    -   Combine information from multiple observations into a single
+        record (when combined with RETAIN statement)
+
+| General form:
+
+```{r}
+output <sas-data-set-1....SAS-data-set-n>;
+```
+
+| output is optionally followed by a list of data sets.
+| 
+| If no data sets are specified in the output statement, SAS writes the record to all of the output data sets.
+| 
+| If specified SAS will only write the data record to the specified data sets.
+
+### Create Multiple Obs. Example
+
+Take each patient’s current weight and forecast forward for the next
+five years
+
+-   Assume 5% weight gain per year
+
+-   Example: John Jones currently weighs 175 lbs. We project that he
+    will weigh 5% more each year:
+
+-   Use the OUTPUT statement to write forecasted weight to the output
+    data set for each of the next five years
+
+### Write to Multiple SAS Data Sets
+
+-   How can we use the `data1.admit` data set to create three separate
+    output data sets?
+
+-   Patients with Low activity level
+
+-   Patients with Moderate activity level
+
+-   Patients with High activity level
+
+## Data Statement
+
+| General form
+
+```{r}
+data <data-set-name-1> ... <data-set-name-n>;
+```
+
+| data-set-name-1 is the name of the first data set being created by this data step
+| 
+| data-set-name-n is the name of the $n$-th data set being created by this data step.
+| 
+| This allows us to create multiple data sets
+
+## Retain Statement
+
+-   By default, SAS sets the values of all variables to be missing at
+    the start of each iteration of the `data` step
+
+-   Use the `retain` statement to keep the value of a calculated
+    variable available for use in the next iteration.
+
+-   General form:
+
+```{r}
+retain variable-1 <. . . variable-n>;
+```
+
+| The retain statement instructs SAS to keep the value of a calculated variable or variables available for use in the next iteration.
+| 
+| If there area no variables specified in the written statement, SAS will retain the values of all the calculated variables.
+
+## First.By-Variable & Last.By-Variable
+
+-   When a SORTED data set is read into DATA step using the SET and BY
+    statements
+    -   Two variables are created that can be used to identify the First
+        record in the BY group and the Last record in the BY group.
+    -   These variables are only available for the duration of the DATA
+        step.
+
+| First in, last out variables.
+
+-   General Form
+
+```{r}
+First.BY-variable
+Last.BY-variable
+```
+
+### One Record from Multiple Obs
+
+-   Can use the `retain` and `output` statement, and First./Last.
+    variables, to combine information from multiple data records, and
+    write only one "summary" record.
+
+## Create a Running Total
+
+-   There are a few methods for creating a running total
+
+-   Create a running total (`SaleRT`) for the variable `SaleAmt` located
+    in `data2.daysales`
+
+    -   First, create a data set named `SaleTotal1`
+        -   Use the addition (+) operator
+    -   Next, create a data set named `SaleTotal2`
+        -   Use the `sum()` function
+
+| Running Total example 1:
+
+```{r}
+data SaleTotal1;
+  set data2.daysales;
+  if _n_=1 then SaleRT = 0;
+  SaleRT = SaleRT + SaleAmt;
+  retain;
+run;
+```
+
+| Ex 2:
+
+```{r}
+data SaleTotal2;
+  set data2.daysales;
+  SaleRT = sum(SaleRT,SaleAmt);
+  retain;
+run;
+```
+
+| Here we are using the retain statement to keep the value of our calculated variable `SaleRT` for the next iteration.
+| 
+
+## The Sum Statement
+
+-   The Sum statement (General Form)
+
+```{r}
+Variable + Expression;
+```
+
+-   Creates the variable on the left side of the plus sign, if it does
+    not already exist
+
+-   Initializes the variable to zero before the first iteration of the
+    DATA step
+
+-   Adds the value of the expression to the variable at execution
+
+-   Automatically retains the variable
+
+-   Ignores missing values
+
+| Running Total Example
+
+```{r}
+data SaleTotal3;
+  set data2.daysales;
+  SaleRT+SaleAmt;
+run;
+```
+
+| SaleRT is accumulating variable
+
+## Accumulate a Total for BY Groups
+
+-   We can accumulate a total for each group of values.
+
+Note: The input data set must be pre-sorted on the BY variable(s).
+
+1.  Set the Accumulator Variable to zero at the start of each BY group.
+
+2.  Increment the accumulating variable with a sum statement.
+
+3.  Output only the last observation of each BY group.
+
+| **Accumulated Totals example**
+
+```{r}
+proc sort data=data2.regsals out=divsort;
+  by Div;
+run;
+data divsalaries;
+  set divsort;
+  by Div;
+  if First.Div then DivSal=0;
+  DivSal+Salary;
+  if Last.Div;
+  keep Div DivSal;
+run;
+```
+
+## More First./Last. Variables
+
+-   What if we are now interested in grouping by region as well as
+    division?
+
+-   We can create multiple First./Last. variables by specifying multiple
+    BY-variables in our DATA step.
+
+Ex:
+
+```{r}
+proc sort data=data2.regsals out=regsort;
+  by Region Div;
+run;
+data regtotal;
+  set regsort;
+  by Region Div;
+run;
+```
+
+## Control Variable Output
+
+-   In the DATA step:
+    -   By default, SAS writes all the variables from the input data
+        set(s) to every output data set.
+    -   The DROP and KEEP statements can be used to control which
+        variables are written to every output data sets.
+
+## Drop and Keep Statements
+
+| The drop and keep statements excludes the variables in those drop and keep statements during the process SAS writes the PDV to the output data set.
+| 
+| So the raw data set or input data set $\to$ PDV then $\stackrel{\text{Drop and Keep Statements}}{\to}$ Output SAS data set
+| 
+| Using the Drop and Keep options for the data sets intercepts variables before the raw data file or input data set is written into the PDV
+| 
+| so,
+| input data / raw data file $\stackrel{\text{Drop= and Keep= data set optoins in "read" statement}}{\to}$ PDV $\stackrel{\text{Drop and keep statements OR Dro and keep= data set options associated with an output data set}}{\to}$ Output SAS data set.
+| 
+
+### Control Variable Input and Output
+
+```{r}
+data army(keep=Code Airport);
+  set data2.military(drop=City State Country);
+  if Type eq 'Army' then output;
+run;
+```
+
+### Control Which Obs. are Read
+
+-   The OBS= data set option specifies the last observation to be read
+    from the input data set
+
+-   General Form:
+
+```{r}
+SAS-data-set(OBS=n)
+```
+
+-   Example:
+
+```{r}
+data army;
+  set data2.military(obs=25);
+  if Type eq 'Army' then output;
+run;
+```
+
+-   The `FIRSTOBs=` data set option allows you to skip records at the
+    top of the input file
+
+-   General form:
+
+```{r}
+sas-data-set(firstobs=n)
+```
+
+-   Example (starts reading at $11^{th}$ record):
+
+```{r}
+data military;
+  set data2.military(firstobs=11 obs=25);
+  if Type eq 'Army' then output;
+run;
+```
+
+# Lecture 12 Do loops and reading data files
+
+## Do loops
+
+| There are four kinds of do loops:
+
+-   Do-end
+    -   Executes statements as a unit, usually a part of if-then/else
+        statements.
+-   Iterative Do
+    -   Executes a group of statements repetitively based on the value
+        of an index variable
+-   Do While
+    -   Executes a group of statements as long a sthe specified
+        condition remains true. The condition s checked before each
+        iteration of the loop
+-   Do until
+    -   Executes a group of statements repetitively until the specified
+        condition is true.The condition is checked **after** each
+        iteration of the loop
+
+### Do-end
+
+-   For one executable statement, the if-then statement does not require
+    do-end statement
+
+-   For more than one executable statements, we need do-end to execute
+    thet statements as a bulk unit
+
+### Iterative Do
+
+-   Repeats group of statements a fixed number of times
+
+-   Helps to perform repetitive calculations
+
+Ex:
+
+On January 1 of each year (2021-2023), \$5,000 is invested in an
+account. Determine the value of the account after three years based on a
+constant annual interest rate of 7.5 percent.
+
+```{r}
+data invest;
+  do Year=2021 to 2023;
+    Capital+5000;
+    Capital+(Capital*.075);
+  end;
+run;
+```
+
+output:
+
+```{r}
+Year   Capital
+2024   17364.61
+```
+
+| Ex:
+| 
+| Display the value of the account at the end of each year:
+
+```{r}
+data invest;
+  do Year=2021 to 2023;
+    Capital+5000;
+    Capital+(Capital*.075);
+    output;
+  end;
+run;
+```
+
+output:
+
+```{r}
+Year   Capital
+2021   5375.00
+2022   11153.13
+2023   17364.61
+```
+
+Ex:
+
+-   Create a program that shows, step by step
+    -   The summation of 1 to 10
+    -   The calculation of 10!
+
+```{r}
+data iterate;
+  Summation = 0;
+  Factorial = 1;
+  n = 10;
+  do i = 1 to n;
+    Summation = Summation + i;
+    Factorial = Factorial * i;
+    output;
+  end;
+run;
+```
+
+#### Forecasting Ex
+
+| In our last lecture, we created a data set containing weight projections for individuals.
+| 
+| Let’s look at a similar problem.
+| Use the growth data set in the data2 folder
+| Forecast the number of employees forward for the next three years, assuming an annual increase of 10%
+| Compare the old method vs. the new method
+
+```{r}
+data forecast;
+  set data2.growth(rename=(NumEmps=NewTotal));
+  Increase = .1;
+  Year=1;
+  NewTotal=NewTotal*(1+Increase);
+  output;
+  Year=2;
+  NewTotal=NewTotal*(1+Increase);
+  output;
+  Year=3;
+  NewTotal=NewTotal*(1+Increase);
+  output;
+run;
+
+*New way to do it:;
+
+data forecast;
+  set data2.growth(rename=(NumEmps=NewTotal));
+  Increase = .1;
+  do Year=1 to 3;
+    NewTotal=NewTotal*(1+Increase);
+    output;
+  end;
+run;
+```
+
+#### More on the Iterative Do Statement
+
+-   The index var can start or stop at any numer
+
+```{r}
+do i=5 to 20;
+  <SAS-statments>
+end;
+```
+
+-   The index var can iterate in multiple using the by optoin
+
+```{r}
+data odd;
+  do i = 1 to 100 by 2;
+    output;
+  end;
+run;
+```
+
+-   Index var can take on user-defined lists
+
+```{r}
+do day= 'mon', 'tue', 'wed', 'thur', 'fri';
+  output
+end;
+```
+
+-   How many times will each do loop execute?
+
+```{r}
+do Month = 'Jan',' Feb', 'Mar';
+  *3 times;
+
+di Fib = 1,2,3,5,8,13,21;
+  *7 times;
+
+do j = BeginDate to Today() by 7;
+  *Unknown. The number of iterations depend on the value of BeginDate and Today();
+
+do k= Test1-Test50;
+  *1 time. A single value of k is determined by subracting Test50 from Test1;
+```
+
+| A dash symbol will not create a range but the keyword `to` will
+
+### Do-While and Do-Until loop
+
+-   A do-while loop executes a group of statements repetitively as long
+    as the specified condition remains true.
+    -   The condition is checked **BEFORE** each iteration
+-   A do-until loop executes a group of statements repetitively as long
+    as the specified condition remains true.
+    -   The condition is checked **AFTER** each iteration
+
+**Ex1:**
+
+| Determine the number of years it would take for an account to exceed $\$1,000,000$ if $\$5,000$ is invested annually at 7.5
+
+percent interest.
+
+```{r}
+DATA invest;
+  do while(Capital<1000000);
+    Year+1;
+    Capital+5000;
+    Capital+(Capital*.075);
+  end;
+run
+```
+
+output:
+
+```{r}
+Capital       Year
+1047355.91     38
+```
+
+**Ex2:**
+
+| Determine the return of the account again. Stop the loop if 25 years is reached or more than \$250,000 is accumulated
+
+```{r}
+data invest;
+  do Year=1 to 25 until(Capital > 250000);
+     Capital + 5000;
+     Capital+(Capital*0.075);
+  end;
+run;
+```
+
+output:
+
+```{r}
+Year        Capital       
+21          255594.86     
+```
+
+## More about the Data Step
+
+![dataRead.png](../../imgs/dataRead.png)
+
+### Create a custom report
+
+| We can use the data step to create customer reports
+
+-   use a `put` statement with the `data _null_` statement to write
+    output in any specified format
+-   `Data _null_` begins a data step but does not create a data set
+-   It writes output to a specified file using the `put` statement
+-   The `put` statement controls the exact location and format info in
+    the output file
+
+#### `Datta _Null_` Program and output
+
+Example:
+
+```{r}
+data _null_;
+  set data1.admit;
+  if Sex = 'M' then Salutation = 'Mr.'; Else Salutation = 'Ms.';
+  file '/home/user/admitreport.doc' PRINT;
+  title;
+  put @5 'Dear ' Salutation ' ' Name ':' //
+      @5 'Your weight at admission was ' Weight 3. ' pounds.' /
+      @5 'Your height at admission was ' Height 2. ' inches.' //
+      @10 'Thank you for your ' fee dollar8.2 ' payment!';
+  put _page_;
+run;
+```
+
+Output:
+
+```{r}
+    Dear Mr. Murray, W :
+  
+    Your weight at admission was 168 pounds.
+    Your height at admission was 72 inches.
+    
+          Thank you for your $85.20 payment!
+```
+
+| Note that each forward slash is a forward return, so each slash moves the line pointer by one.
+| 
+| The `_page_` is used to make the page break
+| 
+| Each variable is put in between the strings with their format followed after
+
+## input Modifiers and options
+
+### Colon Modifier
+
+| Used to read values only as far as the next delimiter
+|   \* Allows use of informat with list input to handle non-standard data values (i.e., values that do not match the format)
+| 
+| 
+
+-   by default list input char value is 8 (with no blank spaces)
+
+-   The ':' tells SAS to read in a value until it reaches a space:
+
+```{r}
+data students;
+input Name : $20. Gender : $6. Age 2.;
+datalines;
+Elizabeth female 23
+Jonathan male 22
+Zack male 19
+;
+run;
+```
+
+| We see that `Elizabeth` is longer than 8 characters, if we specify `$20.` it will allow SAS to read in up to char in length but without a colon modifier it will read in 20 characters **(including blank spaces)**
+
+### Infile Statement options
+
++----------------------------------------------+------------------+
+| Problem                                      | Option           |
++==============================================+==================+
+| Non-blank delimiters                         | D                |
+|                                              | L                |
+|                                              | M='delimiter(s)' |
++----------------------------------------------+------------------+
+| Missing data at end of row                   | Missover         |
++----------------------------------------------+------------------+
+| Missing data represented by consecutive      | DSD              |
+| delimiters                                   |                  |
+|                                              |                  |
+| **and/or**                                   |                  |
+|                                              |                  |
+| Embedded delimiters where values are         |                  |
+| surrounded by double quotes                  |                  |
++----------------------------------------------+------------------+
+
+### Using Other Delimiters (DLM)
+
+-   by default we use spaces as delimiters but many other programs use
+    commas or tabs
+
+| We can use the DLM= option to specify a delmiter
+| - The delimiter can be any character
+
+Ex:
+
+```{r}
+data new;
+    infile 'students.txt' dlm=',';
+    input Name $ Age Gender $;
+run;
+```
+
+reads in:
+
+```{r}
+Mary,21,Female
+John,22,Male
+David,18,Male
+```
+
+#### Missing data at the end of the row
+
+| **By default** when there is missing data at the end of the row
+
+1.  SAS loads the next record to finish the observation
+
+2.  A note is written to the log
+
+3.  SAS loads a new record at the top of the DATA step and continues
+    processing
+
+![MissingDataRow.png](../../imgs/MissingDataRow.png)
+
+| From the program we see are reading in four variables, we see that a few observations are missing
+| 
+| When we print the data set we get this output:
+
+![MissingDatapt2.png](../../imgs/MissingDatapt2.png)
+
+| We see that the cargo cap from the first obs was assigned ID from the second line of data since cargo cap was missing
+| - Once the second line of data from the input was used to complete the first obs record in the data set it was discarded!
+| 
+| The third line was read from the third observation
+
+### Missover option, solution to missing values
+
+| Missover option tells SAS it should not read from the next line if there are any missing values
+
+```{r}
+data airplanes3;
+  infile 'airdata2.txt' dlm=',' missover;
+  input ID $
+  InService : date9.
+  PassCap CargoCap;
+run;
+```
+
+Output:
+
+```{r}
+          In   Pass   Carg
+ID    Service   Cap    Cap
+50001   10627   132     .
+50002   10907   152   540
+50003   11617   90    530
+50004   12088   172     .
+50005   12228   170   510
+50006   12772   180   520
+```
+
+| The missing cargo values are now correctly assigned
+
+### The DSD option
+
+| DSD option:
+| - Sets the default delimiter to a comma
+| - treats consecutive delimiters as missing values
+
+```{r}
+5 0 0 0 1, 4feb1989 ,, 5 3 0
+```
+
+| - Enables SAS to read values with embedded delimiters if the value is surrounded by double quotes
+| 
+| Another example, **Mixed Record Types**
+| - what if not all records have the same format?
+
+![RecordsNoSameFormat.png](../../imgs/RecordsNoSameFormat.png)
+
+#### The Trailing \@ modifier
+
+| Tells SAS to hold the input buffer line for further processing
+| 
+| Ex:
+
+```{r}
+data sales;
+  infile '/home/user/sales.dat';
+  input SalesID $ Location $ @;
+    if location='USA' then
+      input SaleDate : mmddyy10.
+          Amount;
+    else if Location='EUR' then
+      input SaleDate : date9.
+          Amount : commax8.;
+Run;
+```
+
+| We use an input statement to read in SALESID and Location before we specify the trailing \@ modifier before we end the statement.
+| - This allows us to use if-then else-if statements to determine based on the location, how to appropriately to continue with the input statement
+
+#### Multiple Obs per line
+
+![MultObsPerline.png](../../imgs/MultObsPerline.png)
+
+| We know SAS will only read one obs for each line of raw data, we need a sol.
+
+#### The Double Trailing \@ modifier
+
+```{r}
+data work.retire;
+  length EmpID $ 6.;
+  infile 'raw-data-file';
+  input EmpID $ Contrib @@;
+run;
+```
+
+| Must be put before ending the input statement
+| 
+| The \@\@ instructs SAS to hold the raw data record in the input buffer until it reads past the end of the line
+
++----------------+----------------------------------------------------+
+| Option         | Effect                                             |
++================+====================================================+
+| Trailing \@    | Holds raw data record until                        |
+|                |                                                    |
+| **input**      | 1)  an input statement with no trailing \@         |
+| var-1... \@;   |                                                    |
+|                | 2)  the bottom of the data step                    |
++----------------+----------------------------------------------------+
+| Double         | Holds the data record in the input buffer until    |
+| trailing \@    | SAS reads past the end of the line                 |
+|                |                                                    |
+| **input**      |                                                    |
+| var-1... \@\@; |                                                    |
++----------------+----------------------------------------------------+
+
+## SAS Variable Lists
+
+-   Numbered range lists
+    -   Allows you to refer to the a set variables that all start with
+        the same var name and end with a number
+    -   ex: `input Salesman $ Week1 Week2 Week3 Week4 . . . Week52;`
+        -   A numbered range list refers to all the weeks as follows:
+        -   You can also input as such: `input Salesman $ Week1-Week52;`
+
+```{r}
+proc print;
+  var Week1-Week52;
+run;
+```
+
+-   Name range lists
+    -   Allows you to refer to a series of variables that appear in
+        consecutive order in the data set
+    -   Ex: `input Salesman $ Mon Tues Wed Fri Sat Sun Region;`
+    -   A name range list refers to all the days:
+        -   Ex: `input Salesman $ Mon--Sun;`
+
+```{r}
+proc print;
+  var Mon--Sun;
+run;
+```
+
+```         
+- Note: We can also specify the word numeric or character to select the specified type in the list: Salesman-Numeric-Region only selects numeric and Salesman-Character-Region only selects character. 
+```
+
+-   Name prefix lists
+    -   Some SAS functions and statements allows you to refer to all var
+        that begin with the specified char string
+    -   Ex: `sum(of SALES:)`
+        -   This calculates the sum of all var that begin with `SALES`,
+            such as `SALES_JAN, SALES_FEB,` and `SALES_MAR`.
+-   Special SAS name lists include:
+    -   `_NuMERIC_`
+        -   Specifies all numeric var that are already defined in the
+            current data step
+    -   `_CHARACTER_`
+        -   Specifies all char var that are already defined in...
+            $\downarrow$ \_ `_ALL_`
+        -   Specifies all var that ... $\downarrow$
+
+## Data Conversion
+
+| You may want to convert data type into another
+| 
+| Done by:
+
+-   Implicitly by allowing SAS System do it for you
+
+-   Explicitly with these functions:
+
+    -   `input` char-to-num conversion
+    -   `pu` num-to-char conversion
+
+### Auto char-to-num conversion
+
+Example:
+
+-   The data2.salary2 data set also contains a character variable
+    `GrossPay.` Now use this data set to compute a 10 percent bonus for
+    each employee.
+
+-   What will happen when the character values of `GrossPay` are used in
+    an arithmetic expression?
+
+```{r}
+data bonuses;
+  set data2.salary1;
+  Bonus=.10*GrossPay;
+run;
+```
+
+| The bonus values are calculated correctly
+| - this is because SAS automatically converts the char value to a num value when the char value is used in a num context such as:
+
+-   Assignment to a numeric variable
+
+-   An arithmetic operation
+
+-   Logical comparison with a numeric value
+
+-   A function that takes numeric arguments
+
+| This is not always successful
+| Ex:
+| When the char var has non-numeric char like: '30,000' as opposed to: 30000
+| The result would show `bonus` to be all missing num values: `.`
+
+### The Input Function (char to num)
+
+| Uses an informat to convert a char string into a numeric
+
+```{r}
+NumVar = input(source, informat);
+```
+
+Ex:
+
+```{r}
+data conversion;
+    CVar1='3200';
+    CVar2='32,000';
+    CVar3='03may2008';
+    CVar4='050308';
+    NVar1=input(CVar1,5.);
+    NVar2=input(CVar2,comma6.);
+    NVar3=input(CVar3,date9.);
+    NVar4=input(CVar4,mmddyy6.);
+run;
+```
+
+Output:
+
+```{r}
+Obs 	CVar1 	CVar2 	 CVar3 	    CVar4 	NVar1 	NVar2 	NVar3 	NVar4
+1 	  3200 	 32,000 	03may2008 	050308 	3200 	  32000 	17655 	17655
+```
+
+| We can use this to explicitly convert char to num during arithmetic or calculations
+
+```{r}
+data bonuses;
+  set data2.salary12;
+  Bonus=.10*input(GrossPay, comma6.);
+run;
+```
+
+### Automatic Numeric-to-Char
+
+| SAS automatically converts num to char when the num is used in a char context, such as:
+
+-   assignment to a char var
+
+-   a concat operation
+
+-   a functio that accepts char argumets
+
+For explicit:
+
+### The PUT fuction
+
+| Uses a SAS format to covert a num into a char string:
+
+```{r}
+CharVar = put(source, format);
+```
+
+| Ex:
+| - Birth = 12862
+| - Birthdate = put(Birth, mmddyy8.) = "03/20/95"
+| 
+
+## Input vs. Put Functions
+
+| These are Not the same as the input and put statements:
+
++----------------------------+-----------------------------------------+
+| Functions                  | Statements                              |
++============================+=========================================+
+| -   The `input` function   | -   The `input` statement controls how  |
+|     converts char into num |     data is **read** into a data step   |
+|     data                   |                                         |
++----------------------------+-----------------------------------------+
+| -   The `put` function     | -   The `put` statement controls how    |
+|     converts num to char   |     data is **written** out of a data   |
+|     data                   |     step                                |
++----------------------------+-----------------------------------------+

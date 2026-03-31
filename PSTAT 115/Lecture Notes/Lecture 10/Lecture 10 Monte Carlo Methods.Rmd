@@ -1,0 +1,189 @@
+---
+title: "Lecture 10 Monte Carlo Methods PSTAT 115"
+author: "Felix Ngo"
+date: "2026-02-09"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Midterm Topics to be Comfortable with
+
+-   Likelihood
+
+    -   Identify proportionality constants that can be excluded
+
+-   Data Generating Process
+
+-   Sufficient Statistics
+
+-   Bias, Variance, Mean Squared Error
+
+-   Mixture Model
+
+    -   What are they telling us? They are good at telling us about sub populations
+
+-   Conjugate Prior
+
+    -   Pseudo-counts interpretations of conjugate priors
+
+-   Improper Priors
+
+    -   Example we did: A uniform distribution from 0 to infinity. Similar to an indicator function
+    -   Improper means that the prior distribution doesn't integrate to one.
+
+-   Posterior Predictive Distribution
+
+-   Frequentist Review Material
+
+## The Posterior Predictive Distribution (or prior)
+
+$$
+p(\tilde{y} | y_1, \ldots, y_n) = \int p(\tilde{y} | \theta) \overbrace{p(\theta|y_1, \ldots, y_n)}^{p(\theta)} d \theta
+$$
+
+| The posterior pred dist describes our uncertainty about a new obs after seeing $n$ obs
+| 
+| We want a new distribution over the new data based on the old data.
+| 
+| It incorporates uncertainty due to the sampling in a model $p(\tilde{y} | \theta)$ and our posterior uncertainty about the data generating parameter $p(\theta | y_1, \ldots, y_n)$.
+| 
+| Our prior belief based on the data, we are going to weight all the possible data on that. Thus we account for all possible $\theta$ s
+| 
+| We have a better measurement for our instrument if we have a better range of values to look for. Allows us to look with more specificity. We use our prior belief to know where to look for. If you've seen data, use it. If you don't you can rely on your prior distribution
+| 
+
+## Posterior Predictive Density
+
+| $\theta$ = population. A numeric characteristic of our sampling model. Our Data Generating process; how has this data come into the world.
+| $\downarrow$
+| $p(y|\theta)$ = Probability, describing some event given the data. The Sampling distribution.
+| $\downarrow$
+| $y_1,\ldots, y_n$ = data
+| $\downarrow$
+| $p(\theta| y)$ = if we have the data we can use Bayes to complete the loop and make inference. We can update our beliefs about $\theta$
+| $\downarrow$
+| $\theta$
+| 
+| $\downarrow \ p(\tilde{y} | \theta)$ = the data generating process for the new data should be the same as our original $\theta$ population. The distribution for our sampling should be the same as the distribution of our new data
+| $\tilde{y}$ = Our new data.
+| 
+| We are going to weight each $\theta$ to account for all the $\theta$s
+| 
+| So we are going to integrate out **all** of the $\theta$s and bypass the step to our $\theta$ entirely and to the new data:
+| $\theta$ = population.
+| $\downarrow$
+| $p(y|\theta)$ = Probability, describing some event given the data. The Sampling distribution.
+| $\downarrow$
+| $y_1,\ldots, y_n$ = data
+| $\downarrow \ p(\tilde{y} | y_1, \ldots, y_n)$
+| $\tilde{y}$
+| 
+
+## Summary
+
+| Bayesian Credible regions
+| - Posterior Probability that the value falls in the interval/region
+| - Still Strive for well-calibrated intervals (our predictions matches reality)
+| - HPV and intervals will be the same for unimodal distributions, but HPV will be shorter for all other
+| 
+| Non-informative prior distributions
+| - used to combat the idea that Bayes is all in your head. Use the deafult prior, the most general priors in the world; the reference prior. Used to choose the most objective priors. Assume we don't have any prior information we have no idea, we are aliens
+| - Where we find improper priors where even if they don't integrate to one they still imply proper posteriors
+| 
+| Posterior Predictive Distributions
+| - Estimated distribution for new data that incorporates our uncertainty about the parameters.
+| 
+
+# Lecture 10 Monte Carlo Methods
+
+| The entire job of Bayesians is just taking integrals.
+
+## Posterior Inference For Arbitrary Functions
+
+| Assume $Y\sim Bin(n, \theta)$ We are interested in the log odds:
+
+$$
+\gamma = \log \mathrm{odds} (\theta) = \log \left(\frac{\theta}{1-\theta} \right)
+$$
+
+| This shows up in logistic regression
+| 
+| We use a Beta prior, so that the posterior distribution for $\theta$ is also a Beta distribution. Our conjugate prior (our classic beta binomial model)
+| 
+| How do we estimate the posterior dist for the log odds?
+| 
+| We've been doing: instead of getting one interval we are getting an entire distribution
+| 
+| We know
+| $p(\theta | y) \sim Beta(  , \ )$
+| 
+| We want:
+| $p(\gamma | y) = ???$
+| 
+| **How:**
+| Method of transformations
+| 
+| 1. Find the inverse, $\theta = g^{-1}(\gamma) = \frac{e^\gamma}{1 + e^{\gamma}}$ (inverse of log odds, called softmax) Already there's implicit assumption of invertibility.
+| 
+| 2. Compute $\frac{dg^{-1}(\gamma)}{d\gamma}$
+| 
+| 3. Find $p_\gamma (\gamma | y_1, \ldots, y_n) = \overbrace{\big | \frac{d g^{-1} (\gamma)}{d \gamma} \big |}^{\text{ Correction Factor (Jacobian)}} \times \overbrace{p_\theta (g^{-1} (\gamma) | y_1, \ldots, y_n)}^{=\theta}$
+| 
+| We are warping the space in our transformation, so we correct it by using the correction factor (Jacobian). We make sure that all the numbers match up.
+| 
+| I have $p(\theta | y)$
+| I want $p(\gamma | y)$
+| 
+| But we don't need to use the method of transformations if we're computing expected values!
+| 
+| For any $\gamma = g(\theta)$ We have
+
+$$
+E[g(\theta) \ y] = \int g(\theta) p(\theta | y) d\theta
+$$
+
+-   $E[\gamma | y] = \int \log \left(\frac{\theta}{1-\theta} \right) p(\theta | y) d\theta$
+
+-   If we want to know what $\theta$ is in some region: $Pr(\theta \in R | y) = E[ \mathbf{I}_{\theta \in R} | y]$
+
+    -   $E[\mathbf{I}_{\theta \in R} | y] = 1 \cdot P(\theta \in R | y) + 0 \cdot P(\theta \not \in R | y)$
+
+-   Var$(\theta | y) = E[\theta - E[\theta |y])^2 | y]$
+
+    -   Variance is just an expectation \| Law of the Unconscious Statistician: $\int g(\theta) p_\theta (\theta | y_1, \ldots, y_n) d\theta \ = \ \int \gamma p_\gamma (\gamma | y_1, \ldots, y_n) d\gamma$ \| So $E_\gamma [\gamma | y] = E[g(\theta) | y]$
+
+## Monte Carlo Method for Computing Integrals
+
+| Homage to proabilistic roots to gambling
+| 
+| Take a multitude of simulations and record all the times the scenario of interest occurs and take the average of that many times over the total number of simulations
+| 
+| 
+| We
+
+-   $\bar{\theta} = \sum_{s=1}^S \theta^{(s)} / S \to E[\theta | y_1, \ldots, y_n]$
+
+    -   If we take that $\theta$ from our distribution and sum and then divide by the total number of trials. $\theta^{(s)}$ is the random sample from $p(\theta |y)$ e.g., `rbeta()`
+    -   Law of Large Numbers
+
+-   $\sum_{s=1}^S (\theta^{(s)} - \bar{\theta})^2 / (S - 1) \to Var[\theta | y_1, \ldots, y_n]$
+
+-   \#$(\theta^{(s)} \le c) / S \to \overbrace{Pr(\theta \le c | y_1, \ldots, y_n)}^{\text{CDF evaluated at a particular quantity}}$
+
+    -   what percentage of $\theta$s are less than c. Add up the number of successes divide by a number of trials
+
+-   If we are interested in the $\alpha$-percentile of $\{\theta^{(1)} , \ldots, \theta^{(S)} \} \to \theta_\alpha$ (Quantiles)
+
+    -   Sample $\theta^{(s)}$ many samples
+    -   Sort them
+    -   Take the $\alpha^{th}$ value of the $\theta^{(S)}$
+    -   Monte Carlo method to simulate`qbeta()`
+    -   Almost an empirical way.
+
+| We're never actually integrating anything.
+| 

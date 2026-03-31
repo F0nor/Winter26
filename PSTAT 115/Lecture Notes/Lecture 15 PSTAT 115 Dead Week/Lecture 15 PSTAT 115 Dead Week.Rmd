@@ -1,0 +1,25 @@
+---
+title: "Lecture 15 PSTAT 115"
+author: "Felix Ngo"
+date: "2026-03-09"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

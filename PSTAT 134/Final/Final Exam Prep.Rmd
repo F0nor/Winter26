@@ -1,0 +1,273 @@
+---
+title: "Final Exam Prep"
+author: "Felix Ngo"
+date: "2026-03-14"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Material Since Midterm
+
+## 9 - Mathematical Programming, Part 1
+
+- Define an optimization problem by specifying the objective function, decision variables, and constraints.
+  - The objective function is the function we want to minimize or maximize, the decision variables are input variables that are being changed to fit an optimized solution, and the constraints are the limitations put on the decision variables in order to fit with our reality or specific needs.
+  
+- Example: $\mathcal{L}_p$-regression as generalization for linear regression.
+  - Generalizing ordinary linear regression (from OLS $\mathcal{L}_2 \to \mathcal{L}_p$)
+  - Instead of $\min_\beta \| y - X \beta \|_2$ we will have $\min_\beta \| y - X \beta \|_p$
+  - Instead of minimizing squared errors, we are minimizing absolute errors, higher power errors, any $p$-norm of the residuals
+  
+- What characterizes linear programming problems?
+  - A linear programming problem is characterized by optimizing a set of linear equality or inequality constraints subject to the decision variables
+
+- What is the feasible region of a linear programming problem?
+  - The feasible region of a linear programming problem is the set of solutions that both satisfy constraints put under the decision variables.
+
+- Where is the optimal solution of a linear programming problem located?
+  - The optimal solution of a linear programming problem is located at the corner or vertex of the feasible region.
+  
+- What causes a linear programming problem to have no solution? multiple solutions? unbounded solution?
+  - When a linear programming problem has no solution it is called infeasible, and happens when no points satisfy all the constraints
+  - When it has multiple solutions, it occurs when multiple points in the feasible region produce the same optimal objective value, typically when the objective function is parallel to the boundary of the feasible region.
+  - The unbounded solution occurs when the feasible solutions can become arbitrarily large in value and can happen when there are no constraints to bound the solutions. The constraints do not bound the objective function
+
+
+## 10 - Mathematical Programming, Part 2
+
+- Formulating linear programming problems.
+  - Standard form of linear programming problem: 
+    
+    $$
+    \begin{aligned}
+    \text{maximize the value of } \quad c^\top \mathbf{x}
+    \\
+    \text{among all vectors } \mathbf{x} \in \mathbb{R}^n \text{ satisfying } \quad A \mathbf{x} \le \mathbf{b}
+    \end{aligned}
+    $$
+
+- Converting a linear programming problem into standard form.
+  - To convert a linear programming problem into standard form
+    - construct matrix $A$ such that the coefficients to $x_1$ and $x_2$ are with their respective columns and the constraints are with their respective rows.
+    - For non-negativity, having rows that resemble a negative identity matrix works since: $\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} \le \begin{bmatrix} 0 \\ 0 \end{bmatrix}$ where $x_1 \to -x_1 \le 0 \to x_1 \ge 0$
+
+- PCA as an optimization problem.
+  - For centered data matrix $X \in \mathbb{R}^{n \times p}$
+    - The first PC loading vector can be obtained by solving
+    
+    $$
+    \begin{aligned}
+    &\max_{v_1} v_1^\top X^\top X v_1
+    \\
+    &\text{subject to } v_1^\top v_1 = 1 \quad \text{(length constraint)}
+    \end{aligned}
+    $$
+    - The constraint gives us the maximum length of $v$, and $v$ is rotating the data matrix.
+    - The $k$th PC loading vector:
+    
+    $$
+    \begin{aligned}
+    \max_{v_k} &v_k^\top X^\top X v_k
+    \\
+    \text{subject to } v_k^\top v_k& =1 \quad \text{(length constraint)}
+    \\
+    v_j^\top v_k &= 0, j=1,\ldots,k-1 \quad \text{(orthogonality constraint)}
+    \end{aligned}
+    $$
+    
+- Definition of a convex function
+  - The definition of a convex function is written as:
+  - $g(x) \ge g(a) + g'(a) (x-a)$
+  - Where, 
+    - $g(x)$ is the actual function of $x$, and is the height of the convex function of $x$
+    - $g(a)$ is the function value at $a$, the tangent line/plane at $a$
+    - $\nabla g(a)$ or $g'(a)$ is the gradient vector of $a$ which points at the steepest increase of the function
+    - $x-a$ is the vector pointing from $a$ to $x$, it is the displacement or distance vector in our input space
+    - $\nabla g(a) (x-a)$ is the dot prod between the gradient and the displacement vector. Measure show much the function is expected to chaneg along the direction from $a$ to $x$
+    - $g(a) + \nabla g(a) (x-a)$ "If I know the slope at $a$, how high would I estimate for $x$?"
+    - A differentiable function is convex if the function always lies above its tangent line (or tangent plane).
+
+- Taylor’s expansion of a univariate and multivariate function
+  - The Taylor's expansion estimates the location of a function locally using its derivatives
+  - The Taylor's expansion of a univariate function is: $g(x) \approx  g(a) + g'(a) (x-a)$
+  - The Taylor's expansion of a multivariate function $f : D \to \mathbb{R}$ is: $f(y) \approx f(x) + \nabla f(x)^\top (y-x), \quad \forall x,y \in D$
+
+- Descent direction in univariate and multivariate setting
+  - For the descent direction, if the univariate convex function's derivative $g'(x) > 0$ then moving left decreases the function. If $g'(x) < 0$ then moving right decreases the function
+  - For multivariate convex function, we look at $\nabla f(x)^\top d$ and if $\nabla f(x)^\top d < 0$ then moving in direction of $d$ then the function value decreases. $-\nabla f(x)$ is the steepest decreases.
+  
+- Descent direction and directional derivative
+  - The descent direction is when the derivative is negative, and the directional derivative measures the rate of change of a function in a given direction $d$.
+  
+## 11 - Mathematical Programming, Part 3
+
+- Constrained optimization problems.
+  - Constrained optimization problems, attempt to maximize or minimize an equation subject to a constraint.
+  - Ols, median regression, and Ols w/ lasso constraint can be written as constrained optimization problems
+
+- Direct substitution to solve equality-constrained optimization problems.
+  - simply solve for variable in the constraints and direct substitute into the problem with the constraints
+  
+- Method of Lagrange multipliers to solve equality-constrained optimization problems.
+  - form: $f(x) + \lambda(g(x))$ where the standard form $g(x) = 0$
+  - note, for multiple constraints: $f(x) + \lambda(g(x)) + \theta(h(x)) + \ldots$ all constraints written in standard form
+  
+- Converting inequality constraints to equality constraints using slack variables.
+  - To convert inequality constraints to equality constraints, using the slack variable $t^2$ is useful to ensuring non-negativity
+    - if $g(x) \le 0$ then, we can write $g(x) + t^2 = 0$ for $t \in \mathbb{R}$. Then use the method of Lagrangian multipliers
+
+## 12 - Optimizing Stock Portfolio Allocation Part 1
+
+- Stock prices to (log) returns.
+  - Performing the log transformation on the returns/change in stock price: $R_t = \frac{P_t}{p_{t-1}} -1$ makes it easier to work with when the returns ($R_t$) are small: $\log(1 + R_t) = \log(\frac{P_t}{P_{t-1}} - 1) = \log(P_t) - \log(P_{t-1}) \approx R_t$
+
+- Markowitz portfolio optimization problem and minimum variance portfolio (MVP).
+  - The portfolio optimization problem and The minimum variance portfolio is: $\min w\top \Sigma w$ subject to $\mathbf{1}^\top w = 1$
+  - The goal is to achieve the lowest possible variance in our stock portfolio while ensuring we are investing all of our capital in our assets.
+
+- Concept of hedging and short selling.
+  - Short selling, we are selling an asset we don't own with the intent of buying it later at a lower price
+    - profit increases when asset decreases in value
+    - if $w_A <0$ we are shorting asset $A$
+    - if $w_A > 1$ then we are leveraging (borrowing money to buy more than your capital allows)
+  - In hedging, we are reducing risk in a portfolio by taking positions that offset potential losses
+    - owning asset $A$ and shorting $B$ reduces exposure to market risk
+    - using derivatives such as options or futures to offset risk.
+    - protects against adverse movements
+
+- Efficient frontier of portfolios and solution to MVP.
+  - Efficient frontier of portfolios are the set of portfolios that offer maximum return for a given level of risk
+    - Portfolios under the frontier are sub-optimal as they offer higher risk with the same return
+    - Portfolios on the frontier are optimal for maximum amount of return for the least amount of risk possible
+  - The solution to MVP can be analytically solved through math and is the portfolio at the leftmost of the frontier as it is the portfolio that has the least amount of risk. All other portfolios above the frontier offer higher return but with more risk.
+  
+- What parameters are required to solve the MVP problem? How do we estimate these parameters from data?
+  - The parameters required to solve the MVP problem are the variances, or covariance: $\Sigma$. The weights $w$ are user specified and variable. The expected returns $\mu$ are not needed for the MVP problem but are used for the efficient frontier. 
+  - We estimate these parameters from the data using historical returns ad the sample covariance matrix or regularized estimators.
+  - The $\Sigma$, covariance matrix, is estimated using the sample covariance matrix in the covariance estimator methods we went over in later lectures:
+    - Ledoit-Wolf estimator
+    - Sample covariance matrix (just using it by itself)
+    - Condition Number Regularization 
+  
+## 13 - Optimizing Stock Portfolio Allocation Part 2
+
+- What factors do/don’t we consider in the Markowitz portfolio optimization problem we discussed in class?
+  - We did not consider:
+    - transaction investment costs
+    - time evolution, re-estimation of $\Sigma$ and selecting $w$ over multiple time periods
+    - Estimation error for $\Sigma$ and expected returs
+    - shorting requires borrowing money
+  - We considered:
+    - The relationship between risk and expected returns
+    - Optimizing asset allocation with weights distributed between two stock assets
+    - The covariance structure, or how correlation/variance of assets directly affects optimal weights
+
+- Why is backtesting important for evaluating portfolio performance?
+  - Backtesting is important for evaluating portfolio performance since we are working with previous recent data to inform our furture estimations, which allows us to update and evolve our information as time progresses and changes in the market occurs. 
+  
+- Sharpe ratio and its use for evaluating portfolio performance.
+  - The Sharpe ratio is the proportion of the expected excess return (expected return of our portfolio - the expected risk-free return) to the volatility or variance. It is used to evaluate the portfolio's amount of return compared to the risk it takes on. It is useful to see how optimal the combination of the return and standard deviation for return and risk. Measures excess return per unit of risk
+  - $\frac{E[R_p - R_f]}{\sigma_p}$
+
+- What is the problem with using the sample covariance matrix for portfolio optimization?
+  - The problem with using the sample covariance matrix for portfolio optimization, is that very small eigenvalues in the sample covariance matrix will lead to highly unstable variance in modeling. 
+  - Since the sample covariance matrix is computed with real data, it may be too noisy to use if the asset returns are highly correlated.
+  
+## 14 - Covariance Estimation
+
+SVD 
+  - Factors a matrix $X$ into $U\Sigma V^\top$ 
+  - Used to analyze covariance structure, or to stabilize it, e.g., remove small singular values
+  - Does not estimate $\Sigma$
+  
+PCA 
+  - Reduces dimensionality by projecting onto top of eigenvectors of $\Sigma$
+  - computes the eigenvectors of the sample covariance matrix
+  - is built on $\Sigma$, but doesn't give a new covarianc estimate
+
+Ridge Regression
+  - stabilizes the regression by adding a penalty to $X^\top X$ 
+  - $X^\top X$ is proportional to the sample covariance of predictors
+  - Does not estimate $\Sigma$
+
+- Why is covariance estimation important for portfolio optimization? bioinformatics? neuroscience?
+  - For example in portfolio optimization, finding an accurate covariance matrix is necessary for determining portfolio risks, how diversification reduces risk, and how to optimize asset allocation. Portfolio variance: $\sigma^2_p = w^\top \Sigma w$
+  - For bioinformatics, we are interested in finding the relevance and correlation between gene networks, the relationships between gene expressions. It is important for identifying gene networks, detecting correlations between genes, and building models of biological pathways
+  - As for neuroscience, the covariance matrix is useful for identifying related groups of neurons that fire together, and to model interactions between brain regions
+
+- What goals do other covariance estimation methods have beyond the sample covariance matrix?
+  - Other covariance estimation methods seek to improve numerical stability by ensuring matrices are non-singular as in Condition Number Regularization and Ridge Regression. In Ledoit-Wolf estimator, the method seeks to reduce variance by introducing bias or improve conditioning of eigenvalues by preventing very small eigenvalues or extremely large eigenvalues which is also done in Condition Number Regularization
+  
+- What is the Ledoit-Wolfe shrinkage estimator? How does it work?
+  - The Ledoit-Wolfe Shrinkage Estimator is: $\hat{\Sigma} = \alpha I + (1 - \alpha) \mathbf{S}$ where $\alpha$ is our user specified input and $\mathbf{S}$ is our sample covariance.
+  - The estimator pulls our sample variance closer to one by specifying $\alpha \in [0,1]$ where the closer $\alpha$ is to $1$ the further away we are relying on the data and pushing towards the assumption of the parameters being independent and having equal variance. The opposite is true as the closer to $0$ we are, the more we rely on the data. This allows us to balance out very small and large eigenvalues by drawing them closer to $1$ and thus preventing $\Sigma^{-1}$ from blowing up; we are increasing small eigenvalues and decreasing large eigenvalues.
+
+- Can you explain bias-variance tradeoff with Ledoit-Wolfe estimator?
+  - The Ledoit-Wolfe Estimator is lowering the variance by adding in some bias towards the assumption that our parameters are independent and have equal variance. The higher $\alpha$ is the more bias we are adding, as $\mathbf{S}$ will have less and less influence while we move closer to $\hat{\Sigma} = I$
+
+- What is the condition number of a matrix? Why is it important for covariance estimation?
+  - The condition number of a matrix is the proportion of the maximum singular value and the minimum singular value.
+  - It is important for covariance estimation since covariance matrices are always symmetric and positive semidefinite so its singular values are also eigenvalues, so we are measuring the proportion of the max eigenvalue and the min eigenvalue. If we have very tiny eigenvalues, it will blow up the condition number or go to infinity which indicates that matrix is nearly or is singular. But, we can bound the condition number to a maximum value and thus also limit the size of the minimum eigenvalue while keeping it proportional to the maximum eigenvalue and keep our covariance matrix non-singular.
+  
+- How do eigenvalue spectrums change with different covariance estimation methods? Why does this matter for portfolio optimization?
+  - Eigenvalue spectrums change with different covariance estimation methods, as in Ledoit-Wolf estimator, the eigenvalues are shrunk towards the target since $\alpha \in [0,1]$ so the spectrum has a more uniform range. It prevents extremely small eigenvalues that would make the matrix singular
+  - The Condition Number Regularization sets a lower bound on the smallest eigenvalue based on the largest eigenvalue, so the spectrum is a lot more wider as the larger eigenvalues are less constrained while smaller eigenvalues are prevented
+  - In Ridge Regression we are only adding diagonal values to the eigenvalues to ensure the smaller eigenvalues will not blow up our $\Sigma^{-1}$ while the larger eigenvalues are mildly affected. So the weights of the directions are not as balanced as Ledoit-Wolf but not as extreme as Condition Number Regularization.
+  - This matters in portfolio $w\top \Sigma w$ since smaller eigenvalues will lead to unstable variance as $\Sigma^{-1}$ blows up, so Ledoit-Wolf estimator stabilizes in all directions and prevents extreme overweighing while Condition Number Regularization bounds the lower portfolio weights and avoids numerical instability which still allows high variance directions.
+
+## Lab 5: Optimization with CVXPY
+
+- Defining various optimization problems.
+
+- Using CVXPY to solve them
+
+## Lab 6: Gradient Descent
+
+- How do you determine a descent direction?
+
+- How do you determine the step size?
+
+- When does analytic step size work well? When does it not work well?
+
+- What is the update formula for gradient descent?
+
+- What are some common stopping criteria for gradient descent?
+
+## Lab 7: Multivariable Differentiation
+
+- Gradient of multivariate function
+  
+- Multivariate Minimum Variance Portfolio
+
+$$
+\begin{aligned}
+\text{minimize}_{\mathbf{w} \in \mathbb{R}^s} \quad \mathbf{w}^\top \Sigma \mathbf{w}
+\\
+\text{subject to} \quad \mathbf{1}^\top \mathbf{w} = 1
+\end{aligned}
+$$
+
+| Using the Lagrangian multipliers:
+
+$$
+\begin{aligned}
+\mathbf{w}^\top \Sigma \mathbf{w} + \lambda(\mathbf{1}^\top \mathbf{w} - 1) & \Rightarrow \mathbf{w} = -\frac{\lambda}{2} \Sigma^{-1} \mathbf{1}^\top
+\\
+\frac{\partial}{\partial \mathbf{w}} &= 2 \Sigma \mathbf{w} + \lambda \mathbf{1}^\top =0
+\\
+\frac{\partial}{\partial \lambda}&= \mathbf{1}^\top \mathbf{w} - 1 =0 \Rightarrow \lambda = -\frac{2}{\mathbf{1}^\top \Sigma^{-1} \mathbf{1}^\top}
+\\
+\downarrow
+\\
+2\Sigma \mathbf{w} - \frac{2}{\mathbf{1}^\top \Sigma^{-1} \mathbf{1}^\top} \mathbf{1}^\top &= 0
+\\
+\mathbf{w} &= (\mathbf{1}^\top \Sigma^{-1} \mathbf{1}^\top)^{-1} \Sigma^{-1} \mathbf{1}^\top
+\end{aligned}
+$$
+
+- Derivative respect to a vector

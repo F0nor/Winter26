@@ -1,0 +1,147 @@
+---
+title: "Lecture 9 PSTAT 134 Midterm review"
+author: "Felix Ngo"
+date: "2026-02-05"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# What is Data Science?
+
+| - Explain the google Ads case study. What is the goal for Google
+|         - The goal was to find the optimal amount of money to direct to a platform to maximize their investment
+| - Contrast roi vs cpr
+|         - roi is the return on investment or the value/cost, encodes efficiency and value and aligns with the goal. But it can be skewed and have extreme outliers
+|         - cpr is cost per return (CPR error = mobile cpr - desktop cpr), differences can be large due to differing size and spending in campaigns. It does not capture value.  
+|         - It was suggested to use roi since cpr wasn't good enough
+| - what is being changed and what test is being used (hypothesis testing)
+|         - The multiplier which adjusts mobile bids for advertisers to pay to take their space to advertise on mobile platforms is what is being changed
+| - What is the result?
+|         - ROI needed to be transformed by a log transformation to stabilize variance and make errors symmetric. log(1+ROI) handles zero correctly. The ROI made it easier to detect the improvement the post experiment showed in revenue in mobile vs desktop platform advertising.
+| - What are the key takeways for data science?
+|         - The choice of feature can drastically change how we detect changes caused by experiment
+|         - Feature engineering is not cosmetic and affects inference
+| 
+
+## Implication of Data as Distributions
+
+| Main idea: Data is one set of observations from the underlying distribution
+|
+| If you have the data that belogns to a distribution then you can resample and get the same variability from sampling without other variability
+
+# Histograms and Resampling
+
+| - Given a dataset draw an ECDF 
+| - Explain the relationship between ECDF and a simple bootstrap procedure
+|           - If you have an ECDF then you know what kind of data bootstrap dataset you will get
+| - Explain how a plug in estimator leads to a sample statistic
+|           - plugin principle
+| - Explain the bootstrap procedure as a simplification of inverse transform sampling
+|           - When you sample at random from a uniform distribution 0 to 1. You compute the inverse of the CDF and you get a point which serves as the distribution. The inverse mapping as a process of sampling from the distribution.
+|           - If you plug in an ECDF of a normal into inverse transform sampling it will produce a normal distribution.
+|           - If you plug in an empirical distribution you will get, on average, the histogram will look like the empirical data. 
+
+# Permutation and Bootstrap Procedures
+
+| - How are bootstrap intervals different than confidence intervals? How do you construct them?
+|           - The interval will tell us how uncertain our procedure is
+|           -  Bootstrap intervals Gives a good estimate of the uncertainty
+|           - Useful since bootstrap is purely empirical, it is taken from the original data
+| - Can you explain the variability of the second PCA components in this figure? The bootstrap estimates have a few outliers in the box plots
+|           - The Principal components uncertainty are better explained with bootstrap
+| - What are some 
+|           - 
+| - Verizon data example, not an ideal setting where you can apply hypothesis testing with Gaussian distribution. With permutation test, we lump into one group 
+
+# Linear Algebra for Data Science
+
+## Linear Algebra for Data Science Part 1
+
+| - Matrix manipulation (how two matrices interact) and factorization is Important for modeling and computation
+| - What is rank factorization?
+| - Various views on matrix multiplication $C = AB$: i.e., which parts of $A$ and $B$ are needed to compute which part of $C$
+| - Pay more attention to how or what is being implemented (the techniques)
+| - What is the maximum rank of a matrix in terms of its dimensions?
+| - What is the relationship between PCs and iegen vectors of the covariance matrix?
+| - Express the heatmap visualization as an expression involving multiplication of matrix components 
+
+## Linear Algebra for Data Science Part 2
+
+| - Linear systems: relationships between solutions
+| - Vector norms and equivalence of norms
+| - Gram matrix are all possible inner products of a set of vectors. 
+|           - properties: the gram matrix has the same rank as the matrix component
+|           - Singularity, whether or not its invertible follows from its data matrix
+| - Definitions of SVD and eigendecomposition and their relationships to each other
+|           - We are finding subspaces that best represent the data. When we use those subspaces, we need more elements or data to represent the data well.
+|           - If we try to generate a similar face to the training data full of faces it will generalize well, but not as well to other faces that are dissimilar or poorly with images that are not faces
+| - Why eignenfaces and NMF can be representation learning techniques
+|           - each player is unique in their coefficient only since they are all living in the same subspace, or represented by the same basis vector. 
+
+## Linear Algebra for Data Science Part 3
+
+| - Four fundamental subspaces and their relationships to solutions of linear solutions
+| - which part of the SVD correspond to which subspaces
+| - pseudo inverse gives the minimum norm least squares solution
+| - Explain the relationship between the rank of a matrix and the maximum number of latent factors in a matrix factorization.
+
+
+# Movie Recommender System
+
+| Main idea: The movie recommender system can be formulated as a matrix factorization problem. Can be thought of a least squares problem if we fix a factor
+|
+| Regularization is crucial to allow more complex models (more latent factors) without overfitting
+
+## Movie Recommender System Part 1
+
+| - Explain the latent factor model for movie recommendation
+| - Explain the matrix factorization of the ratings matrix
+| - Explain the idea behind alternating least squares (ALS) for optimizing the user and movie factor matrices
+
+
+## Movie Rec System Part 2
+
+| - Explain why one might want to use regularization in the matrix factorization model
+| - How does regularization affect the choice of the number of latent factors $K$ that can be used?
+| - Explain how the gradients for the user and movie factor matrices rae computed
+| - How can you use $U$ and $V$ for other tasks beyond predicting ratings?
+|               - Having U and V as separate matrices was useful for tasks such as clustering groups of users. We can cluster groups of users into segments and we can decide how many segments we want to divide our user base into. Another example: t-shirt sizes for consumers, how many segments do we want, how many t-shirt sizes for our consumers should we want?
+| - What can you say about degrees of freedom in the regularized model?
+|               - When we do ridge regularization, we are calculating our effective degrees of freedom. It limits the number of parameters we should take. If ridge reg goes to zero then we have no degrees of freedom. Doesn't depend on the size of our coefficient vector. Decides what coefficient values can our vector take on. 
+|               - we calculate in assignment 3
+| - How can you deal with fitted rating being outside of the valid range (e.g., $1$ to $5$ stars)?
+|               - We can use methods such as applying non linear transformation $h(x)$ element wise or apply a max function.
+|
+| 
+
+# Lecture 9
+
+| Case 1: $m< n$
+| $0 < \text{rank} (A) \le$
+| 
+| Case 1.1: $r = m$
+| Case 1.2: $r < m$
+|
+| Case 2: $m>n$ 
+| $0 < \text{rank}(A) < n$
+| 
+| case 2.1: $r = n$
+| case 2.2: $r<n$
+|
+| Case 3: $m= n$
+|
+| Case 3.1: $r = m = n$
+| Case 3.2: $r < m = n$
+
+
+
+
+
+
+
+
+
+

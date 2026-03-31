@@ -1,0 +1,151 @@
+---
+title: "Lecture 14 PSTAT 134 Covariance Estimation"
+author: "Felix Ngo"
+date: "2026-03-05"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Lecture 14 PSTAT 134 Covariance Estimation
+
+| Structural connectivity (the white matter of our brain)
+| - just knowing information about this isn't enough to map the entirety of its connection to the rest of the brain's activity
+|
+| - Can we get a map of all the brain regions?
+
+## Covariance Matrix
+
+* Covariance matrix is defined as
+
+$$
+\Sigma=E(\boldsymbol{X}-\boldsymbol{\mu})(\boldsymbol{X}-\boldsymbol{\mu})^{\prime}=\left(\sigma_{i j}\right),
+$$
+
+* Sample covariance matrix is
+
+$$
+\mathbf{S}=\frac{1}{n} \sum_{i=1}^{n}\left(\boldsymbol{X}_{i}-\overline{\boldsymbol{X}}\right)\left(\boldsymbol{X}_{i}-\overline{\boldsymbol{X}}\right)^{\prime},
+$$
+
+* Other types of covariance estimates
+
+### Covariance Matrices in Practice
+
+* Stocks: $p=4300+$ companies and 20 days per month  
+    Relationship between stocks (volatility structure)
+
+* Genomics: $p\approx 20000$ genes and 100s of subjects  
+    Co-expression of genes (gene relevance network)
+
+Shows protein-protein interaction network. Source: https://doi.org/10.1038/npjschz.2016.12
+
+* Neuroimaging: $p=90000$ voxels (or hundreds of aggregated ROIs) and thousands of time points  
+    Functional connectivity network
+
+Source: https://doi.org/10.1073/pnas.1912034117
+
+* Ecology: $p=23$ environmental variables and $n=12$ locations  
+    Community abundance (Warton 2008)
+    
+**Data are often high dimensional**
+
+### Other Covariance Matrix Uses
+
+* Markowitz Portfolio Problem (encodes market volatility)
+* Regression (OLS)  
+
+$$
+\widehat{\beta}_{\text {OLS}}=\left(\boldsymbol{X}^{\prime} \boldsymbol{X}\right)^{-1} \boldsymbol{X}^{\prime} \boldsymbol{Y}
+$$
+
+* Canonical Correlation Analysis (CCA): associations among two sets of variables ([examples](https://stats.idre.ucla.edu/r/dae/canonical-correlation-analysis/))
+* Input to clustering algorithm
+* Inverse of $\Sigma$ often needed but doesn't exist in high dimensional setting
+
+| If we have two sets of data, can we find how those sets of data are correlated? 
+| - often used in scientific disciplines
+
+### Visualize volatility structure
+
+* Heatmap visualization of covariance and correlation
+
+```{python, eval=FALSE}
+#| code-fold: true
+import yfinance as yf
+import pandas as pd
+
+store = pd.HDFStore('data/yfinance-data-store.h5')
+
+if 'rawdata' in store:
+    rawdata = store['rawdata']
+    print('Data loaded from store')
+else:
+    print('Downloading data from Yahoo Finance')
+    print('set auto_adjust=False to get adjusted closing price as separate column')
+    rawdata = yf.download(dowjones_components, start="2000-01-01", end="2025-11-01", auto_adjust=True)
+    store['rawdata'] = rawdata
+
+logret = store['logret'].dropna()
+```
+
+![CorrelationHeatMap.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/CorrelationHeatMap.png)
+
+* Reordering variables group similar stocks together
+
+![StockHeatmap.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/StockHeatmap.png)
+
+| During 2020:
+
+![COVID19StockHeatmap.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/COVID19StockHeatmap.png)
+
+### Mathematical Properties
+
+* Matrix $\Sigma$ is symmetric
+* All eigenvalues are nonnegative
+* Nonnegative definite
+* If singular, dimensionality can be reduced (assuming enough data is used)
+
+
+* Eigenvector regularization (sparse PCA, SVD, etc)
+* Ledoit-Wolf Estimator (Ledoit and Wolf, 2004)
+
+  $$
+  \widehat{\mathbf{\Sigma}}=\alpha I+(1-\alpha) \mathbf{S}
+  $$
+  
+  - if we set $\alpha = 0$ then our $\hat{\Sigma}$ will be $\mathbf{S}$
+  - if we set $\alpha =1$ the our $\hat{\Sigma}$ will be Identity matrix
+  - if we have $\alpha \in [0,1]$ then we will make our eigenvalues smaller and thus stabilize our covariance matrix
+  
+* Condition number regularization (Won et al., 2009)
+  
+  $$
+  \begin{array}{ll}
+  \operatorname{maximize} & l(\Sigma) \\
+  \text { subject to } & \operatorname{cond}(\Sigma) \leq \kappa_{\max },
+  \end{array}
+  $$  
+  
+  - This one maximizes the log likelihood of the Gaussian
+  - constrains to our condition number smaller than our $\kappa_{\max}$
+  - cond($\Sigma$) = $\frac{\lambda_{\text{max}}}{\lambda_{\text{min}}}$ If the covariance matrix is singular, then the denominator is small or close to zero so the cond($\Sigma$) will be large
+  - If $\Sigma$ is singular than at least one eigenvalue is zero
+  where $l(\Sigma)$ is the Gaussian Likelihood
+  
+- Ridge regression: $\min_\beta \|Y - X\beta\|^2 +\gamma\|\beta\|_2^2$
+  
+  $$
+  \widehat{\beta}_{\text {Ridge}}=\left(X^{\prime} X + \gamma I\right)^{-1} X^{\prime} Y
+  $$
+
+
+| The Ledoit-wolf is higher in eigenvalue 
+| We are making the covariance matrix nonsingular
+
+
+

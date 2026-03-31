@@ -1,0 +1,773 @@
+---
+title: "Lecture 5 PSTAT 134 Linear Algebra for Data Science"
+author: "Felix Ngo"
+date: "2026-01-16"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Linear Algebra for Data Science
+
+| - Data often come in tabular form
+| - linear algebra provides tools to manipulate and analyze such data efficiently
+| - many data analysis and solutions can be expressed using linear algebra
+| - software libraries optimize matrix operations for performance and for maintenance 
+|         - NVIDIA CUDA has cuBLAS for GPU-accelerated linear algebra
+|         - Intel MKL optimizes linear algebra on Intel CPUs
+|          Google XLA for optimizing linear algebra computations in TensorFlow
+| - Understanding linear algebra is essential for effective data science.
+
+## Single Factor Representation of Data
+
+- Recall the IQ model for student test scores: i.e., $\hat{x}_i = q_iv$
+          - Where student $i's$ test scores $\mathbf{x}_i$ is $\mathbf{v}$ scaled by $q_i$
+
+- Matrix form: for $n$ students, $\mathbf{q} = (q_i \ldots q_n)'$
+
+$$
+\mathbf{X} \stackrel{?}{=} \mathbf{qv}^\top = \begin{pmatrix}
+q_1 \\ \vdots \\ q_n
+\end{pmatrix} (v_1 \ldots v_5)
+$$
+
+- If $\mathbf{X} \approx \mathbf{qv}^\top$, then single factor model is approximately correct.
+
+## Multiple Factor Representation
+
+- Extend to multiple factors
+          - Vector $\mathbf{q}$ becomes matrix $\mathbf{Q}$ of size $n \times k$
+          - Vector $\mathbf{v}$ becomes matrix $\mathbf{V}$ of size $n \times k$
+          
+$$
+\mathbf{X} \stackrel{?}{=} \mathbf{QV}^\top
+$$
+
+| $\bullet$ What is the maximum $k$ possible?
+| $\bullet$ If maximum $k$ is used, is the approx exact?
+
+
+## Rank -$k$ approximation of test scores data
+
+![Rank-kApprox](C:/Classes/25-26/Winter26/PSTAT 134/imgs/Rank-k_Approx.png)
+
+| Since the data set was 5 dimensional, Rank-5 approximation is exact and we can describe why in linear algebra
+| We can split the matrix $\mathbf{X}$ into 2 matrices
+
+$$
+\mathbf{Q}\mathbf{V}^\top
+$$
+
+| $\mathbf{Q}$ is representing the individuals ($n \times p$)
+| $\mathbf{V}$ is representing the tests
+
+## Matrix Factorization as Representation Learning
+
+| If data matrix $\mathbf{X}$ has $n$ samples and $p$ features,
+| - PCA: $\mathbf{X} = Q_V\mathbf{V}^\top$, where $\mathbf{V}$ has orthonormal columns
+| - ICA: $\mathbf{X} = Q_{W}\mathbf{W}^\top$, where $\mathbf{W}$ has "independent" columns 
+| - NMF: $\mathbf{X} = Q_Y\mathbf{Y}^\top$, where $Q_Y$ and $\mathbf{Y}$ are non-negative matrices
+|
+| Bases $\mathbf{V,W}$ and $\mathbf{Y}$, are calculated by imposing different characteristics.
+|
+| Each can be viewed as representation learning method
+|
+| Choice of method depends on data characteristics and analysis data
+
+
+## Representation Learning in Data Science
+
+| PCA rotates the data to compute transformed features
+| - $\mathbf{V}$ is orthonormal and rotates the data
+|
+| Other non-linear methods: t-SNE and UMAP
+|
+| Similar goals: find lower-dim subspace representation of high-dim data
+| This is the first step. Then linear algebra concepts tie it all together
+| 
+| Linear algebra is fundamental for understanding and implementing these techniques
+|
+| Bases, dimensions, subspaces, etc., are key concepts/terminology in linear algebra
+|
+| Motivates review of linear algebra for data science applications
+|
+
+## Linear Algebra Def
+
+| **Subspace**
+| A subspace of $\mathbb{R}^n$ is a nonempty subset $\emptyset \ne \mathbf{V} \subseteq \mathbf{R}^n$ that satisfies
+|         a. for every $\mathbf{v,w} \in \mathbf{V}$, the sum $\mathbf{v + w} \in \mathbf{V}$, and 
+|         b. for every $\mathbf{v \in V}$ and every $c \in \mathbb{R}$, the scalar product $c\mathbf{v \in V}$
+|
+|
+| **Linear Combination**
+| Let $\mathbf{v_1,\ldots,v_k} \in \mathbf{R}^n$. A sum of th eform
+
+$$
+c_1\mathbf{v_1} + c_2\mathbf{v_2} + \ldots + c_k \mathbf{v_k} = \sum_{i=1}^k c_i\mathbf{v_i},
+$$
+
+| Where the coefficients are any scalars, is known as a linear combination of the vectors.
+|
+| **Span of Vectors**
+| The span of a collection of vectors $\mathbf{v_1, \ldots, v_k} \in \mathbb{R}^n$ is the subset $\mathbf{V} = \text{span}\{\mathbf{v_1, \ldots, v_k} \} \subset \mathbb{R}^n$ consisting of all possible linear combinations for $c_1, \ldots, c_k \in \mathbb{R}$
+|
+| **Linear dependence and independence**
+| The vectors are called linearly dependent if there exist scalars not all zero, s.t
+
+$$
+c_1\mathbf{v_1} + \ldots + c_k \mathbf{v_k} = 0
+$$
+
+| Vectors that are not linearly dep are called linearly independent
+|
+| *Lemma*:
+| Let $\mathbf{v_1, \ldots, v_k}$ be linearly ind. If $\mathbf{v}_{k+1} \not \in \text{span} \{\mathbf{v}_1, \ldots, \mathbf{v}_k\}$, then $\mathbf{v}_1, \ldots, \mathbf{v}_{k+1}$ are also linearly ind.
+|
+| **Basis Vectors**
+| A basis of a subspace $V \subseteq \mathbb{R}^n$ is a finite set of vectors $\mathbf{v}v_1, \ldots, \mathbf{v}_k \in V$ that 
+|           (a) spans $V$, and
+|           (b) is linearly ind
+
+## Application to Data Science
+
+| - Suppose data in some subspace $V$
+| - A suitable basis $\mathbf{v}_1, \ldots, \mathbf{v}_k$ exist for the data in $V$
+| - Then the basis vectors span subspace $V$
+| - Basis vectors provide a coordinate system for the subspace
+|
+| All the data points can be represented by the same set of vectors, only the difference in coefficients differentiates in different data points
+|
+| Note: basis vectors are linearly ind but *need not be orthogonal*
+|
+
+## Examples of Basis Vectors for Representing Data
+
+| - Wavelet basis in signal processing
+| - Fourier basis in frequency analysis
+| - Principal component basis in PCA
+| - Ind component basis in ICA
+| - Non-negative basis in NMF
+| - Each basis has unique properties suited for specific applications
+|
+| Why do these basis vectors matter? How do we choose one set of basis vectors over another? What common characteristics do they share? What are the differences?
+
+## Dimension and Rank
+
+| Thm 1.14 Dimension of a Subspace
+| Suppose the subspace $V \subset \mathbb{R}^n$ has a basis $\mathbf{v}_1, \ldots, \mathbf{v}_k \in V$. **Then every other basis of $V$ has the same number, $k$, of vectors in it.** This number is called the *dimension* of $V$, and written 
+| $\text{dim}V = k$, in particular, $0 < k \le n$
+|
+| If the columns are linearly ind then spanning the subspace $V$ (which we can view as the space where $\theta$ resides) we should have the same number of vectors in the basis.
+|
+| *Lemma*: Number of Vectors in a spanning Set
+| Suppose $\mathbf{v}_1, \ldots, \mathbf{v}_k$ span a subspace $V \subset \mathbb{R}^n$. Then every set of $m > k$ vectors $\mathbf{w}_1, \ldots \mathbf{w}_m \in V$ is linearly dependent
+|
+| *Proposition*: Rank
+| The vectors $\mathbf{v}_1, \ldots, \mathbf{v}_k$ form a basis of a subspace $V \subset \mathbb{R}^n$ iff every $\mathbf{x} \in V$ can be written uniquely as a linear combination of the basis vectors:
+
+$$
+\mathbf{x} = c_1\mathbf{v}_1 + \ldots + c_k\mathbf{v}_k = \sum_{i=1}^kc_i\mathbf{v}_i
+$$
+
+## Gaining Intuition about Dim and Rank
+
+| Suppose my data exist in some subspace $V$
+| - If you collect 100 obs $(m=100)$ but they all live in a 3 dim subspace $(k=3)$, this thm guarantees that at least 97 of those obs are "summarizable" by the others
+| - You don't have 100 unique pieces of info; you have 3 pieces of info repeated and combined in 100 different ways. If we find a good representation a smaller number of basis can better represent it.
+| - This is the theoretical basis for Dimensionality Reduction. If you know your data is confined to a small $k$, you can safely "compress" your $m$ vectors down to $k$ without losing any structural information.
+|
+| **Theorem 1.19**: Summary of Results for $\mathbb{R}^n$
+|
+| a. Every set of more than $n$ vectors in $\mathbb{R}^n$ is linearly dep
+| b. No set of fewer than $n$ vectors spans $\mathbb{R}^n$. We need at least $n$ vectors to span the space.
+| c. A set of $n$ vectors forms a basis iff it spans $\mathbb{R}^n$
+| d. A set of $n$ vectors form a basis iff it is linearly ind
+|
+|
+| **Proposition 1.21**: Dim of Subspaces
+| If $W \subseteq V \subseteq \mathbb{R}^n$ are subspaces, then $0 \le \text{dim} W \le \text{dim} V \le n$. Moreover, $\text{dim} V = \text{W}$ iff $V = W$
+
+## Applying Linear Algebra to Representing Data
+
+| Data matrices can be viewed as collections of vectors in high-dim space
+| 
+| Test scores data: Each students' scores form a vector in $\mathbb{R}^5$
+| 
+| Linear comb of basis vectors can represent data points
+|
+| PCA components serve as orthogonal basis vectors 
+|
+| 5 components span the entire space $\mathbb{R}^5$
+|
+| All rows beyond $5$ can be expressed as linear combinations of 5 basis vectors ( exact representation when using all 5 components). 5 components is enough to span across 5 dimensions.
+| The 5 basis vectors can represent any data point
+|
+|
+| **Image of a Matrix**
+|
+| Let $A = (\mathbf{v}_1 \ldots \mathbf{v}_n)$ be an $m \times n$ matrix, whose columns $\mathbf{v}_1, \ldots , \mathbf{v}_n$ form a set of $n$ vectors in $\mathbb{R}^m$. The subspace spanned by its column vectors is known as the image of $A$ and denoted
+
+$$
+\text{img} A= \text{span} \{\mathbf{v}_1, \ldots, \mathbf{v}_n\} \subset \mathbb{R}^m
+$$
+
+| Alternative names appearing in the literature include col space and range. Equivalently, the image of $A$ can be defined as 
+
+$$
+\text{img}A = \{A\mathbf{x} | \mathbf{x} \in \mathbb{R}^n\} \subset \mathbb{R}^m
+$$
+
+| Multiply $A$ by some vector $\mathbf{x}$ where $\mathbf{x}$ is any vector in $\mathbb{R}^n$
+|
+|
+| **Kernel of a matrix**
+| The kernel, or the null space, of $A$ is denoted by
+
+$$
+\text{ker} A = \{\mathbf{z} \in \mathbb{R}^n | A\mathbf{z} = 0\} \subset \mathbb{R}^n
+$$
+
+| We conclude that a vector $\mathbf{b}$ lies in the image of $A$ iff the linear system $A\mathbf{x} = \mathbf{b}$ has a solution
+|
+|
+| **Rank of a matrix**
+| The rank of a matrix $A$ is the dimension of its image:
+
+$$
+\text{rank} A = \text{dim img} A
+$$
+
+|
+| **Nullity of a Matrix**
+| The nullity of a matrix $A$ is the dimension of its kernel:
+
+$$
+\text{nullity} A = \text{dim ker} A
+$$
+
+|
+| **Rank and Nullity of a Matrix**
+| Let $A$ be an $m \times n$ matrix. Then
+
+$$
+\text{rank} A + \text{nullity} A = n
+$$
+
+
+## Rank Factorization of Matrices
+
+| Ex: Matrix as a Sum of Rank One Matrices
+|
+| $m\times n$ matrix $A$ has $\text{rank} A =1$ iff there are nonzero vectors.
+| so $\mathbf{v} \ne 0$ and $\mathbf{w} \ne 0$ s.t $A = \mathbf{vw}^\top$.
+| More generally we have $\text{rank} A = r > 0$ iff there exist linearly ind vectors $\mathbf{v}_1, \ldots, \mathbf{v}_r \in \mathbb{R}^m, \mathbf{w}_1, \ldots \mathbf{w}_r \in \mathbb{R}^n$ s.t $A$ can be expressed as a sum of $r$ rank one matrices,
+
+$$
+A = \mathbf{v}_1\mathbf{w}_1^\top + \ldots + \mathbf{v}_r\mathbf{w}_r^\top = VW^\top
+$$
+
+| Where the matrices $V = (\mathbf{v}_1 \ldots \mathbf{v}_r) \in \mathcal{M}_{m \times r}, W = (\mathbf{w}_1 \ldots \mathbf{w}_r) \in \mathcal{M}_{n \times r}$ with the indicated columnts both have rank $r$. Moreover, the vectors $\mathbf{v}_1, \ldots, \mathbf{v}_r$ form a basis for $\text{img}A = \text{img}V$
+
+## PCA as a Rank Foactorization of DAta Matrix
+
+| Suppose test scores $\mathbf{X}$ is represented as a sum of rank-one matrices
+
+$$
+\mathbf{X}  = q_1v_1^\top + \ldots + q_r v_r^\top = \sum_{k=1}^r \mathbf{Q}_k\mathbf{V}_k^\top = \mathbf{QV}^\top
+$$
+
+| where, $\mathbf{q}_1, \ldots, \mathbf{q}_r$ are $n$-dim vectors and $\mathbf{v}_1, \ldots, \mathbf{v}_r$ are $p$ dim vectors for $k=1,\ldots, r$. Rank $r$ has a maximum of $\min(n,p) = 5$
+|
+
+## Matrix Multiplication: Elements of $\mathbf{C}$
+
+| Let $\mathbf{C}$ be an $m \times n$ matrix
+| 
+| The $(i,j)$-th element of the matrix product
+| $\mathbf{C} = \mathbf{AB}$ is given by
+
+
+$$
+\begin{array}{c c}
+x_1 & y_1 \\
+x_2 & y_2 \\
+\vdots & \vdots \\
+x_n & y_n \\
+x_1 & y_1
+\end{array}
+\quad
+\Rightarrow
+\quad
+=
+\left|
+\sum x_i y_{i+1}
+-
+\sum y_i x_{i+1}
+\right|
+$$
+
+## Interpretation of Data Representation 1
+
+| Suppose $\mathbf{X} = \mathbf{QV}^\top$ and is a rank factorization of data matrix $\mathbf{X}$
+|
+| - $\mathbf{Q}$ is an $n \times k$ matrix, where $n$- individuals and $k$-latent features
+| - $\mathbf{V}$ is an $p \times k$ matrix, where $p$-variables and $k$-latent features
+|
+| Each row of $\mathbf{Q}$ is one individual in $k$-dimensional latent feature space
+|
+| Mult. by $\mathbf{V}^\top$ transforms an individual to obseved variable space
+|
+| Latent individual features (one person) and basis vectors reconstruct the observed data of the individual
+
+## Interpretation of Data Representation 2
+
+| Suppose $\mathbf{X} = \mathbf{QV}^\top$ and is a rank factorization of data matrix $\mathbf{X}$
+| 
+| $\mathbf{X}_{i\bullet} = \mathbf{Q}_{i\bullet}\mathbf{V}^\top$
+| The V transpose becomes rows and columns in B. B is taking certain factors from V and takes individuals from A and maps it into data space.
+|
+|A row of represent components of basis vectors that contributes to a single variable $j$.
+| Together with all latent individual features in $\mathbf{Q}$ we can reconstruct the observed data of variable $j$
+
+## Interpretation of Data Representation 3
+
+| Contribution of latent variable (we have $k$ of them) or representing $\mathbf{X}$
+|
+| One latent feature (of all individuals) and the corresponding basis vector contribute to all observed data.
+| Together with all latent individual features in $\mathbf{Q}$, we can reconstruct the observed data of variable
+| Add up all of $k$ features and we get the whole matrix $\mathbf{X}$
+|
+| The corresponding basis vectors is in $\mathbf{B}$
+
+
+## PCA Visualizing Latent Feature Contributions
+
+| Adding more components, the contributions becomes lighter and lighter.
+
+
+## NMF Visualizing Latent Feature Contributions
+
+| non-negative matrix factorization
+| The blue values are low values, 
+| IT can only add not subtract, so it starts at 0 and adds more and more.
+
+
+## Covariance Matrix is a Gram Matrix
+
+| The Gram matrix consists of elements that are inner products of vectors $\mathbf{v}_1, \ldots, \mathbf{v}_k \in \mathbb{R}^n$
+
+$$
+G = 
+\begin{pmatrix}
+\langle \mathbf{v}_1, \mathbf{v}_1 \rangle & \langle \mathbf{v}_1, \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_1, \mathbf{v}_k \rangle 
+\\
+\langle \mathbf{v}_2, \mathbf{v}_1 \rangle & \langle \mathbf{v}_2, \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_2, \mathbf{v}_k \rangle
+\\
+\vdots & \vdots & \ddots& \vdots 
+\\
+\langle \mathbf{v}_k, \mathbf{v}_1 \rangle & \langle \mathbf{v}_k, \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_k, \mathbf{v}_k \rangle
+\end{pmatrix}
+$$
+
+| Sample cov matrix $G = \mathbf{X}^\top\mathbf{X}/n$  is a Gram matrix of the column vectors of $\mathbf{X}$ scaled by $1/n$ (assume zero-centered data).
+|
+| We are assuming $\mathbf{X}$ is centered
+
+### Properties of Gram Matrices 
+
+| Span $G$ has eigenvalues $\lambda_2 \ge \lambda_2 \ge \ldots \lambda_k \ge 0$
+|
+| **Theorem 4.12** Positivity  
+|
+| 
+| All eigenvalues are $+$ or $0$ then $G$ is positive semi-definite
+| All eigenvalues are $+$ then $G$ is positive definite iff $\mathbf{v}_1, \ldots \mathbf{v}_k$ are linearly ind
+|
+| **Theorem 4.13:** Rank and Kernel of Gram Matrix
+| 
+| Suppose $A$ is an $n \times k$ matrix. If $K$ is any positive definite $n \times n$ matrix, then the Gram matrix $G = A^TKA$ is a poisitve semidefinite $k \times k$ matrix, and is positive definite iff $rank A = k$. 
+|
+| In general, $\text{ker} G = \text{ker} A$ and hence $\text{rank} G = \text{rank}A$
+|
+| If all column vectors of $X$ are linearly ind (vs dep) then rank $X = p$ (vs rank $X < p$) and Gram matrix $G = X^\top X/n$ is positive definite (vs. positive semidefinite)
+|
+|
+
+### Properties of A and Linear Systems
+
+| Consider a linear system $A\mathbf{x} = \mathbf{b}$ for $\mathbf{b} = \mathbb{R}^p$
+|
+| Suppose $A =\mathbf{X}^\top\mathbf{X}/n$ is a $p \times p$ sample covariance matrix. And $\mathbf{b} =\mathbf{X}^\top y/n$ for response vector $\mathbf{y} \in \mathbb{R}^n$
+| They are going to propagate whether or not you can solve for $\mathbf{x}$. The context of the linear system is very important
+|
+| **Def 3.11: Nonsingular Matrix**
+| Let $A$ be a square $n \times n$ matrix. Then $A$ is said to be nonsingular if its rank is maximal namely $\text{rank} A = n$
+|
+| **Theorem 3.13: Rank of Transpose**
+| Let $A$ be a matrix. Then
+
+$$
+\text{rank} A = \text{rank} A^\top
+$$
+
+| As a consequence $0 \le \text{rank} A \le \min\{m,n\}$
+
+## Equivalent Conditions for Nonsingularity
+|
+| **Theorem 3.12: Equivalent Conditions for Nonsingularity**
+|
+| Let $A$ be a square $n \times n$ matrix. Then the following are equivalent
+|
+| a. $A$ is non singular
+| b. rank $A =n$
+| c. nullity $A = 0$
+| d. img $A = \mathbb{R}^n$
+| e. ker $A =\{0\}$
+|
+| **Theorem 3.17: Sol to Linear Systems**
+|
+| Let $A$ be an $m \times n$ matrix. Then the lienar system $A\mathbf{x} =\mathbf{b}$ for $\mathbf{b} \in \mathbb{R}^m$ is compatible, and so 
+$$
+m \stackrel{m \times n}{
+\begin{pmatrix}
+A
+\end{pmatrix}
+} 
+\stackrel{}{
+\begin{pmatrix}
+X
+\end{pmatrix}
+}
+=
+\stackrel{v_n}{
+\begin{pmatrix}
+b
+\end{pmatrix}
+}
+$$
+
+
+| Let $A$ be an $m \times n$ matrix. Then the linear system $A\mathbf{x} =\mathbf{b}$ for $\mathbf{b} \in \mathbb{R}^m$ is compatible, and so has a solution $\mathbf{x}^* \in \mathbb{R}^n$ iff $\mathbf{b} \in \text{img} A$. Moreover, the general sol to the system is given by $\mathbf{x} =\mathbf{x}^* +\mathbf{z}$ where $\mathbf{z} \in \text{ker} A$ is an arbitrary element of the kernel of the coefficient matrix.
+|
+| **Theorem 3.18 Sol to Linear Systems**
+|
+| A system $A\mathbf{x} =\mathbf{b}$ has either
+|
+| a. exactly one sol, when $\mathbf{b} \in$ img $A$ and nullity of A is 0 
+| b. inf many solutions, when $\mathbf{b} \in$ img $A$ and nullity $A >0$ 
+| c. no sol when $\mathbf{b} \not \in$ img $A$. If $\mathbf{b}$ is not in the column space we don't have a sol
+|
+| Different word for img is column space. 
+
+## Norms and Inner Prod Review
+
+| **Definition 2.34 Norm**
+|
+| Norm on $\mathbb{R}^n$ assigns a nonnegative real number $||\mathbf{v}||$ to each $\mathbf{v} \in \mathbb{R}^n$, subject to the following axioms, valid for every $\mathbf{v}, \mathbf{w} \in \mathbb{R}^n$ and $c \in \mathbb{R}$:
+|
+| i. Positivity $||\mathbf{v}|| \ge 0$, with $||\mathbf{v}|| = 0$ iff $\mathbf{v} = 0$
+| ii. Homogeneity: $||c\mathbf{v}|| = ||c|| \! ||\mathbf{v}||$
+| iii. Triangle inequality $||\mathbf{v} + \mathbf{w}|| \le ||\mathbf{v}|| + ||\mathbf{w}||$
+| 
+| These norms are important for certain occasions
+| The most important thing to know is the equivalence of norms
+|
+| **Theorem 2.36: Equiv of Norms**
+| If one is big, the other is big too.
+| 
+| Let $|| \cdot||_a$ and $||\cdot||_b$ be any two norms on $\mathbb{R}^n$. Then there exist positive constants $0 < r^* \le R^*$ s.t
+
+$$
+r^*||\mathbf{v}||_a \le ||\mathbf{v}||_b \le R^* ||\mathbf{v}||_a \text{ for every }\mathbf{v} \in \mathbb{R}^n
+$$
+
+| If you change $\mathbf{v}$ it will change the other norms, 
+|
+| Review chapters 1-4.
+
+
+# SVD
+
+| SVD is probably the most important matrix factorization in math (subjectively)
+|
+| SVD can hold up where many matrix factorization methods fails
+| Very stable, numerically.
+|
+| $V^*$ is the adjoint matrix (think equivalently to transpose)
+|
+| $\mathbf{X} = \mathbf{U}\Sigma \mathbf{V}^*$
+|
+| The $\Sigma$ needs to match the inner dimensions of the $\mathbf{U}$ matrix and match in the columns for the $\mathbf{V}^*$
+|
+| Both $\mathbf{U}$ and $\mathbf{V}$ are orthonormal.
+|
+|
+
+$$
+\stackrel{(n \times p)}{(X)}
+= \stackrel{(n \times n)}{(U)}
+\stackrel{(n \times p)}{(\Sigma)}
+\stackrel{(p \times p)}{(V)}
+$$
+
+| - We can partition $U$ into $\tilde{U}$ and $\hat{U}_\text{remainder}$ and $\hat{U}^\top$
+|
+| - partition $\hat{\Sigma}$ into $\tilde{\Sigma}$ and $\hat{\Sigma}_{\text{remainder}}$
+|
+| - partition $V^*$ into $\tilde{V}^*$ into $V_{\text{remainder}}$
+|
+| We can split these two into
+| - Economy SVD
+|
+| - Truncated SVD
+|
+| 
+
+## Eigenfaces: SVD
+
+| Each mean-subtracted face is stored as $x_{k_1}, x_{k_2}, \ldots$ in the $X$ matrix. This has the dimensions of $w \times h$ where the width and height are coming from the pixels of the image. 
+|
+| The $\tilde{U}$ has columns that can be considered as eigenfaces. Each column of $\tilde{U}$ is an image.
+|
+
+## Various SVD forms
+
+| ts = test
+| tr = train
+| $X_{tr} = U_{tr} U_{tr}^T$ This is an identity matrix when $X_{tr}$ is itself an orthogonal projector.
+| $U_{tr}^T X_{tr} = W_{tr}^T$ where $W_{tr}^T = U_{tr}^T X_{tr}= \Sigma_{tr} V_{tr}^T$. These are training coordinates
+| $U_{tr}^T X_{ts} = W_{ts}$
+| $X_{ts} \stackrel{?}{=} U_{tr}(U_{tr}^TX_{ts})$
+| We know $U_{tr}$ is orthonormal so multiplying  
+| $U_{tr}$ was trained on many images.
+| The columns of X are images (flattened into a vector), $U$ is the matrix made up of basis images (basis vectors) 
+
+## Eigenfaces: Reconstructing Test Image
+
+| Eigenfaces, when given test image of a dog will give the best it can to generate a dog to match it as it is blurry since its basis vectors are using faces and is adding and asubtracting faces to get a dog. It won't get there all the way and won't do as well of a job with faces.
+|
+| The data determines the basis functions in $U$
+
+
+## Non-Negative Matrix Factorization
+
+| Images are non negative values, and so we can analyze non negative images with NMF. It computes
+|
+
+$$
+\underset{W,H}{\min} ||X - WH|| _F \\
+\text{subject to } W \ge 0, H \ge 0
+$$
+
+| It tries to minimize the norm, the difference X and W times H. 
+|
+| Where $W$ is $p \times r$ matrix and $H$ is $r \times n$ matrix consist of non-negative values.
+| Each vectorized image is a column of $X$
+
+### NMF for Image Analysis
+
+$$
+X(:,j) \approx \sum_{k=1}^r W(:,k) H(k,j) = WH(:,j)
+$$
+
+| $X(:,j)$ notation which is equivalent to $X_{\bullet j}$ which is the $j$ facial image
+|
+| $W(:,k)$ are the facial features, it is separating features of the face into a matrix instead of eigenfaces which captures the direction capturing the variance of faces
+| $H(k,j)$ are the importance of features in $j$th image.
+|
+| So, $WH(:,j)$ is the approximation of $j$th image.
+
+### NMF for hyperspectral image analysis
+
+| $X(:.j)$ is the spectral signature of $j$th pixel
+| $W(:,k)$ is the spectral signature of $k$th endmember
+| $H(k,j)$ is the abundance of $k$th endmember in $j$th pixel
+
+| Each $j$th pixel is a combination of the land features. From the coefficients we can see what land features make up the image. We can assign the highest contributing land feature to the pixel
+
+
+### NMF for Document Topic Discovery
+
+| $X(:,j)$ is $j$th document
+| $W(:,k)$ matrix is the $k$th topic, the columns are the topic
+| $H(k,j)$ is the importance of $k$th topic in $j$th document
+| We can use  this to count the amount of unique occurrences of word in a document. 
+|
+| In the matrix $X$ the rows correspond to words that we are keeping track of, and the columns are the documents
+|
+| The rows of $W$ have the same amount as rows in $X$, they are the words mentioned in the documents. The columns are topics. So, in one column, words like burger, burrito, tacos may have non zeroes and some other words like Wi-fi and bathroom may have zeroes so we can infer that this column (topic) is food. Say we are going through reviews as our documents, this would be a food topic and columns with Wi-Fi and bathroom as non zeroes may be amenities topic.
+|
+| Each  column of $H$ is what combination of topics are important for describing one document.
+
+
+## Summary Part 2
+
+| These basis vectors form a standard representation of the data.
+| 
+| The NMF and Eigenfaces are just ways to interpret the data matrices. The operations are the same and the basis vectors of the data matrices have to be the same as well.
+|
+| The $\Sigma$ is the diagonal matrix which acts as the scalar to the matrices containing the basis vectors. 
+|
+| U forms the data space and has spans the column space of $X$, whereas $V^\top$ forms the sample space and spans the row space of $X$
+|
+| Geometrically: 
+| - $V^\top$ rotates coordinates
+| - $\Sigma$ stretches the axis
+| - $U$ rotates back into pixel space
+| 
+| The SVD:
+
+$$
+X = \sum_{i=1}^r \sigma_i u_i v_i^\top
+$$
+
+| each term $\sigma_i u_i v_i^\top$ is a rank 1 matrix
+|
+| - $u$ is the basis image (eigenface)
+| - $v_i$ weights across the sample
+| - $\sigma_i$ is the importance
+
+
+
+# Linear Algebra Part 3
+
+## Matrix as Operators
+
+| Multiplication by a matrix $A \in \mathbb{R}^{m \times n}$ can be viewed as a linear operator that maps vectors from one space to another.
+| 
+| That is, $Ax$ maps vector $x$ from $\mathbb{R}^n$ to $\mathbb{R}^m$
+|
+| Intuitively, if $A$ has more rows than columns, it expands the vector into a higher dimensional space
+|
+| If $A$ has more columns than rows, it compresses the vector into a lower-dimensional space
+|
+| Which operation might result in loss of information
+| - The compression operation
+|
+|
+
+### Tall Marix as Operators
+
+| When mult by a tall, vectors are mapped into a highe rdim space
+
+* Assume $A$ is full-rank. Then the mapping is injective. This means every distinct input $x$ yields a unique $b$ in  the higher dim subspace
+
+* Since the mapping is one-to-one we can recover $x$ from $b$
+
+* Since $A^{-1}# does not exist (not square), we can use pseudo-inverse to map back. (Similar to Ordinary Least Squares)
+
+$$
+x = (A^T A)^{-1} A^T b
+$$
+
+### Wide Matrix as Operators
+
+| When mult by a wide $A$ vectors are compressed down to a lower dim space
+
+* Mapping is non-injective. Null space or ker$(A)$ is non-empty and nullity$(A) > 0$
+
+* Any $z$ that lies in the null space is wiped out (mapped to zero). Mathematically, if $Ax = b$, then $A(x+z) = b$ for any vector $z$ in the null space
+
+
+## SVD
+
+| When $\mathbf{A}$ has rank $0 ,< r < \min(m,n)$ we can partition the SVD copmonents
+
+$$
+\mathbf{A} = \mathbf{U \Sigma V}^\top = \begin{bmatrix} U_r & | &  U_0 \end{bmatrix}
+\begin{bmatrix}
+\Sigma_r & 0 \\
+0 & 0
+\end{bmatrix}
+\begin{bmatrix}
+V_r^T \\
+V_0^T
+\end{bmatrix}
+$$
+
+| where $\mathbf{Sigma}_r$ is $r \times r$  and contains the nonzero singular values of $\mathbf{A}$ along its diagonal.
+|
+
+## Four Fundamental Subspaces
+
+| SVD can help as analyze the obstacles of data analysis on data matrices 
+| $U_r$ serves as the basis of $\mathbf{A}$
+|
+| $V_0$ gives the null space of $\mathbf{A}$
+| The co image of $(A)$ is defined as the img $A^\top$
+|
+| The coker $A$ = ker $A^\top$ 
+|
+| img $A$, coker $A \subset \mathbb{R}^m$ and coimg $A$, ker $A \subset \mathbb{R}^n$
+|
+| We can perform operations on $A$ and imagine $A$ as  the data matrix here.
+
+## Inverse of Square Matrix
+
+| If $A$ is square and nonsingular then the linear system $Ax =b$ has a unique solution given by $x = A^{-1}b$
+| $x$ is unique
+|
+| Invertible matrix
+| An $n \times n$ matrix has an inverse iff it is nonsingular or rank $A = n$ or equivalently nullity $A = 0$
+|
+| Inverse of Transpose
+| If $A$ is a nonsingular matrix, so is $A^\top$ and its inverse is denoted by
+
+$$
+A^{-\top} = (A^\top)^{-1} = (A^{-1})^\top
+$$
+
+## Pseudo Inverse of Matrices
+
+| The best way to "invert" non-square matrices by finding the best approx sol to linear systems
+|
+| Def: left and right inverse of Matrices
+
+* $\mathbf{B}$ is a left inverse of $\mathbf{A} \in \mathbb{R}^{m \times n}$ iff $\mathbf{BA} = \mathbf{I}_{n \times n}$
+
+* $\mathbf{C}$ is a right inverse of $\mathbf{A}$ iff $\mathbf{AC} = \mathbf{I}_{m \times m}$
+
+* A square matrix $\mathbf{A}$ is called invertible iff there exists a matrix $\mathbf{X}$ such that
+
+$$
+\mathbf{AX} = \mathbf{XA} = \mathbf{I}
+$$
+
+| Def: Moore-Penrose Pseudo Inverse
+
+| For any matrix $A$ the Moore-Penrose pseudoinverse of $A$ denoted $A^+ \in \mathbb{R}^{n \times m}$ is a generalization of the usual notion of matrix inverses
+
+* $\mathbf{AA}^+ \mathbf{A} = \mathbf{A}$
+
+* $\mathbf{A}^+ \mathbf{AA}^+ = \mathbf{A}^+$
+
+* $(\mathbf{A}^+ \mathbf{A})^\top = \mathbf{A}^+ \mathbf{A}$ (symmetry)
+
+*
+
+| If we are right mult right inverse to $A$ we get $I$
+
+| If $A$ is invertible we get $V^\top$ we get $A^+ = V \Sigma^+ U^\top$
+| The pseudo-inverse of the diagonal matrix, we know that the inverse of a diagonal matrix exists so
+
+$$
+\mathbf{A}^+ = V\Sigma^+U' = [V_r | V_0] \Sigma^+ [\frac{U_r'}{U_0'}] 
+\\
+= V_r \Sigma^{-1}_r U'_r
+$$
+
+| $V_r$ is $n \times r$
+| $\Sigma^{-1}_r$ is $r \times r$
+| $U'_r$ is $r \times m$
+
+| Important:
+| Eigen decomp and SVD decomp
+
+
+
+

@@ -1,0 +1,349 @@
+---
+title: "Assignment 5 Canonical Correlation Analysis"
+author: "Felix Ngo"
+date: "2026-03-07"
+output:
+  pdf_document: default
+  html_document: default
+editor_options:
+  markdown:
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Multiple-Choice Questions
+
+## Question 1: Which statement best defines the gradient of a differentiable function $f:\mathbb{R}^n \to \mathbb{R}$?
+
+A. A scalar equal to the sum of second partial derivatives $\boxed{B}$.
+A vector of first partial derivatives C. A matrix of first partial
+derivatives D. The directional derivative in one fixed direction
+
+## Question 2: For vectors $x, y \in \mathbb{R}^n$, what is $\frac{\partial}{\partial x}(\mathbf{x}^\top A \mathbf{x})$?
+
+| A. $\mathbf{x}$
+| $\boxed{B}$. $\mathbf{y}$
+| C. $\mathbf{0}$
+| D. $\mathbf{x} + \mathbf{y}$
+
+## Question 3: If $A$ is a constant matrix, what is $\frac{\partial}{\partial x} (\mathbf{x}^\top A \mathbf{x})$?
+
+| A. $A\mathbf{x}$
+| B. $2A\mathbf{x}$ always
+| $\boxed{C}$. $(A + A^\top)\mathbf{x}$
+| - $A$ is not symmetric, so $\mathbf{x}$ cannot easily multiply over. But is square or else the expression would not compute.
+| - $\mathbf{x}^\top A \mathbf{x} = \sum_{i=1} \sum_{j=1} x_i A x_j$
+| - At $x_i = k, \mathbf{x}^\top A \mathbf{x} = \sum_{j=1} x_{k} A_{kj} x_{j}$
+| - At $x_j = k, \mathbf{x}^\top A \mathbf{x} = \sum_{i=1} x_{i} A_{ik} x_k$
+| - $\frac{\partial}{\partial x_k} (\mathbf{x}^\top A \mathbf{x} ) = \sum_{j=1} A_{kj} x_j + \sum_{i=1} A_{ik} x_i = A\mathbf{x} + A^\top \mathbf{x} = (A + A^\top)\mathbf{x}$
+| D. $\mathbf{x}^\top (A + A^\top)$
+
+## Question 4: If $\Sigma$ is a covariance matrix, what is $\frac{\partial}{\partial x} (\mathbf{x}^\top \Sigma \mathbf{x}$?
+
+| A. $\Sigma \mathbf{x}$
+| $\boxed{B}$. $2 \Sigma \mathbf{x}$
+| - covariance matrices are symmetric
+| C. $\mathbf{x}^\top \Sigma$ 
+| D. $\Sigma^{- 1} \mathbf{x}$
+
+## Question 5: In constrained optimization with equality constraints, the Lagrange multiplier method primarily does what?
+
+| A. Removes constraints automatically 
+| $\boxed{B}$. Converts the problem into an unconstrained form 
+| C. Guarantees global optimality 
+| D. Checks if objective functions are linear
+
+## Question 6: In a minimum-variance portfolio problem, the constraint $1^\top \mathbf{w} = 1$  enforces:
+
+| A. No short selling 
+| B. Unit volatility 
+| $\boxed{C}$. Full investment of capital 
+| D. Expected return equals 1
+
+## Question 7: The objective of the global minimum-variance portfolio is to:
+
+| A. Maximize expected return only 
+| $\boxed{B}$. Minimize portfolio variance 
+| C. Minimize transaction costs 
+| D. Maximize Sharpe ratio directly
+
+## Question 8: A linear program with feasible solutions but no finite maximum is called:
+
+| A. Degenerate 
+| B. Infeasible 
+| $\boxed{C}$. Unbounded
+| D. Overdetermined
+
+## Question 9: For differentiable convex $f$, which condition is valid for all x, y in the domain?
+
+| A. $f(y) \le f(x) + \nabla f(x)^\top (y-x)$ 
+| B. $f(y) = f(x) + \nabla f(x)^\top (y-x)$ 
+| $\boxed{C}$. $f(y) \ge f(x) + \nabla f(x)^\top (y-x)$ 
+| - The actual function is always as high as its tangent function.
+| D. $\nabla f(x) = 0$ for all $x$
+
+## Question 10: In gradient descent, an update step is typically:
+
+| A. $x^{t + 1} = x^t + a_t \nabla f(x^t)$
+| $\boxed{B}$. $x^{t+1} = x^t - a_t \nabla f(x^t)$ 
+| C. $x^{t+1} = a_t \nabla f(x^t)$
+| D. $x^{t+1} = \nabla^2 f(x^t)$
+
+## Question 11: For a portfolio with return vector $\mathbf{r}_t$ and weight vector $\mathbf{w}_t$, one-period gross growth factor is:
+
+| A. $\mathbf{r}_t^\top \cdot \mathbf{w}_t$ 
+| B. $1- \mathbf{r}^\top \mathbf{w}_t$
+| $\boxed{C}$. $1+ \mathbf{r}^\top_t \mathbf{w}_t$
+| D. $\exp( \mathbf{r}^\top_t \mathbf{w}_t) -1$
+
+## Question 12: In rolling backtesting, the lookback window is used to:
+
+| A. Compute future returns directly 
+| $\boxed{B}$. Estimate model inputs (e.g.,$\hat{\mu}, \hat{\Sigma}$) from past data 
+| C. Fix portfolio weights forever 
+| D. Remove all estimation error
+
+## Question 13: At a point $x_0$, which direction does $\nabla f(x_0)$ represent?
+
+| A. The direction of steepest decrease 
+| $\boxed{B}$. The direction of steepest increase 
+| C. A direction orthogonal to all directional derivatives 
+| D. The only direction in which $f$ changes
+
+## Question 14: Sharpe ratio is conceptually:
+
+| A. Total return divided by time horizon 
+| B. Volatility divided by expected return 
+| $\boxed{C}$. Excess expected return over risk-free rate, scaled by volatility
+| D. Risk-free rate minus portfolio variance Covariance matrix and block structure
+
+# Covariance matrix and block structure
+
+In this section, you will build the block covariance structure step by step using short question-and-solution pairs. 
+| Suppose we have two random vectors $X$ and $Y$ , and we stack them into a larger vector $Z$. Assume: 
+
+* $X$ is a column vector of size $p \times 1$. 
+* $Y$ is a column vector of size $q \times 1$.
+
+Then the covariance matrix of $Z$ will have a specific block structure that reflects the covariances within $X$, within $Y$ , and between $X$ and $Y$:
+
+$$
+\Sigma_Z = \begin{bmatrix}
+\Sigma_{XX} & \Sigma_{XY}
+\\
+\Sigma_{YX} & \Sigma_{YY}
+\end{bmatrix}
+$$
+
+We begin by writing the centered vector and its transpose. 
+
+## Question 15: Express the mean-centered vector $(Z - \mu_Z)$ in terms of $X, Y, \mu_X, \mu_Y$. Next, use that centered form to expand the outer product and identify each covariance block. 
+
+| Stack $Z$: $Z = \begin{bmatrix} X \\ Y \end{bmatrix}$, so $\mu_Z = \begin{bmatrix} \mu_X \\ \mu_Y \end{bmatrix}$
+| Covariance matrix is defined by: $\Sigma = E(X - \mu)(X- \mu)^\top = \sigma_{ij}$
+
+$$
+\begin{aligned}
+\Sigma_Z 
+&= E[(Z - \mu_Z) (Z - \mu_Z)]^\top 
+\end{aligned}
+$$
+
+
+## Question 16: Compute $(Z - \mu_Z)(Z-\mu_Z)^\top$  Then define the blocks of 
+
+$$\Sigma_Z = E[(Z-\mu_Z)(Z - \mu_Z)^\top]$$
+
+
+in terms of $X, Y, \mu_X, \mu_Y$. Note that $X,Y,\mu_X,$ and $\mu_Y$ are all vectors, so use transpose as needed to ensure the dimensions are correct. Finally, summarize the structure using dimensions and matrix properties. 
+
+$$
+\begin{aligned}
+\Sigma_Z 
+&= E\left[(Z - \mu_Z) (Z - \mu_Z)\right]^\top 
+\\
+&= E\left( \begin{bmatrix} X - \mu_X \\ Y - \mu_Y \end{bmatrix} 
+\begin{bmatrix} X - \mu_X \\ Y -\mu_Y\end{bmatrix} ^\top
+\right)
+\\
+&= E\left( \begin{bmatrix} X - \mu_X \\ Y - \mu_Y\end{bmatrix} (X - \mu_X)^\top (Y - \mu_Y)^\top \right)
+\\
+&= E \left( \begin{bmatrix} (X - \mu_X)(X-\mu_X)^\top & (X - \mu_X)(Y - \mu_Y)^\top 
+\\
+(Y-\mu_Y)(X - \mu_X)^\top & (Y - \mu_Y)(Y - \mu_Y)^\top\end{bmatrix}\right)
+\\
+&= \begin{bmatrix} \Sigma_{XX} & \Sigma_{XY} \\ \Sigma_{YX} & \Sigma_{YY}\end{bmatrix}
+\end{aligned}
+$$
+
+Where:
+
+$$
+\begin{aligned}
+\Sigma_{XX} &= E[(X - \mu_X)(X-\mu_X)^\top], && \Sigma_{XX} \in \mathbb{R}^{p \times p}
+\\
+\Sigma_{XY} &= E[(X-\mu_X)(Y-\mu_Y)^\top], && \Sigma_{XY} \in \mathbb{R}^{p \times q}
+\\
+\Sigma_{YY} &= E[(Y-\mu_Y)(Y-\mu_Y)^\top], && \Sigma_{YY} \in \mathbb{R}^{q \times q}
+\\
+\Sigma_{YX} &= E[Y-\mu_Y)(X-\mu_X)^\top], && \Sigma_{YX} \in \mathbb{R}^{q \times p}
+\end{aligned}
+$$
+
+
+## Question 17: State the dimensions of each block matrix of $\Sigma_Z$ for general $p$ and $q$, and whether it is symmetric and/or positive semi-definite. Additionally, fix $p=2$ and $q=1$. Write out the full covariance matrix $\Sigma_Z$ with the appropriate dimensions. Comment on the symmetry and positive semi-definiteness of blocks of $\Sigma_Z$ in this case.
+
+$$
+\begin{aligned}
+\Sigma_{XX} &\in \mathbb{R}^{2 \times 2}
+\\
+\Sigma_{XY} &\in \mathbb{R}^{2 \times 1}
+\\
+\Sigma_{YY} &\in \mathbb{R}^{1 \times 1}
+\\
+\Sigma_{YX} &\in \mathbb{R}^{1 \times 2}
+\end{aligned}
+$$
+
+| $\Sigma_{XX}$ and $\Sigma_{YY}$ are symmetric, square, and semi-positive definite since they are covariance matrices.
+| $\Sigma_{XY}$ and $\Sigma_{YX}$ are not squares nor symmetric and is not guaranteed to be semi-positive definite as they are cross-covariance matrices
+
+
+
+# Canonical Correlation Analysis (CCA) as Constrained Optimization 
+
+In standard Principal Component Analysis (PCA), we find a linear combination of variables within a single dataset that maximizes variance. In Canonical Correlation Analysis (CCA), we are dealing with two distinct sets of variables observed on the same subjects, and we want to find out how they relate to each other. Suppose we have two random vectors: 
+
+* $X \in \mathbb{R}^p$ (e.g., $p$ different physical health metrics) 
+* $Y \in \mathbb{R}^q$ (e.g., $q$ different mental health metrics) 
+
+We want to find a linear combination of the $X$ variables, which we’ll call $U = a^\top X$, and a linear combination of the $Y$ variables, which we’ll call  $V = b^\top Y$ , such that the correlation between $U$ and $V$ is maximized. We proceed in four parts: (i) write the objective as a correlation, (ii) state the constrained optimization problem, (iii) derive first-order conditions, and (iv) convert to an eigenvalue problem. 
+
+## Question 18: Write the correlation coefficient $\rho$ between $U$ and $V$ in terms of the covariance matrices $\Sigma_{XX}$, $\Sigma_{YY}$, and $\Sigma_{XY}$, and the weight vectors $\mathbf{a}$ and $\mathbf{b}$. 
+
+| Note, correlation is covariance divided by std each: $\rho_{AB} = \sigma_{AB} \sigma_{A} \sigma_{B}$
+|
+| So computing the covariance and variance of $U$ and $V$:
+
+$$
+\begin{aligned}
+\mathrm{Cov}(U,V) &= \mathrm{Cov}(\mathbf{a}^\top \mathbf{x}, \mathbf{b}^\top \mathbf{y})
+\\
+&= E\left( (\mathbf{a}^\top X - \mathbf{a}^\top \mu_X) (\mathbf{b}^\top Y - \mathbf{b}^\top \mu_Y)^\top \right)
+\\
+&= E\left( \mathbf{a}^\top (X - \mu_X) (Y - \mu_Y)^\top \mathbf{b}\right)
+\\
+&= \mathbf{a}^\top \Sigma_{XY} \mathbf{b}
+\\
+\mathrm{Var}(U) &= \mathrm{Var}(\mathbf{a}^\top X)
+\\
+&= E \left((\mathbf{a}^\top X - \mathbf{a}^\top \mu_X)(\mathbf{a}^\top X - \mu_X)^\top \right)
+\\
+&= \mathbf{a}^\top \Sigma_{XX} \mathbf{a}
+\\
+\mathrm{Var}(V) &= \mathbf{b}^\top \Sigma_{YY} \mathbf{b}
+\end{aligned}
+$$
+
+| $\rho = \frac{\sigma_{AB}}{\sigma_A \sigma_B} = \frac{\mathbf{a}^\top \Sigma_{XY} \mathbf{b}}{\sqrt{\mathbf{a}^\top \Sigma_{XX} \mathbf{a} \mathbf{b}^\top \Sigma_{YY} \mathbf{b} }}$
+
+
+## Question 19: Formulate the optimization problem to find the weight vectors $\mathbf{a}$ and $\mathbf{b}$ that maximize the correlation $\rho$ between $U$ and $V$ . 
+
+Note that if you multiply the vector $\mathbf{a}$ by a constant $c$, the $c$ in the numerator and the $c^2$ in the denominator’s square root will cancel out: i.e., the solution is not unique. To ensure a unique solution, we can impose the constraints $\mathbf{a}^\top \Sigma_{XX}\mathbf{a} = 1$ and  $\mathbf{b}^\top \Sigma_{YY} \mathbf{b} = 1$. 
+
+| With constraints: $\rho = \frac{\mathbf{a}^\top \Sigma_{XY} \mathbf{b}}{\sqrt{1 \cdot 1}}$
+|
+| So optimization:
+
+$$
+\begin{aligned}
+\max \rho = \max_{a,b} \quad & \mathbf{a}^\top \Sigma_{XY} \mathbf{b}
+\\
+\text{subject to } \quad &\mathbf{a}^\top \Sigma_{XX} \mathbf{a} = 1
+\\
+&\mathbf{b}^\top \Sigma_{YY} \mathbf{b} =1
+\end{aligned}
+$$
+
+Formulate this as a constrained optimization problem by explicitly writing the objective function, decision variables, and constraints. Simplify the objective as much as possible. 
+
+## Question 20: Use the method of Lagrange multipliers to write out the equivalent unconstrained problem. Then derive the first-order conditions. Use Lagrange multipliers $\lambda$ and $\theta$ for the two constraints, respectively. Show that the system can be written as 
+
+$$
+\begin{aligned}
+\Sigma_{XY} \mathbf{b} &= \lambda \Sigma_{XX} \mathbf{a} 
+\\
+\Sigma_{YX} \mathbf{a} &= \theta \Sigma_{YY} \mathbf{b} 
+\end{aligned}
+$$
+
+| Using Lagrange multipliers:
+
+$$
+\begin{aligned}
+L(a,b,\lambda, \theta) 
+&= \mathbf{a}^\top \Sigma_{XY} \mathbf{b} + \lambda ( \mathbf{a}^\top \Sigma_{XX} \mathbf{a} - 1) + \theta (\mathbf{b}^\top \Sigma_{YY} \mathbf{b}-1)
+\\
+\frac{\partial}{\partial a} 
+&= \Sigma_{XY} \mathbf{b} + 2 \lambda \Sigma_{XX} \mathbf{a} = 0
+\\
+\frac{\partial}{\partial b} 
+&= \Sigma_{XY} \mathbf{a} + 2 \theta \Sigma_{YY} \mathbf{b} = 0
+\\
+\frac{\partial}{\partial \lambda}
+&= (\mathbf{a}^\top \Sigma_{XX} \mathbf{a} - 1) = 0
+\\
+\frac{\partial}{\partial \theta} 
+&= (\mathbf{b}^\top \Sigma_{YY} \mathbf{b} - 1) = 0
+\end{aligned}
+$$
+
+| When $\lambda = -\frac{\lambda}{2}$ and $\theta = -\frac{\theta}{2}$
+
+$$
+\begin{aligned}
+\Sigma_{XY}\mathbf{b} &= \lambda \Sigma_{XX}\mathbf{a}
+\\
+\Sigma_{XY} \mathbf{a} &= \theta \Sigma_{YY} \mathbf{b}
+\end{aligned}
+$$
+
+
+
+
+## Question 21: Using the constraints, show that $\lambda = \theta = \rho$, where $\rho$ is the maximum correlation between $U$ and $V$. Then show that the optimal weight vector $\mathbf{a}$ is an eigenvector of $\Sigma^{-1}_{XX} \Sigma_{XY} \Sigma^{-1}_{YY} \Sigma_{YX}$, i.e. show that
+
+$$
+(\Sigma^{-1}_{XX} \Sigma_{XY}\Sigma^{-1}_{YY}\Sigma_{YX})\mathbf{a} = \rho^2 \mathbf{a} 
+$$
+
+| $\mathbf{a} = -\frac{1}{2\lambda} \Sigma_{XX}^{-1} \Sigma_{XY} \mathbf{b}$
+| $\mathbf{b} = -\frac{1}{2\theta} \Sigma_{YY}^{-1} \Sigma_{XY} \mathbf{a}$
+| Substitute $\mathbf{b}$ into $\mathbf{a}$
+
+$$
+\begin{aligned}
+\mathbf{a} 
+&= -\frac{1}{2 \lambda} \Sigma_{XX}^{-1} \Sigma_{XY} \mathbf{b} 
+\\
+&= -\frac{1}{2\lambda} \left( \Sigma_{XX}^{-1} \Sigma_{XY} \left( -\frac{1}{2\theta} \Sigma_{YY}^{-1} \Sigma_{XY} \mathbf{a} \right)\right)
+\\
+\mathbf{a}
+&= \mathbf{a}\frac{1}{4 \lambda \theta} \left( \Sigma_{XX}^{-1} \Sigma_{XY} \Sigma_{YY}^{-1} \Sigma_{XY} \right)
+\\
+4 \lambda \theta \mathbf{a} 
+&=  \left( \Sigma_{XX}^{-1} \Sigma_{XY} \Sigma_{YY}^{-1} \Sigma_{XY} \right) \mathbf{a}
+\\
+\text{Let } \lambda = \theta = \rho = \frac{\rho}{4}
+\\
+\rho^2 \mathbf{a} 
+&= \left( \Sigma_{XX}^{-1} \Sigma_{XY} \Sigma_{YY}^{-1} \Sigma_{XY} \right) \mathbf{a}
+\end{aligned}
+$$
+
+
+

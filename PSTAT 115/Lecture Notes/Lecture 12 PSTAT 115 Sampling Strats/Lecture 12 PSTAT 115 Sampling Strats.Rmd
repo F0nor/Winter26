@@ -1,0 +1,231 @@
+---
+title: "Lecture 12 Monte Carlo and Normal Model"
+author: "Felix Ngo"
+date: "2026-02-23"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## Example: Non-Conjugate Prior Distributions
+
+* Conjugate prior distributions make the math/concepts easy, but no reason they should reflect our true prior belief.
+
+* In theory, we want to build the best model possible, not one that is convenient
+
+* If we choose a non-conjugate prior distribution, then the posterior distribution may have a “complicated” density.
+  * Need Monte Carlo to estimate posterior summaries
+
+
+## Estimating Robert Covington's Skill
+
+* Binomial likelihood is $p(y|\theta) \propto \theta^y (1-\theta)^{n-y}$
+
+* Assume I use a mixture model normal prior is $p(\theta) = 0.9 f_1(\theta) + 0.1f_2(\theta)$
+  * $f_1$ is $N(\mu = 0.35, \sigma = 0.04)$ and
+  * $f_2$ is $N(\mu = 0.5, \sigma = 0.8)$
+  
+![ExShootingSkill.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ExShootingSkill.png)
+
+## Sampling Strategies 
+
+* Monte Carlo methods assume that we have a method for easily generating a pseudo random number
+
+* If the **R** includes the appropriate random number generating function, e.g., **rnorm**, then Monte Carlo is easy
+
+* If now, we need  to be more clever about how we generate samples. There are two common approaches for sampling from a univariate distribution:
+  * Inversion Sampling
+  * Rejection Sampling
+  
+## Probability Integral Transform
+
+* Suppose that a random variable,$Y$ has a continuous distribution with CDF $F_Y$. e.g., $Y\sim N(0,1)$ $F_Y = \phi$
+
+* The the random variable $U = F_Y(Y)$ has a uniform distribution
+  * This is known as the “probability integral transform (PIT)”
+  * Allows us to get any distribution we want as long as we follow these steps
+  
+* By taking the inverse of $F+Y$ we have $F_Y^{-1}(U) = Y$
+
+## Inversion Sampling
+
+This inverse transform sampling method works as follows:
+
+1. Generate a random number $u$ from $Unif(0,1)$
+
+2. Find the inverse of the desired CDF, e.g., $F_Y^{-1}(u)$.  e.g., $\phi^{-1}(u)$
+
+3. Compute $y = F_Y^{-1}(u)$. $y$ is now a sample from the desired distribution.
+
+
+It is hard to evaluate $F_Y^{-1}(u)$
+
+* Inversion sampling can be a fast and simple way to sample from a distribution
+
+* Only effective if we know the inverse-CDF and can easily compute it
+
+* This is a big challenge in practice. For example, even the normal distribution has a CDF, $\phi$, which cannot be expressed analytically
+  * Shifts from one hard problem (sampling) to another (computing an integral)
+  
+| We can only do this if the equation is actually invertible
+
+## Rejection Sampling   
+
+![GeneralOverview.png](C:/Classes/25-26/Winter26/PSTAt 115/imgs/GeneralOverview.png)
+
+| We need to compute the maximum of the posterior divided by the proposal
+|
+| We want our proposal distribution to envelop our target distribution
+|
+| By lowering the proposal line, we are eliminating wasted space and making our algorithm more efficient
+
+## Rejection Sampling Algorithm
+
+1. Choose a proposal density, $q(\theta)$ that we can easily sample from (e.g., uniform or normal) such that:
+
+2. Find $M = \max \frac{p(\theta | y)}{q(\theta)}$ Ratio of posterior density to proposal density
+  * if $M = \infty$ then $q$ cannot be used as a proposal distribution
+  * if $M$ is finite, $M q(\theta)$ "envelopes" $p(\theta |y)$. It will cover our target distribution
+  
+3. Draw a sample, $\theta^{(s)}$ from $q(\theta)$ Easy by choice
+
+4. Draw a $u^{(s)} \sim Unif(0,1)$ 
+  * If $u^{(s)} < \frac{p(\theta^{(s)} | y)}{M q(\theta^{(s)})}$ then accept $\theta^{(s)}$ as a sample
+  * Otherwise throw out $\theta^{(s)}$ and try again
+  * $u^{(s)}$ is the uniform distribution that covers the posterior distribution, it is at least as small as the posterior.
+  * The fraction is our proportion of the placement on the posterior to the total distance to the proposal distribution (acting as an upperbound or shell)
+  * If the sample we draw from the uniform is smaller, then it lies within the posterior and we accept it. If it is bigger, it is outside of the posterior and we reject it
+  
+## The German Tank Problem
+
+
+* US and allies wanted to estimate how many tanks were produced by the Germans during WWII
+
+*  The used the serial numbers on captured or destroyed tanks to estimate tank production
+
+*  Assuming serial numbers, $Z$, are ordered from 1 to $n$, where $n$ is the number of tanks produced
+
+*  How do we estimate $n$?
+
+| We have one serial number, estimate how many tanks they have.
+|
+| Frequentist approach:
+|
+| We guess that they are uniformly distributed where $Z$ is the distribution of tanks they have
+| $Z \sim Unif\{0,1, \ldots, n \}$
+|
+| Parameter $n$
+| $L(n) \propto \ p(Z | n) = \frac{1}{n} \mathbf{I}_{[Z \le n]}$
+| We are conditioning on the fact that there cannot be more than $n$ tanks
+| 
+| Note that the likelihood is decreasing over $n$
+| This makes sense: The chance of there being $1000$ then that's far less likely than the chance of being $400$
+|
+| Our mle: $\hat{n}_{\text{MLE}} = Z$
+|
+| The method of moments:
+| $E[Z | n] = \frac{n}{2} = \hat{Z}$
+|
+| 
+
+* For Bayesian Inference what is a reasonable prior?
+
+$$
+\begin{aligned}
+L(n) \ \propto \frac{1}{n} \mathbf{I}_{[Z \le n]}
+\\
+p(n) \sim Pois(\lambda)
+\end{aligned}
+$$
+  
+  
+* Assume $A$ is uniformly distributed between $1$ and $n$
+
+* Specify a Poisson prior distribution
+  * Assume a priori rate of $200$ tanks / month
+
+* Use Monte Carlo (rejection sampler) to summarize the results
+
+| Has to be at least $z$ but no bigger than $n$
+
+
+
+$$
+\begin{aligned}
+L(n) \ \propto \frac{1}{n} \underbrace{\mathbf{I}_{[Z \le n]}}_{\text{Trancated at z}} (e^{-\lambda n}) / n!
+\\
+p(n) \sim Pois(\lambda) \quad \text{(proposal)}
+\\
+M = \max_n \frac{p(n | Z)}{q(n)}
+\\
+M = \max_n \frac{p(n | Z)}{\frac{e^{-\lambda n}}{n!}}
+\\
+= \max_n \frac{\mathbf{I}_{[Z \le n]}}{n} = \frac{1}{Z}
+\end{aligned}
+$$
+  
+| Accept w.p $\frac{p(n | z)}{M q(n)} = \frac{Z}{n} \mathbf{I}_{[Z \le n]}$
+|
+| What does it look like?
+
+![GermanTankProblemEx.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GermanTankProblemEx.png)
+
+| We are decreasing past $200$ due to $1/n$ 
+| We are always rejecting left of $200$ and accepting with probability past $200$
+|
+| $Z = 200$ means our observed serial number $200$
+|
+| $\frac{Z}{n}\mathbf{I}_{[Z \le n]} = \frac{200}{n} \mathbf{I}_{[200 \le n]}$
+|
+| We are already rejecting about half of our distribution.
+| Proposal density: $q(\theta) \sim Pois(200)$
+
+![GermanTank2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GermanTank2.png)
+
+| The expected value is $211$
+|
+| What happens if we see tank number $150$?
+|
+
+![GermanTank3.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GermanTank3.png)
+
+| The acceptance rate is much higher since our truncated value is centered around 200
+|
+
+![GermanTank4.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GermanTank4.png)
+
+| We are no longer throwing our all the numbers left of 200
+| Rather, our acceptance probability lowers past 150 and is thus smaller around 200
+|
+| What if we see serial number $250$? We still keep the proposal of $200$ like the last two examples
+
+![GermanTanks5.png](C:/Classes/25-26/Winter26/PSTAt 115/imgs/GermanTanks5.png)
+
+| We now discard left of 250
+| Our acceptance rate is very small
+| 
+| With Monte Carlo we can simulate long enough to have numbers past 250, but
+| the chance of getting a sample is pretty low and even if we do we may not accept them
+|
+| This model is not super useful and we should reassess our prior.
+
+## Summary
+
+* Monte Carlo methods for computing integrals
+  * We don't have to compute integrals
+  * Posterior means and variances
+  * Formulate into expectations
+  
+* Posterior Predictive Checking
+  * Asks: is data simulated from the model consistent with what I observe?
+  * If not, revise and refine the model
+  * Bachelors and pregnancy example
+  * 
+
+
+

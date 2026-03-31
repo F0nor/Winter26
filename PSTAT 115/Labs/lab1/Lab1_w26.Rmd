@@ -1,0 +1,317 @@
+---
+title: "PSTAT 115 Section 1"
+output:
+  pdf_document: default
+  word_document: default
+  html_document:
+    pdf_print: paged
+date: "01/07/2025"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+```
+
+Key ideas:
+
+1. How to use server to do homework
+2. Notations
+3. Likelihood function: how they are defined, what they look like, $L(\theta)$ notation, proportionality and plotting in R
+4. Maximum Likelihood Estimator (MLE) and its functional invariance
+5. Sufficiency
+6. Bayestian and Frequentist differences
+
+### 1. Demonstration of how to use the server, pulling the assignment from Canvas, making a copy of the .rmd file to do homeworks
+
+### 2. Notations:
+#### a) Random Variable and Realization of a Random Variable
+- A Random Variable is a variable whose values depend on outcomes of a random event.
+  
+  + The height of 100 randomly selected human beings. $Y_1, Y_2, \dots, Y_{100}$
+      
+- Realization of a random variable is the outcome of one random event. 
+       
+  + We find 100 human beings and measure their heights. $y_1, y_2, \dots, y_{100}$
+
+  
+#### b) Population and Sample
+- Population is a set of similar items or events which is of interest for some questions or experiments.
+  
+  + The height of all human beings.
+  
+- Sample is a set of data collected from a population by a defined method.
+
+  + If we find 100 students in UCSB and measure their heights, then the heights of those 100 students forms a sample of heights of human beings with sample size 100. Of course, this sample is not representative and we need a better sampling method.
+
+- If we want to know what is the mean height of all human beings (Property of the population, we call it parameter), we have to measure the height of each human beings, which is not feasible. Instead, we take a sample, which has much smaller size compared to the number of human beings and use the sample mean to inference about the population mean.
+
+  + Can you suggest some better ways to get a representative sample than measuring the heights of 100 UCSB students?
+  
+#### c) Estimator and Estimate
+- Estimator is a random variable. It gives a rule to estimate the parameter from a sample.
+
+  + We randomly select 10,000 human beings and the mean height is the estimator of mean height of all human beings. $$\bar{Y}=\sum_{i=1}^{10,000} Y_i  /n$$
+
+- Estimates is the corresponding realization of the estimator.
+
+  + Say we have already selected 10,000 human beings and measured their heights ($y_1, y_2, \dots, y_{10,000}$). Then the estimate is $$\bar{y}=\sum_{i=1}^{10,000} y_i  /n$$
+
+```{r echo = FALSE, message=FALSE}
+library(imager)
+im <- load.image('central_dogma_inference.png')
+plot(im)
+```
+
+### 3. Likelihood and Log-likelihood
+
+#### a) Let $X_1, X_2,\dots, X_n \sim N(\mu,1)$. The dataset obtained is $x_1,x_2,\dots,x_n$. Find the likelihood, log-likelihood and proportional simplification. What is the MLE?
+
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+
+| Recall that the pdf of a normal distribution is:
+
+$$
+\begin{aligned}
+f(x) &= \frac{1}{\sqrt{2\pi\sigma}}e^{-\frac{1}{2} \frac{(x-\mu)^2}{\sigma^2}} \\ 
+\textrm{set } \sigma = 1\\
+\mathcal{L}(\mu | x_1, \ldots, x_n) &= \prod_{i=1}^n f(x_i^{x_i}) \\
+&= \prod_{i=1}^n \frac{1}{\sqrt{2\pi}} e^{-\frac{1}{2} (x_i - \mu)^2} \\
+&=(\frac{1}{\sqrt{2\pi}})^n e^{-\frac{1}{2} \sum_{i=1}^n (x_i-\mu)^2} \\
+\ell(\mu | x_1, \ldots , x_n)) &= n\log(\frac{1}{\sqrt{2 \pi}}) - \frac{1}{2} \sum_{i=1}^n (x_i - \mu)^2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+&\exp({-\frac{1}{2} \sum_{i=1}^n (x_i - \mu)^2}) \\
+&= \exp({-\frac{1}{2} \sum_{i=1}^n (x_i - \bar{x} + \bar{x} - \mu)^2)}) \\
+&= \exp(-\frac{1}{2} \sum_{i=1}^n [(x_i - \bar{x})^2 + 2 (x_i - \bar{x}) ( \bar{x} - \mu) + (\bar{x} - \mu)^2]) \\
+&= \exp(-\frac{1}{2} \sum_{i=1}^n (x_i - \bar{x})^2 - \sum_{i=1}^n (x_i - \bar{x}) (\bar{x} - \mu) - \frac{1}{2}n(\bar{x} - \mu)^2) \\
+&= (\frac{1}{\sqrt{2}\pi})^n \exp(-\frac{1}{2} \sum(x_i-\bar{x})^2 - \frac{1}{2} n(\bar{x} - \mu)^2) \exp(-\frac{1}{2} \sum_{i=1}^n (x_i - \mu)^2)
+\end{aligned}
+$$
+
+| The first term is not dependent on $\mu$ so we can substitute it with a constant: $\alpha$
+|
+| So from before:
+
+$$
+\begin{aligned}
+n\log(\frac{1}{\sqrt{2\pi}}) - \frac{1}{2} \sum_{i=1}^n (x_i - \mu)^2 \\
+\alpha - \frac{1}{2} n(\bar{x} - \mu)^2 \cdot \frac{d \ell}{d \mu} = 0 \implies \hat{\mu} = \bar{x}
+\end{aligned}
+$$
+
+#### b) Let's assume $n=100$ and we get our dataset from the follow codes. Plot the log-likelihood function.
+```{r}
+set.seed(123)
+n <- 100
+x <- rnorm(100, mean = 0, sd=1)
+```
+
+```{r}
+L <- function(mu){#Log-Likelihood Function
+  -n/2*(mean(x)-mu)^2
+}
+p <- ggplot(data = data.frame(mu = 0), mapping = aes(x=mu))+stat_function(fun = L)+
+     xlim(-5,5)+scale_y_continuous(name = "Likelihood")
+p #plot log-likelihood function against mu
+p+geom_vline(xintercept = mean(x), color = 'red') #identify the MLE
+```
+
+### c) Let $X_1, X_2,\dots, X_n \sim Bernoulli(p)$. The dataset obtained is $x_1,x_2,\dots,x_n$. Find the likelihood, log-likelihood, proportional simplification and MLE. Then plot the log-likelihood function with respect to p assuming we have the following data:
+```{r}
+set.seed(123)
+n <- 100
+x <- rbinom(n, 1, 0.5)
+```
+
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+
+| From what we have:
+
+$$
+\begin{aligned}
+X_i \sim Bern(p) \\
+f_{x_i}(x) = p^x (1-p)^{1-x} \\
+\mathcal{L}(p | x_1, \ldots, x_n) = \prod_{i=1}^n p^{x_i} (1-p)^{1-x_i} \\
+\ell(P|x_1, \ldots, x_n) = \ln(p^{x_i} (1-p)^{1-x_i}) \cdot  \ldots  \cdot(p^{x_n}(1-p)^{1-x_n}) \\
+= \ln(p^{\sum_{i=1}^n x_i}(1-p)^{\sum_{i=1}^n 1-x_i})\\
+= \sum_{i=1}^n x_i \ln(p) + (n-\sum_{i=1}^n x_i)\ln(1-p)\\
+\frac{\delta \ell}{\delta p} = \frac{1}{p} \sum_{i=1}^nx_i - \frac{1}{1-p}(n - \sum_{i=1}^n x_i) \\
+= 0 \implies p = \frac{\sum_{i=1}^n x_i}{n}
+\end{aligned}
+$$
+
+```{r}
+L <- function(p){#Log-Likelihood Function
+  sum(x)*log(p)+(n-sum(x))*log(1-p)
+}
+p <- ggplot(data = data.frame(p = 0), mapping = aes(x=p))+stat_function(fun = L)+
+     xlim(0,1)+scale_y_continuous(name = "Likelihood")
+p #plot log-likelihood function against mu
+p+geom_vline(xintercept = mean(x), color = 'red') #identify the MLE
+```
+
+
+### 4. Let $X_1, X_2,\dots, X_n \sim N(\mu,\sigma^2)$. The dataset obtained is $x_1,x_2,\dots,x_n$.
+#### a) Find the MLE of $\mu$, $\sigma^2$.
+
+| Finding $\hat{\mu}$:
+|
+
+$$
+\begin{aligned}
+&= \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{1}{2\sigma} \cdot (x - \mu)^2\right) 
+\\
+\mathcal{L}(\mu| x_1, \ldots, x_n) &= \prod^n_{i=1} \left(\frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{1}{2\sigma^2} \cdot (x - \mu)^2\right)\right)
+\\
+&= (\frac{1}{\sqrt{2\pi\sigma^2}})^n \exp \left(-\frac{1}{2\sigma^2} \sum_{i=1}^n (x_i - \mu)^2 \right) 
+\\
+\ell(\mu | x_1, \ldots, x_n) &= \underbrace{n\log(\frac{1}{\sqrt{2\pi \sigma^2}})}_{\text{Not dependent on }\mu} - \frac{1}{2\sigma^2} \sum_{i=1}^n(x_i - \mu)^2 
+\\
+\frac{\delta \ell}{\delta \mu} = 0 &= -n\sigma^2(\bar{x} - \mu) 
+\\
+\bar{x} &= \hat{\mu}
+\end{aligned}
+$$
+
+| Finding MLE of $\sigma^2:$
+
+$$
+\begin{aligned}
+\ell(\sigma^2 | x_1, \ldots, x_n) &= n\log(\frac{1}{\sqrt{2\pi\sigma^2}}) - \frac{1}{2\sigma^2}\sum_{i=1}^n(x_i - \mu)^2 
+\\
+&= -n\log(1) - \frac{n}{2}\log(2\pi) - \frac{n}{2}\log(\sigma^2) - \frac{1}{2\sigma^2}\sum_{i=1}^n (x_i - \mu)^2 
+\\
+\frac{\delta \ell}{\delta \sigma^2} = 0 &= -\frac{n}{2\sigma^2} + \frac{1}{2(\sigma^2)^2}\sum_{i=1}^n (x_i - \mu)^2 
+\\
+n\sigma^2 &= \sum_{i=1}^n (x_i - \mu)^2 
+\\
+\hat{\sigma}^2 &= \frac{\sum_{i=1}^n (x_i - \bar{x})^2}{n}
+\end{aligned}
+$$
+
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+
+#### b) Find the MLE oof $\mu^3$
+
+
+| Invariance property of MLE: 
+| - For any function $g$, the MLE of $g(\theta)$ is $g(\hat{\theta})$
+|             given that $\hat{\theta}$ is the MLE of $\theta$
+| so $\bar{x}^3 \to \mu^3$, $g(y) = y^3$.
+| $\ln(\bar{x}) \to \ln(\mu)$, $e^{\bar{x}} \to e^\mu$
+
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+
+
+
+### 5. Sufficiency 
+
+| U is sufficient if
+| $\mathcal{L}(\theta | x_1, \ldots, x_n) = g(U, \theta) h(x_1, \ldots, x_n)$
+| We can drop $h$ since we don't need all of the data so
+| $\alpha g(U, \theta)$
+| 
+| $f(y_i | \theta) = \frac{1}{\theta} e^{-\frac{y_i}{\theta}}$
+| $\mathcal{L}(\theta | y_1, \ldots, y_n) = \frac{1}{\theta^n} \exp(-\frac{\sum_{i=1}^ny_i}{\theta})$
+| Let $U = \sum y_i, \ g(U, \theta) = \frac{1}{\theta^n} \exp(- \frac{U}{\theta})$  
+| We don't need to know each of the data, all we need to know is the summation of $y_i$
+|
+| Sufficient statistic $\implies$ Data Reduction.
+
+Sufficient statistics summarize all the information in a sample about a target parameter.
+$$
+\begin{aligned}
+&\text{Let } Y_1, Y_2, \dots, Y_n \text{ denote a random sample from a probability distribution with unknown parameter } \theta. \\ 
+&\text{Then the statistic } U = g(Y_1, Y_2, \dots, Y_n) \text{ is said to be sufficient for } \theta \text{ if the conditional distribution of }\\
+&Y_1, Y_2, \dots, Y_n \text{ given } U \text{, does not depend on } \theta.  \\
+&\text{Let } U \text{ be a statistic based on the random sample }Y_1, Y_2, \dots, Y_n. \\
+&\text{Then U is a sufficient statistic for the estimation of a parameter } \theta \text{ if and only if the likelihood } \\
+&L(\theta) = L(y_1, y_2, \dots, y_n) \text{ can be factored into two nonnegative functions, } \\
+&L(y_1, y_2, \dots, y_n| \theta) = g(u, \theta)  * h(y_1, y_2, \dots, y_n) \\
+& \text{where } g(u, \theta) \text{ is a function only of } u \text{ and } \theta \text{ and }h(y_1, y_2, \dots, y_n) \text{ is not a function of } \theta.
+\end{aligned}
+$$
+
+#### a)
+$$ 
+\begin{aligned}
+& \text{Let } Y_1, Y_2, \dots, Y_n \text{ be a random sample in which } Y_i \text{ possesses the probability density function } f(y_i|\theta) = \frac{1}{\theta} e^{\frac{-y_i}{\theta}} \\
+&\text{ where } 0 \leq y_i  < \infty \text{ and } \theta > 0, i = 1,2,\dots,n. \text{ Find a sufficient statistic.} \\
+\end{aligned}
+$$
+\hfill\break
+\hfill\break
+\hfill\break
+\hfill\break
+
+### 6. Comparison between Bayesian and Frequentist
+
+- In frequentist inference, unknown parameters treated as constants
+
+     + Estimators are random (due to sampling variability)
+     
+- In Bayesian inference, unknown parameters are random variables.
+  + Need to specify a prior distribution for $\theta$ - The prior can be uninformative or informative.
+  + Gather data
+  + Update your prior distribution with the data using Bayes’ theorem, resulting in posterior distribution. The posterior distribution is a probability distribution that represents your updated beliefs about the parameter after having seen the data.
+  + Analyze the posterior distribution and summarize it (mean, median, sd, quantiles…)
+  
+- Confidence level differences  
+  + Bayesian confidence intervals describe information about the location of the true value of theta after observing Y. (Post experimental coverage)
+
+  + Frequentist confidence intervals describe the probability that the interval will cover the true value before the data is observed.  (Pre experimental coverage)
+

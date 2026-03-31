@@ -1,0 +1,353 @@
+---
+title: "Lecture 8 PSTAT 115 Intervals & Improper Priors"
+author: "Felix Ngo"
+date: "2026-02-02"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Posterior Credible Intervals
+
+| Frequentist Interval: $P(l(y)< \theta < u(Y) | \theta) = 0.95$
+| All of the randomness is coming from the sampling distribution
+| - The randomness comes from the unknown parameter or not
+| - Probability that the interval will cover the true value before the data are observed
+| - Intetrval is random since $Y$ is random
+| - Each sample we are generating an interval
+| - The probability here is $Y$
+| 
+| Bayesian interval: $P(l(y) < \theta < u(y) | Y = y) = 0.95$
+| - We are saying that $\theta$ is random and the $l(y)$ and $u(y)$ are constants.
+| - We are expressing our belief of $\theta$'s randomness by the prior distribution.
+| $y$ is observed so the interval is non-random
+| - Information about the true value of $\theta$ after observing $Y=y$.
+| - The probability here is $\theta$
+| 
+| 
+| The easiest way to obtain a credible interval is to use the qunatiles of the posterior distribution
+| 
+| If we want $100 \times (1- \alpha)$ interval, we find numbers $\theta_{\frac{\alpha}{2}}$ and $\theta_{1- \frac{\alpha}{2}}$
+| 
+| $\theta$ can lie in this interval
+
+$$
+\begin{aligned}
+p(\theta < \theta_{\alpha / 2} | Y = y) = \alpha/2 
+\\
+p(\theta > \theta_{1 - \alpha/2} | Y = y) = \alpha /2 
+\\
+p(\theta \in [\theta_{\alpha / 2}, \theta_{1 - \alpha /2}] | Y = y) = 1- \alpha
+\end{aligned}
+$$
+
+| This makes sense in Frequentist approach, but to Bayesian this is not very useful since Frequentist proposes high sample sizes that is not realistic and is done usually in hypotheticals.
+| 
+| Use qunatile functions in R: `qbeta, qpois, qnorm,` etc
+| 
+| $\theta_{\alpha /2}$ is our $l(y)$
+| $\theta_{1- \alpha/2}$ is our $u(y)$
+
+## Ex: Interval for shooting skill in basketball
+
+| The posterior distribution for Robert Covington's three-point shooting percentage is a
+| Beta(49 \_ 478, 51 + 873) = Beta(528, 924)
+| 
+| For a 95% credible interval, $\alpha = 0.05$
+| - Lower endpoint: `qbeta(0.025, 528, 924)`
+| - Upper endpoint: `qbeta(0.975, 528, 924)`
+| $[\theta_{\alpha/2}, \theta_{1 - \alpha/2}] = [0.34, 0.39]$
+| 
+| Compared to frequentist confidence interval without prior information: [0.39, 0.59] was much wider
+| - the added data the interval narrows. Like in frequentists the increase in $n$ the confidence interval is narrowing.
+| The actual end of season percentage was $0.37$ so this result was encouraging
+| Credible intervals and confidence intervals have different meanings.
+
+## Highest Posterior Density (HPD) Region
+
+| **Definition: HPD region** a 100 $\times (1- \alpha)$ HPD region consists of a subset of the parameter space $R(y) \in \theta$ such that
+| - $P(\theta \in R(y) | Y = y) = 1 - \alpha$
+|         - The prob that $\theta$ is in the HPD region is $1-\alpha = 0.95$
+| - If $\theta_a \in R(y)$ and $\theta_b \not \in R(y)$, then $p(\theta_a | Y = y) > p(p(\theta_b | Y = y))$
+|         - All points in an HPD region have a higher posterior density than points outside the region
+| 
+| The HPD region can be discontinuous (hence "region")
+| 
+| HPD gives the shortest total length
+| By allowing discontinuity all points inside our region will have higher probability or probability density value than points outside.
+| 
+| Every $\theta$ value inside the region we assign in the distribution will have probability higher than all the points in the distribution outside of it
+| Start at the mode of the distribution and every where away from it will be decreasing.
+| 
+| As we widen the region we are widening the probability interval.
+| So we are getting the narrowest region; we are getting the highest probabilities as fast as possible.
+| 
+| The HPD is the smallest region with probability $(1- \alpha)$
+| 
+| Areas in the distribution with dips are less likely, so the interval with a bimodal distribution will be very wide.
+| With HPD, we can select 2 HPD regions and we will have 2 narrower intervals around the peaks of the distribution. It will be the most informative way to capture the probability.
+| 
+| Quantile vs HPD intervals:
+| - Quantile and HPD will be roughly the same until the higher probabilities $\approx 0.95$ but HPD is generally smaller than quantile.
+| 
+| **Notes:**
+| - Look for the highest point on the curve
+| - It gives a better summary of the distribution
+| 
+
+## Calibration: Frequentist Behaior of Bayesian Intervals:
+
+| A credible interval is calibrated if it has the right frequentist coverage
+|  - It should match reality given enough parallel universes / samples
+| 
+| A Bayesian credible intervals usually won't have correct coverage
+| - we are more unsure. Does our region match reality?
+| - We want it to match reality but that is hard
+| 
+| If our prior was well-calibrated and the sampling model was correct, we'd have well-calibrated credible intervals
+| - we get well-calibrated intervals by finding well-calibrated priors
+| Specifying nearly calibrated prior distributions is hard.
+| 
+| 
+
+## Calibrated Probability Intervals
+
+| Calibration is important but only part of the story.
+| 
+| We want well calibrated bu small intervals
+| 
+| How you could have gotten a perfect score on the quiz:
+| - For 5 of the answers select $[-1 \text{ Trillion},+1 \text{ Trillion}]$ (ensures it will cover)
+| - For the other 5 answers, select $[-0.01, + 0.01]$ (ensures it won't cover)
+| 
+| Domain expertise helps us develop smaller prior distributions (calibration?)
+| - Usually at the cost of calibration
+| - people tend to be overconfident
+|           - Bringing in prior information is important but always enter with a bit of caution. We don't want to be overconfident in our prior beliefs.
+| - Alternatives to domain expertise?
+
+## Objective and Subjective Bayesianism
+
+### Subjectie Bayesianism
+
+| So far we have focused on defining priors using domain expertise
+| 
+| Domain knowledge leads to better results
+| 
+| "Subjective" Bayes
+| - Essentially what we have discussed so far
+| - Priors usually represent subjective judgements can't always be rigorously justified
+| - There has been a push to more objective priors, more mathematically based priors.
+| 
+| Alternative: "Objective" Bayes
+
+### Objective Bayesianism
+
+| Is there a way to define "objective" prior distributions?
+| 
+| As the amount of data becomes large, the data dominates the prior distribution
+| 
+| $X \sim Beta(a,b) \Rightarrow E[X] = \frac{a}{a+b}$
+
+$$
+\begin{aligned}
+Y &\sim Bin(n, \theta) 
+\\
+\theta &\sim Beta(1,1) \ \ \ \ (Unif)
+\\
+P(\theta | y) &\sim Beta(y+1, n-y+1)
+\\
+E[Y|\theta] = \frac{y+1}{n-y+1+y+1} = \frac{y+1}{n+2} \approx \frac{y}{n} \ \ (\hat{\theta}_{\text{MLE}})
+\end{aligned}
+$$
+
+| Also called "reference" or "default" priors
+| 
+| Find prior Distributions that lead to (approximately correct frequentist calibration)
+| 
+| Find prior distributions which minimize the amount of info contained in the dist
+| - Principle of maximum entropy (MAXENT) (the least informative)
+| - Entropy is like the inverse of the certainty in the distribution
+
+## Difficulties with Non-Informative Priors
+
+| Drawing from a uniform distribution, it is not as informative
+| Odds = $\frac{p}{1-p}$
+| 
+| If we say the distribution is uniform from zero to infinity that means nothing. It just says it could be anything
+| 
+
+$$
+\begin{aligned}
+Y &\sim Pois(\lambda) && \lambda \in \mathbb{R}^+
+\\
+p(\lambda) \ &\propto \mathbf{1}_{\lambda >0} &&
+\\
+\int p(\lambda) d\lambda = 1
+\\
+\int_0^\infty k e^{-\lambda} \lambda^y d\lambda = 1
+\\
+\text{Note: } p(\lambda) = Gamma(a,b) = \frac{b^a}{\Gamma(a)}e^{-b\lambda} \lambda^{a-1} 
+\\
+\text{This tells us that } b = 1, \ a = y+1
+\\
+p(\lambda | y) & \ \propto \ Gamma(y+1,1) \Rightarrow k = \frac{1^{y+1}}{\Gamma(y+1_)}
+\\
+\boxed{\text{This is an Improper Prior Distribution}}
+\end{aligned}
+$$
+
+| We can use these non-informative priors and still get inferior posterior distributions
+
+## Improper Prior Distributions
+
+| For the Beta distribution we chose a uniform prior (e.g.: $p(\theta) \ \propto$ const). This was ok because
+| - $\int_0^1 p(\theta) d\theta - const < \infty$
+| - We say this prior distribution is proper because it is integrable
+| 
+| For the Poisson distribution, try the same thing: $p(\lambda) \ \propto \ const$
+| - $\int_0^\infty p(\lambda) \ d\lambda = \infty$
+| - In this case, we say $p(\lambda)$ is an improper prior
+| 
+| The $\lambda$, mean we knew nothing at all
+| We still use it because it still produces a proper posterior.
+| We need to check if the improper prior implies a proper posterior
+| 
+| Sometimes there is an absence of precise prior information
+| 
+| The prior distribution does not have to be proper, but the posterior does
+| - A proper dist is one with an integrable density
+| - If you use an improper prior dist, you need to check that the post dist is also proper
+| 
+| Beta is very flexible.
+
+## Posterior Predictive Distribution
+
+| An important feature of Bayesian Inference is the existence of a predictive distribution for new obs
+| - Let $\tilde{y}$ be a new (unseen) obs and $y_1, \ldots, y_n$ these are existing data, be the obs data
+| - The posterior predictive dist is $p(\tilde{y} | y_1, \ldots, y_n)$ This does not have any $\theta$
+| 
+| The predictive dist does not depend on unknown parameters
+| 
+| The predictive dist only depends on observed data
+| 
+| Asks: what is the prob dist for new data given obs of old data
+| 
+| 
+
+## Another Basketball Example
+
+| If I take two free throw shots and make 1 out of 2 shots, how many do you think I make if I take 10 more?
+| 
+| $\hat{\theta}_{\text{MLE}} = 0.5$
+| 
+| If my true "skill" was $50%$, then $\bar{Y} \sim Bin(10, 0.50)$
+| - we are accounting for variability. The sampling variability is taken into account into the model. What is missing is the uncertainty about the true parameter $\theta$
+| 
+| We're not really certain what my true skill is
+| 
+
+## Posterior Prediction
+
+| If you know $\theta$, then we know the distribution over future attempts:
+
+$$
+\tilde{Y} \sim Bin(10,  \theta)
+$$
+
+| We are going to say our true $\theta$ is any on a range $0.1 - 0.9$
+| 
+| We already observed 1 out of 2 attempts
+| 
+| Assume a Beta(1, 3) prior distribution (sort of arbitrary)
+| - e.g. a priori you think I'm more likely to make $25%$ of my shots
+| 
+| Then $p(\theta | Y-1, n = 2)$ is a Beta(2,4)
+
+$$
+\begin{aligned}
+P(\theta | Y =1, n = 2)= L(\theta) P(\theta)
+\\
+\sim Beta(y_a, n- y + b)
+\\
+\sim Beta(1 + 1 = 2, 2-1 + 3 = 4)
+\end{aligned}
+$$
+
+| Intuition: We are going to weight each of those $\theta$s by our posterior: $\tilde{Y} \sim Bin(10, \theta)$ by $p(\theta | y-1, n=2)$
+| 
+| If I take 10 moer shots how many will I make
+| $E[\theta | y] = \frac{2}{6} = \frac{1}{3}$
+| 
+| We are interpolating the possible $\theta$s after the weights and we get our posterior predictive distribution
+
+$$
+p(\theta) = Beta(1,3) , p(\theta | y) = Beta(2,4)
+$$
+
+| The predictive density $p(\tilde{y} | y)$ answers the question "If I take 10 more shots, how many will I make, given that I already made 1 of 2?
+| 
+
+$$
+\begin{aligned}
+\underbrace{P(\tilde{y} | y_1, \ldots, y_n)}_{\text{No } \theta \text{'s}} = 
+\int \underbrace{p(\tilde{y} | \theta)}_{\text{Bin with } \theta \text{ known}}
+\ \ 
+\underbrace{p(\theta | y_1, \ldots, y_n)}_{\text{Posterior gives weight to each } \theta}  d\theta
+\end{aligned}
+$$
+
+| We have an entire posterior that reflects our belief based on the data.
+| 
+
+## Predictive Distribution: Example
+
+$$
+\begin{aligned}
+p(\lambda) &\sim Gamma(a,b)
+\\
+p(\tilde{y} | \lambda) &\sim Pois(\lambda)
+\\
+p(\tilde{y}) &= \int p(\tilde{y} | \lambda) \overbrace{p(\lambda)}^{\text{Prior instead of Posterior}} d\lambda
+\\
+p(\tilde{y}) &= \int_0^\infty 
+\frac{\lambda^{\tilde{y}}e^{-\lambda}}
+{\tilde{y}!} \int_0^\infty \lambda^{\tilde{y} + a - 1}
+e^{- (b+1)\lambda} 
+d\lambda
+\\
+\text{This looks like a Gamma distribution again!}
+\\
+p(\tilde{y}) &= 
+\end{aligned}
+$$
+
+| If the process that generated the data is Poisson, then the posterior or data that is predicted should also be Poisson.
+
+$$
+\int_0^\infty \lambda^{\tilde{a} - 1}e^{-\tilde{b}\lambda}d\lambda
+\\
+\text{Needs } \frac{\tilde{b}^{\tilde{a}}}{\Gamma(\tilde{a})} \text{ to integrate to one}
+\\
+\implies \int_0^\infty \lambda^{\tilde{a} - 1} e^{- \tilde{b} \lambda} d \lambda =
+\frac{1}{\frac{\tilde{b}^{\tilde{a}}}{\Gamma(\tilde{a})}} = 
+\frac{\Gamma(\tilde{a})}{\tilde{b}^{\tilde{a}}}
+\\
+p(\tilde{y}) = \frac{b^a}{\Gamma(a)\tilde{y}!} \frac{\Gamma(\tilde{a})}{\tilde{b}^{\tilde{a}}} = \frac{b^a}{\Gamma(a) \tilde{y}!}\frac{\Gamma(a+\tilde{y})}{(b+1)^{a + \tilde{y}}}
+$$
+
+This is the prior Predictive Distribution
+
+| The posterior predictive distribution describes our uncertainty about a new obs after seeing n obs
+| 
+| We can replace our posterior with our prior in this
+
+$$
+p(\tilde{y} | y_1, \ldots, y_n) = \int p(\tilde{y} | \theta) \overbrace{p(\theta | y_1, \ldots, y_n)}^{p(\theta)} d\theta
+$$
+
+| It incorporates uncertainty due to the sampling in a model $p(\tilde{y} | \theta)$ and our posterior uncertainty about the data generating parameter $p(\theta | y_1, \ldots, y_n)$

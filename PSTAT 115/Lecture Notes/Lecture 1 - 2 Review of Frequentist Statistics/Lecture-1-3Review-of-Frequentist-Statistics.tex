@@ -1,0 +1,783 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{fvextra}
+\fvset{breaklines=true, breakanywhere=true}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Lecture 1-3 Review of Frequentist Statistics},
+  pdfauthor={Felix Ngo},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Lecture 1-3 Review of Frequentist Statistics}
+\author{Felix Ngo}
+\date{2026-01-05}
+
+\begin{document}
+\maketitle
+
+knitr::opts\_chunk\$set(echo = TRUE)
+
+\subsection{Frequentist philosophy}\label{frequentist-philosophy}
+
+The frequency of outcomes informs our conclusions\\
+The parameters exists in nature even if we don't know them.\\
+``That parameter in nature exists and is fixed, and we are trying to
+guess what that is.''\\
+
+\subsubsection{How it works}\label{how-it-works}
+
+We sample from a population, a finite subset of the population.\\
+Our goal is to learn about the population from the sample.\\
+\strut \\
+The \textbf{estimand} is the thing that we want to infer, what we want
+to guess.
+
+\subsubsection{Random Variables}\label{random-variables}
+
+Random Variable \(Y\)\\
+- has variability and can take on (possibly infinite) different values\\
+- Is associated with a distribution\\
+\strut \\
+In this class, the ``weight'' is meant to refer the probability that
+biases the outcome.\\
+The outcome of an experiment is the \emph{realization} of the random
+variable.\\
+\strut \\
+Notation:\\
+- \(Y\) denotes a random variable\\
+- \(y\) denotes a \emph{realization} of that random variable and is not
+random.\\
+\strut \\
+
+\subsubsection{Constants}\label{constants}
+
+Constants are quantities with 0 variance\\
+- constants can be known: e.g, observed data\\
+\strut ~~~~~~~~- experiment where I flip a coin and observe 5 heads\\
+- constants can be unknown\\
+\strut ~~~~~~~~- \(\theta\): the weight of the coin
+
+\subsubsection{Setup}\label{setup}
+
+The sample space \(Y\) is the set of all possible datasets we could
+observe\\
+- We observe \emph{one} dataset, \(y\), from which we hope to learn
+about the world. e.g: \(y = 5\) (heads)\\
+The parameter space \(\Theta\) is the set of all possible parameter
+value \(\theta\) e.g: \(\theta \in [0,1]\)\\
+- \(\theta\) encodes the population characteristics that we want to
+learn about. \(\theta\) takes the idea or concept of likelihood and
+encodes it into a numerical value.\\
+Our sampling model \(p(y | \theta)\) describes our belief about what
+data we are likely to observe for a given value of \(\theta\)\\
+\strut \\
+Given \(\theta\), what are the chances of \(y\). The estimator,
+\(\hat{\theta}(y)\) depends on the data. Say we take the average of the
+population: \(\bar{y}\) and use that as our estimator for our estimate:
+\(\hat{\theta}(\bar{y})\). That is our rule.\\
+\strut \\
+
+\subsubsection{The Likelihood function}\label{the-likelihood-function}
+
+The likelihood is the ``probability of the observed data'' expressed as
+a function of the unknown parameter.\\
+A function of the unknown constant \(\theta\)\\
+\strut \\
+The difference is that this function is a function of \(\theta\):\\
+\(L(\theta) = p(Y | \theta)\); where \(y\) is known and \(\theta\) is
+unknown It depends on the observed data \(y(y_1, y_2, \ldots, y_n)\)\\
+\strut \\
+Asks, what \(\theta\) option makes this outcome \(y\) the most likely?\\
+\strut \\
+Note that if we take the integral of the likelihood:\\
+\(\int_0^1 \mathcal{L}(\theta, y) d\theta = ?\)\\
+\strut \\
+If we take the integral of the probability:\\
+\(\int_0^1 p(y | \theta) dy = 1\)\\
+
+\subsubsection{Independent Random
+Variables}\label{independent-random-variables}
+
+\(Y_1, \ldots Y_n\) are random variables\\
+\strut \\
+We say \(Y_1, \ldots, Y_n\) are conditionally independent given
+\(\theta\) if
+\(p(Y_1, \ldots, Y_n | \theta) = \prod_{i=1}^np(Y_i|\theta)\)\\
+\strut \\
+Conditional independence means that \(Y_i\) gives no additional about
+\(Y_j\) beyond that in knowing \(\theta\)
+
+\subsubsection{Example: A Binomial
+Model}\label{example-a-binomial-model}
+
+Assume I go to the basketball court and take \(5\) free throw shots\\
+\strut \\
+Model the number of shots I make using a \(Bin(5,\theta)\)\\
+\(theta\) represents true skill\\
+\strut \\
+We represent it using the Likelihood:\\
+
+\[
+\begin{aligned}
+\mathcal{L}(\theta) = P(y | \theta) = \binom{5}{y} \theta^y (1-\theta)^{5-y} \\
+\alpha \ \theta^y (1-\theta)^{5-y}
+\end{aligned}
+\]
+
+We are leaving everything that is not \(\theta\)
+
+\subsection{Maximum Likelihood
+Estimation}\label{maximum-likelihood-estimation}
+
+The MLE is the value of \(\theta\) that makes the data the most likely\\
+\strut \\
+To compute the MLE\\
+1. Writedown the likelihood and take its log:
+
+\[
+\log(\mathcal{L}(\theta)) = \ell (\theta)
+\]
+
+2. Take the derivative of \(\ell (\theta)\) with respect to \(\theta\).
+The score function.
+
+\[
+\ell ' (\theta) = \frac{d\ell (\theta)}{d \theta}
+\]
+
+3. Solve for \(\hat{\theta}\) s.t \(\ell ' (\theta) = 0\)\\
+\strut \\
+We are getting the critical points and test it\\
+\strut \\
+Let's use the basketball example\\
+\strut \\
+1. \(\mathcal{L}(\theta) \alpha \theta^y (1-\theta)^{n-y}\)\\
+-
+\(\log(\mathcal{L}(\theta)) = \ell (\theta) = y \log(\theta) + (n - y) \log(1 - \theta)\)\\
+2.
+\(\frac{d \ell(\theta)}{d\theta} = \frac{y}{\theta} - \frac{n-y}{1-\theta} = y(1-\theta)\)\\
+-
+\(\frac{y}{\theta} = \frac{n-y}{1-\theta} \to (n-y)\theta = y(1-\theta)\)\\
+\(\hat{\theta}_{\textrm{MLE}} = \frac{y}{n}\)\\
+\strut \\
+Example: Binomial\\
+\strut \\
+- Assume we are polling the presidential race in the next US
+presidential election\\
+- We poll 25 random students in the class \(Y_1, \ldots, Y_n\) for
+\(n = 25\)\\
+\(Y_i\) is either 0 (Trump) or 1 (Harris)\\
+\strut \\
+- \(Y_i \sim Bern(\theta)\) where \(Bern(\theta)\) is equivalent to
+\(Bin(1,\theta)\)\\
+\strut ~~~~~~- Bernoulli random variables are binomial with one trial\\
+\strut ~~~~~~- Assume our class is a simple random sample population\\
+- How do we estimate \(\theta\) for multiple observations
+
+\[
+\mathcal{L}(\theta) = P(y_1, y_2, \ldots, y_25 | \theta) = \prod_{i=1}^25 P(Y_i | \theta)
+\]
+
+\[
+\begin{aligned}
+p(y_1, y_2, \ldots, y_n | 1, \theta) = p(y_1, y_2, \ldots, y_n | \theta) \\
+= p(y_1 | \theta) p(y_2 | \theta) \ldots p(y_n | \theta) \\
+= \prod_{i=1}&n p(y_i | \theta) \\
+= \prod_{i=1}^n \binom{1}{y_i} (1-\theta)^{(1- y_i)}\\
+= \left[\prod_{i=1}^n \binom{1}{y_i}\right] \theta^{\sum_{i=1}^n y_i}(1- \theta)^{n- \sum_{i=1}^n y_i} \\
+= \mathcal{L}(\theta) \\
+\alpha \theta^{\sum_{i=1}^n y_i}(1-\theta)^{n-\sum_{i=1}^n y_i}
+\end{aligned}
+\]
+
+We are tdropping anything that dont have anything to do with
+\(\theta\)\\
+
+\subsection{Sufficient Statistics}\label{sufficient-statistics}
+
+- Let \(\mathcal{L}(\theta) = p(y_1, \ldots, y_n | \theta)\) bet the
+likelihood and \(s(y_1, \ldots, y_n)\) be a statistic\\
+- \(s(y)\) is a sufficien tstatistic if we can write
+
+\[
+\mathcal{L}(\theta) = h(y_1, \ldots, y_n)g(s(y), \theta)
+\]
+
+~~~~~~~~- \(g\) is only a function of \(s(y)\) and \(\theta\);
+\(g=\theta^y (1-\theta)^{5-y}\)\\
+\strut ~~~~~~~~- \(h\) is not a function of \(\theta\);
+\(h = \binom{5}{y}\)\\
+Sufficient means we've extracted all information that we can from our
+statistic.\\
+\strut \\
+- This is known as the factorization theorem\\
+\(\mathcal{L}(\theta) \alpha g(s(y), \theta)\)\\
+\strut \\
+- Intuition: a sufficient statistic contains all of the information
+about \(\theta\)\\
+\strut \\
+example: if we want to measure student heights, if we view each
+students' heights we have captured all information but it is not very
+useful. If we aggregate and average it and reduce the dimensional to
+one, it is more useful and more comprehensible.\\
+\strut \\
+\strut ~~~~~~~~- Many possible sufficient statistics\\
+\strut ~~~~~~~~- We often want a statistic of lowest possible dimension
+(minimal sufficient statistic)
+
+~~~~~~~~- What are some sufficient statistics in the previous binomial
+example?\\
+
+\[
+\frac{\sum_i z_i}{n}, \sum_{i} z_i , (z_1, \ldots, z_5)
+\]
+
+All the information is in this statistic, but it is in the highest
+dimension possible, so we want to avoid it. In the basketball example,
+the order of these observations don't matter or don't tell us any
+additional information since we've assumed that these observations
+(basketball shots) are independent.
+
+\subsection{Estimators and Estimates}\label{estimators-and-estimates}
+
+- In classical (frequentist) statistics, \(\theta\) is an unknown
+constant.\\
+\strut \\
+- An estimator of a parameter \(\theta\) is a function of the random
+variables, \(Y\). It is the rule and how you do it.\\
+\strut \\
+- The estimate is the constant, realization of random variable, best
+guess of parameter\\
+\strut \\
+\strut ~~~~~~~~~~- E.g. for
+Binomial\((1, \theta): \hat{\theta}(Y) = \frac{\sum_i Y_i}{n}\)\\
+\strut ~~~~~~~~~~- An estimator is a random variable\\
+\strut \\
+- \(\hat{theta}(y)\) as a function of realized data is called an
+estimate.\\
+\strut ~~~~~~~~~~- Plug in observed data \(y = (y_1, \ldots, y_n)\) to
+estimate \(\theta\)\\
+\strut ~~~~~~~~~~- An estimate is a non-random constant (it has \(0\)
+variability)\\
+\strut ~~~~~~~~~~- E.g. in the
+Binomial\((n, \theta), \hat{\theta} = \bar{y} = \frac{\sum_i y_i}{n}\)
+is the maximum likelihood estimate for the binomial proportion.
+
+\subsection{Bias and Variance}\label{bias-and-variance}
+
+- Estimators are random variables. What are some RV properties that are
+desirable?\\
+\strut ~~~~~~~~- Unbiased?\\
+\strut ~~~~~~~~- Small Variance?\\
+\strut ~~~~~~~~- Sufficient?\\
+\strut ~~~~~~~~~~~~~~~~~~~~~~~~- We want to make sure we have all
+information available so we don't leave out anything useful.\\
+\strut ~~~~~~~~- Consistent?\\
+\strut ~~~~~~~~~~~~~~~~~~~~~~~~- If our sample gets larger, is our
+variance getting smaller?\\
+\strut \\
+- Bias: \(E[\hat{\theta}] - \theta\)\\
+\strut ~~~~~~~~~~- If equal to 0, means the estimator is unbiased\\
+\strut ~~~~~~~~~~- E.g. expectation of the binomial MLE:
+\(E[\hat{\theta}] = E[\frac{\sum_{i} y_i}{n}] = \theta\)\\
+- Var\((\hat{\theta}) = E[(\hat{\theta} - E[\hat{\theta}])^2]\)\\
+\strut ~~~~~~~~~~- E.g. variance of the binomial MLE is
+
+\[
+\textrm{Var}[\hat{\theta}] = \textrm{Var} \left( \frac{\sum_i Y_i}{n}\right) = \frac{\theta (1-\theta)}{n}
+\]
+
+Note, \(Var(aY_1 + bY_2) = a^2 Var(Y_1) + b^2Var(Y_2)\) (iff the \(Y\)'s
+are independent)
+
+\[
+Var(\frac{\sum_{i=1}^n Y_i}{n}) = \frac{1}{n^2} Var(\sum_{i}^n Y_i) = \frac{\theta(1-\theta)}{n}
+\]
+
+- Want estimators that have low bias and variance and variance because
+this implies low overall error.\\
+- Mean squared error equals: bias\(^2\) + variance\\
+\(MSE: E[(\hat{\theta} - \theta)^2] =\) Bias\(^2\) + variance
+
+\subsubsection{Bias}\label{bias}
+
+The average difference between the prediction and the response\\
+Dart board, clustered hits above the bullseye\\
+statistical definition:
+
+\[
+E[\hat{\theta} - \theta]
+\]
+
+\subsubsection{Variance}\label{variance}
+
+The dartboard, hits are all over the bullseye not clustered.\\
+Statistical definition of variance:
+
+\[
+E[\hat{\theta} - E[\hat{\theta}]]^2
+\]
+
+\subsection{Bias and Variance}\label{bias-and-variance-1}
+
+In this class we are going to introduce bias into our estimators.
+
+\subsection{Maximum Likelihood
+Estimators}\label{maximum-likelihood-estimators}
+
+Under relatively weak conditions:\\
+- The MLE is consistent. It converges to the true value as the ample
+size goes to infinity.\\
+\strut ~~~~~~~~- Need bias and variance to go to 0 as sample size
+increases\\
+- The MLE is asymptotically optimal. For ``large'' sample sizes, it has
+the lowest variance\\
+- Equivariance: if \(\hat{\theta}\) is the MLE for \(\theta\) the
+\(g(\hat{\theta})\) is the MLE for \(g(\theta)\). This is our best
+property; it is our plug-in-play property.
+
+\[
+\begin{aligned}
+\tau = \sqrt{\theta} \\
+\hat{\tau}_{MLE} = \sqrt{\hat{\theta}_{MLE}}
+\end{aligned}
+\]
+
+\subsection{Confidence Interval
+Simulations}\label{confidence-interval-simulations}
+
+Let's do 50 hypothetical replications to illustrate confidence
+intervals.\\
+\strut \\
+We do 50 experiments, and from those outcomes we generate 50 confidence
+intervals. The point of the confidence intervals is to generate an
+interval estimate around a parameter\\
+If we use our procedure repeatedly, of all the times we sample we expect
+95\% of those uncover the truth.\\
+\strut \\
+- will have 50 confidence intervals based on 50 simulated datasets\\
+- A \(95%
+\) interval means that on average \(95%
+\) of these \(50\) intervals will cover the true value.
+
+\[
+P(\underbrace{L(Y)}_{\text{Random Endpoint}} 
+\le 
+\overbrace{\theta}^{\text{Fixed}} 
+\le
+\underbrace{U(Y))}_{\text{Random Endpoint}} = 0.95
+\]
+
+Our variability comes from our sampling.\\
+Remember this is still under the frequentist paradigm.\\
+In practice, we only get one shot of the data; a single data set given
+to you, etc.\\
+So there's no way to know if we captured the truth, most of the times.\\
+\strut \\
+In the equation, the \(Y\) is the only things that are random.\\
+\(P(L(y) \le \theta \le U(y)) = \begin{cases}1\\ 0 \end{cases}\) It is
+either \(1\) or \(0\).\\
+This is not random, the \(y\) is not random since this represents the
+captured the data. There is no uncertainty; we either captured it or we
+haven't
+
+\subsubsection{95\% Confidence Intervals}\label{confidence-intervals}
+
+Suppose the truth is that \(60%
+\) of the population will vote for `candidate 1'\\
+\strut \\
+In the real world we only get one sample or one confidence interval\\
+So we can have the \(5%
+\) chance that we have the interval that does not cover the true
+parameter.\\
+\strut \\
+We expect \(0.05 \times 50 = 2.5\) of the interval to \emph{not} cover
+the true parameter \(p=0.6\) on average.\\
+Therefore, our singular confidence interval won't be enough to say
+confidently we did capture the true parameter we just know the chance
+that the interval did. But there's no way of knowing.\\
+
+\subsubsection{50\% Confidence Intervals}\label{confidence-intervals-1}
+
+We expect \(0.50 \times 50 = 25\) of the intervals to \emph{not} cover
+the true parameter, \(0.6\)\\
+The intervals are more narrow, if all things equal (ceteris parabis) if
+we want to get \(50%
+\) of the intervals to be right we can use smaller intervals.\\
+\strut \\
+A narrower interval is more informative, it gives us a better idea of
+what's happening in the data; what's going on with the parameter.\\
+
+\subsubsection{Tradeoff}\label{tradeoff}
+
+The narrower the interval the more useful the information it is, but it
+comes at the cost of being more likely to be wrong\\
+\strut \\
+Basically our tradeoff:\\
+- Having \(100%
+\) confidence with really wide intervals means we are \(100%
+\) certain we know nothing\\
+- Having \(50%
+\) confidence with a narrow interval means we are \(50%
+\) certain that the parameter lies within a more informative range.\\
+
+\subsection{Data Generating Process
+(DGP)}\label{data-generating-process-dgp}
+
+DGO: a statistical model for how the observed data might have been
+generated\\
+- Often write DGP using pseudo code\\
+We can write it in one line in \texttt{R}\\
+We basically write a story and take it and make it into a statistical
+model about the world\\
+\strut \\
+The DGP should tell a story about how the data came to be\\
+- as a researcher this is important\\
+- during a job it won't be as important since we are usually given the
+information where the data came from\\
+\strut \\
+Can translate the DGP into a statistical model.\\
+- This is where our value lies\\
+- Looking at an abstract problem and how can it be translated into a
+statistical model and be inputted into a computer\\
+\strut \\
+Ex: Taking samples for oxygen content. We find that the oxygen is
+normally distributed and we say that is our DGP. We can interpret why
+that oxygen is normally distributed with some mean and standard
+deviation, something happening in the world like algae correlation,
+etc.\\
+\strut \\
+Assume everybody goes to a basketball court and takes 10 free throw
+shots.\\
+- Makes is x axis, number of people is y axis (a histogram)\\
+- 8 made 5/10\\
+- 4 made all 10\\
+\strut \\
+- This is a Bimodal distribution.\\
+Let's propose an explanation as to why:\\
+- It could be that we are observing 2 sub-populations\\
+\strut ~~~~~~~~- One group that do not play basketball and have a low
+skill level\\
+\strut ~~~~~~~~- The other that do play basketball more regularly and
+have a high skill level\\
+\strut ~~~~~~~~- The dip in the middle could represent the outliers or a
+smaller group that have occasionally played.\\
+\strut \\
+For our DGP, we only get to see the imprint of the data, after the fact,
+and from it we need to come up with a plausible explanation of how it
+came to be. What kind of plausible story can we tell that results in
+that bimodality from before?\\
+\strut \\
+From our hypothesis: Some students play basketball and some don't.
+Before you take your shots we record whether you have played before
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# assume theta\_1 \textgreater{} theta\_0}
+\CommentTok{\# for (i in 1:100)}
+\CommentTok{\#   {-} Generate z\_i from Bin(1, phi)}
+\CommentTok{\#     {-} p\_i = theta\_0 if z\_i = 0}
+\CommentTok{\#     {-} p\_i = theta\_1 if z\_i = 1}
+\CommentTok{\#   {-} Generate y\_i from a Binom(10, p\_i)}
+\CommentTok{\# return y = (y\_1, ... y\_100) and z = (z\_1, ..., z\_100)}
+\end{Highlighting}
+\end{Shaded}
+
+We are making a lot of assumptions, of independence. We are assuming
+that saying yes that you have played before guarantees that you are
+better at shooting shots. We are assuming that no one is learning or
+changing anything. We are assuming the environmental variables aren't
+affecting their shots.\\
+No model is correct. But many models are useful
+
+\subsubsection{Mixture Models}\label{mixture-models}
+
+\[
+\begin{aligned}
+Z_i = \begin{cases} 0 & \text{if the } i^{th} \text{ if student doesn't play basketball}\\ 1 & \text{if the } i^{th} \text{ if student does play basketball}\end{cases} \\
+Z_i \sim Bin(1, \phi)
+\\
+Y_i \sim \begin{cases}Bin(10, \theta_0) & \text{ if } Z_i = 0 \\ Bin(10, \theta_1) & \text{ if } Z_i = 1  \end{cases}
+\end{aligned}
+\]
+
+\textbf{Table of Relevant Quantities}\\
+- Can be a fixed constant or a random variable\\
+- Can be observable or unobservable\\
+Creating this table is helpful to keep track of all relevant
+
+\[
+\begin{array}{c|c|c}
+& \text{Obs./known} & \text{Unobs./Unknown} \\ \hline 
+\text{Var > 0}& Y_1, \ldots, Y_{100} & \\ & Z_1, \ldots, Z_{100} &  \\ \hline
+\text{Var = 0 (constant)} & y_1, \ldots, y_{100} & \theta_0, \theta_1\\ & z_1,\ldots, z_{100} & \phi \\ & n
+\end{array}
+\]
+
+\(z_i\) is observed.\\
+\strut \\
+\strut \\
+- A mixture model is a probabilistic model for representing the presence
+of subpopulations\\
+- The subpopulation to which each individual belongs is not necessarily
+known.\\
+\strut \\
+- When \(z_i\) is not observed, we sometimes refer to is as a clustering
+model\\
+\strut ~~~~~~- \emph{unsupervised} learning: Can we infer what group you
+belong to?\\
+\strut ~~~~~~- Recall from PSTAT 131\\
+\strut \\
+- \(z\) is observed\\
+
+\[
+\begin{aligned}
+\mathcal{L}(\phi, \theta_0, \theta_1) \ &\alpha \ p(y_1, y_2, \ldots, y_{100}, z_1, \ldots, z_{100} | \theta_0, \theta_1, \phi) 
+\\
+&= \prod_{i=1}^{100} p(y_i |z_i, \theta_0, \theta_1) p(z_i | \phi) 
+\\
+&= \prod_{i=1}^{100} \left[\left[\binom{10}{y_i} \theta_1^{y_i} (1- \theta_1)^{10 - y_i} \right]^{z_i} [\binom{10}{y_i} \theta_0^{y_i}(1- \theta)^{10 -y_i}]^{1-z_i} \times \phi^{z_i}(1- \phi)^{1-z_i}\right]
+\\
+&\alpha \ \theta_1^{\sum_{i}z_iy_i}
+(1- \theta_1)^{\sum_{i}z_i(10 - y_i)}
+\theta_0^{\sum_{i} (1-z_i)y_i}
+(1-\theta_0)^{\sum_{i}(1-z_i)(10-y_i)}
+\times 
+\phi^{\sum_{i}z_i} (1-\phi)^{\sum_{i}(1-z_i)}
+\end{aligned}
+\]
+
+We are taking everywhere where \(z_i =1\) multiplying it by \(y_i\)\\
+We have 6 sufficient statistics:
+\$\sum\emph{\{i\}z\_iy\_i,\sum}\{i\}z\_i(10 - y\_i), \sum\emph{\{i\}
+(1-z\_i)y\_i, \sum}\{i\}z\_i, \sum\_\{i\}(1-z\_i)(10-y\_i) \$\\
+But we only need 3 of these, some are giving redundent information\\
+\strut \\
+Together the following quantities are sufficient for
+\((\theta_0, \theta_1, \phi)\)\\
+- \(\sum_i y_i z_i\) (total number of shots made by experience
+players)\\
+- \(\sum_i y_i(1-z_i)\) (total number of shots made by inexperienced
+players)\\
+- \(\sum_i z_i\) (total number of experienced players)\\
+\strut \\
+\(\hat{\theta}_{0 \text{MLE}} = \frac{\sum_i y_i (1-z_i)}{10 \sum_i (1-z_i)}\)\\
+\(\hat{\theta}_{1 \text{MLE}} = \frac{\sum_i y_iz_i}{10 \sum_i z_i}\)\\
+\(\hat{\phi}_{\text{MLE}} = \frac{\sum_i z_i}{100}\)\\
+\strut \\
+Now let's do it without asking each student if they played or not so we
+have our unobserved sample of \(Z_1, \ldots, Z_{100}\)\\
+We update:
+
+\[
+\begin{array}{c|c|c}
+& \text{Obs./known} & \text{Unobs./Unknown} \\ \hline 
+\text{Var > 0}& Y_1, \ldots, Y_{100}   & Z_1, \ldots, Z_{100} &  \\ \hline
+\text{Var = 0 (constant)} & y_1, \ldots, y_{100} & \theta_0, \theta_1\\ & z_1,\ldots, z_{100} & \phi \\ & n
+\end{array}
+\]
+
+\subsubsection{A Finite Mixture Model}\label{a-finite-mixture-model}
+
+Even of we don't observe \(Z\), it's often useful to introduce it as a
+latent variable\\
+\strut \\
+Writing the observed data likelihood by integrating out the latent
+variables from the complete data likelihood\\
+
+\[
+\begin{aligned}
+p(y | \theta) &= \sum_z p(y, Z=z | \theta)
+\\
+&= \sum_z p(y | Z = z, \theta) p(Z = z | \theta)
+\end{aligned}
+\]
+
+We are adding in a \(Z\) but we can't observe it.\\
+The complete likelihood is everything, \(Z\)s and all.\\
+\strut \\
+We are marginalizing the \(Z\) when we are integrating.\\
+What's left is our observed likelihood.\\
+\strut \\
+Let's say instead of having two groups, we have multiple groups and a
+multi-modal distribution or \(k\) groups. So this probability of
+belonging to one of the groups: \(p(Z = z | \theta)\) we will replace
+with \(\pi\)\\
+\strut \\
+The probability \(p(y|Z =z, \theta)\) can be written as \(p_k(y)\) as we
+generalize for \(k\) groups.\\
+\strut \\
+In general, we can write a \(K\) component mixture model as:
+
+\[
+p(y) = \sum_k^K \pi_k p_k (y)
+\]
+
+with \(\sum\pi_k = 1\)\\
+\strut \\
+- \(Z\) is unobserved:
+
+\[
+\begin{aligned}
+\mathcal{L}(\theta_0, \theta_1, \phi) = p(y_1, \ldots, y_{100} | \theta_0, \theta_1, \phi) 
+\\
+= \prod_{i=1}^{100} \left[\sum_{z=0}^1 p(y_i, Z_i = z_i | \theta_0, \theta_1, \phi) \right]
+\\
+= \prod_{i=1}^{100} \left[ \phi \binom{10}{y_i} \theta_1^{y_1} (1-\theta_1)^{10 - y_i} + (1- \phi) \binom{10}{y_i}\theta_0^{y_i}(1-\theta)^{10 - y_i} \right]
+\end{aligned}
+\]
+
+Note that there are no \(z\)'s
+
+\subsubsection{Infinite Mixture Models}\label{infinite-mixture-models}
+
+- In the previous examples we had finite many outcomes/classes\\
+- latent variables can have infinitely many outcomes.\\
+- let's say that the shots are on a continuum.\\
+ex:
+
+\[
+\begin{aligned}
+\mu \sim N(0, \tau^2) 
+\\
+Y \sim N(\mu, \sigma^2) 
+\\
+p(y | \sigma^2, \tau^2) = \int \underbrace{ p(y, \mu | \sigma^2, \tau^2)}_{N(0, \sigma^2 + \tau^2)} \ d\mu
+\end{aligned}
+\]
+
+What is the marginal distribution of \(Y\)?\\
+
+\[
+\begin{aligned}
+Y = \mu + \epsilon \implies E[Y] = E[\mu] + E[\epsilon] 
+\\
+\epsilon \sim N(0,\sigma^2) \implies Var(Y) = Var(\mu) + Var(\epsilon)= \sigma^2 + \tau^2
+\end{aligned}
+\]
+
+By allowing the latent variable to have infinite possibilities, this is
+possible. This is more accurate to reality.\\
+
+\section{Summary}\label{summary}
+
+- likelihood, log likelihood, and MLE\\
+\strut ~~~~~~~~~~- They all hit their maximum around the same location\\
+- Confidence intervals (how they are defined in frequentist inference)\\
+\strut ~~~~~~~~~~- We are assuming we get to sample repeatedly (multiple
+universes)\\
+\strut ~~~~~~~~~~- The proportion of those confidence intervals that
+covers the true statistic is our \% confidence. ``The 95\% of these
+confidence intervals of the data generated in this manner are going to
+contain the true statistic.''\\
+- Sufficient statistics\\
+\strut ~~~~~~~~~~- We want the minimal sufficient statistic, the least
+amount of dimensions.\\
+\strut ~~~~~~~~~~- Data sets are technically sufficient statistics but
+super not useful, so we want to obtain a parameter that can still
+capture all information but reduce the amount to look at.\\
+- Mixture Models\\
+\strut ~~~~~~~~~~- There are models to model scenarios simultaneously.\\
+\strut ~~~~~~~~~~- Maybe we want to infer what group the observation is,
+and what values they may have\\
+\strut ~~~~~~~~~~- Extremely useful
+
+\end{document}

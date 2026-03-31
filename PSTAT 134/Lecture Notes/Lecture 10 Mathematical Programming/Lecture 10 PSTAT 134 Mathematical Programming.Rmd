@@ -1,0 +1,991 @@
+---
+title: "Lecture 10-11 Mathematical Programming"
+author: "Felix Ngo"
+date: "2026-02-17"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+Mathematical Programming in Data Science
+
+-   Data science is often about finding the best solution to a problem.
+
+-   Mathematical programming/optimization is a research area for formulating and solving such problems.
+
+-   Key components of a mathematical programming problem:
+
+-   Objective Function: a quantity to be maximized or minimized.
+
+-   defines what “best” means (e.g., profit, cost, error)
+
+-   Decision Variables: one or more variables that determine the outcome.
+
+-   e.g., quantity of products to produce, parameters of a model
+
+-   Constraints: restrictions that qualify possible solutions.
+
+-   e.g., resource capacity, time
+
+## Ex: OLS as Unconstrained optimization
+
+| OLS finds the best-fitting line to minimize $L^2$ norm of residuals:
+
+$$
+\min_{\beta_0, \beta_1} \sum_{i=1}^n (y_i - \beta_0 - \beta_1 x_i)^2 = \min_\beta \| y - \mathbf{x} \mathbf{\beta} \|_2^2
+$$
+
+| Where data is $(y_i, x_i)$ and $i=1, \ldots, n$
+
+-   Objective function $\| \mathbf{y} - \mathbf{X} \mathbf{\beta} \|_2^2 (L^2$-norm of errors)
+
+-   Decision variables: $\mathbf{\beta} = (\beta_0, \beta_1)'$
+
+-   Constraints: None($\beta_1, \beta_1$ can take any real values)
+
+-   OLS is an unconstrained optimization problem
+
+## An Alt Objective FUnction: Median Regression
+
+| What if objective function is a 1-norm, $\|v\|_1$?
+| We can change the norm so that the sum isnt
+
+$$
+\min_\beta \| \mathbf{y} - \mathbf{X} \mathbf{\beta} \|_1 = \min_{\beta_0, \beta_1}\sum_{i=1}^n | y_i - \beta_0 - \beta_1 x_i|
+$$
+
+| If the norm is infinity that is equiv to taking the norm of the i vector and taking the maximum over i.
+| $\| v \|_\infty = \max_i |v_i|$ or $L^p$-norm
+
+$$
+\|v\|_p = \left(\sum_{i=1}^d |v_i|^p \right)^{1/p}
+$$
+
+| Why is the infinity norm like that? If the $p$ gets larger and larger, approaching infinity, and take the $1/p$ root. The sum will be dominated by the largest element which gets raised to the largest power. Then that's why it is equal to the maximum element in $v$
+| 
+
+## OLS vs Median Regression
+
+| If we define regression problems that minimize the $L^p$ norm, if we take the 1 norm it is called the Median Regression
+| So, minimizing the $L^1$ norm in regression is called median regression.
+| 
+| In the simplest case, there are no predictors (estimating a constant)
+| $\min_\beta \sum_{i=1}^n |y_i - \beta|$
+| Then the solution is $\beta = \text{median}(y_1, \ldots, y_n)$
+| 
+| With OLS
+| $\min_{\beta}\sum(y_i - \beta)^2$
+| Then the solution is $\beta = \text{mean}(y)$
+| 
+| In full regression:
+| $\min_{\beta_0, \beta_1} \sum |y_i - \beta_0 - \beta_1 x_i |$
+| 
+| the fitted lines satisfies: The median of the residuals is zero
+| and more generally: the fitted line gives the conditional median of $Y|X$
+
+![OLSVSMEDIAN.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/OLSVSMEDIAN.png)
+
+| It is also including the outlier (the x)
+| We know from the characterization of the true norm, when it is squared it will have more leverage and influence our fit more.
+| 
+| We can see this looking at the grey points, and we see L1 (Median) is following them closely. Whereas, L2 (OLS) is trying to incorporate the outlier more, and Linf is most influenced by the outlier.
+| 
+
+$$
+\begin{aligned}
+OLS&: \min_\beta \|\mathbf{y} - \mathbf{X}\beta \|_2
+\\
+median&: \min_\beta \| \ldots \|_1
+\\
+Linf&: \min_\beta \| \ldots \|_\infty 
+\\
+&: \min_\beta(\max_i (|\sum_i|))
+\end{aligned}
+$$
+
+| The three regression objectives
+
+$$
+\begin{aligned}
+L^2(OLS)&: \min_\beta \sum_{i=1}^n (y_i - x_i^\top \beta )^2
+\\
+L^1 (median) &: \min_\beta \sum_{i=1}^n | y_i - x_i^\top \beta|
+\\
+L^\infty (Linf) &: \min_\beta \max_i | y_i - x_i^\top \beta | 
+\\
+\end{aligned}
+$$
+
+| In OLS, the residuals get huge weight since errors are squared. So OLS is strongly pulled toward outliers.
+| 
+| In median regression the outliers have less influence since errors grow linearly.
+| 
+| In minimax regression, it minimizes $\max_i | \text{residual}_i |$ so it tries to make the worst residual as small as possible.
+| 
+| Linf is saying choose the $\beta$s that minimize this value
+| 
+| The distance from the data points to the purple line we see that because Linf regression is trying to minimize the *worst* error, the distance to the line including the data labeled x is smaller than that distance.
+| - It tries to make the worst residual as small as possible
+| - It tries to balance the data points
+
+## Objective Function and Norms
+
+-   $L^1$ is robust to extreme points
+
+-   $L^\infty$ is more sensitive to extreme points
+
+-   $\to L^\infty$ - regression tries to minimize the maximum error
+
+-   e.g., minimize
+
+-   useful if you want to promise equally distributed service, e.g., you are contracted to optimize waiting times between callers so that the customer that is abnormally waiting the longest (the outlier) is not going to have so much of a wait difference compared to the rest
+
+-   $L^2$ is a compromise between the two
+
+Choice of objective function is crucial in defining an optimization problem
+
+-   Changes the meaning of what is the “best”
+
+-   Changing the objective function leads to different solutions
+
+### What about Constraints?
+
+| What if we add constraints on $\beta$?
+
+-   $\beta_0 = 0$: line must pass through the origin
+
+-   $\beta_1 \ge 0$: only consider non-negative sloped line
+
+-   ex: we are modeling an organism growth and we know that it does not shrink. If we get a $\beta < 0$ then we know that it is just an artifact of our data so we would want to add this constraint to avoid that artifact.
+
+-   $\| \beta \| \le c$: means only consider lines with small coefficients
+
+-   $\| \beta \|_1 \le c$: Lasso constraint
+
+-   $\| \beta \| \le c$: Ridge Constraint
+
+-   $\| \beta \|_\infty \le c$: coefficients are bounded by $c$
+
+## Specifying constrained optimization problems
+
+-   OLS with $\beta_0 = 0$ constraint can be written as
+
+$$
+\min_\beta \|\mathbf{y} - \mathbf{X} \beta \|_2^2 \text{ subject to } \beta_0 = 0
+$$
+
+-   Median regression with $\beta_1 \ge 0$ constraint can be written as
+
+$$
+\min_\beta \|\mathbf{y} - \mathbf{X} \beta \|_1 \text{ subject to } \beta_1 \ge 0
+$$
+
+-   OLS with lasso constraint $\|\beta\|_1 \le c$ can be written as
+
+$$
+\min_\beta \|\mathbf{y} - \mathbf{X} \beta \|_2^2 \text{ subject to } \| \beta_1 \| \le c
+$$
+
+### PCA as optimization
+
+| For centered data (all the means have been removed) matrix $X \in \mathbb{R}^{n \times p}$
+| 
+| First PC loading vector $v_1$ can be obtained by solving,
+| 
+
+$$
+\begin{aligned}
+\max_{v_1} v_1^\top X^\top X_{v_1},
+\\
+\text{subject to } v_1^\top v_1 = 1 \text{ (length constraint)}
+\end{aligned}
+$$
+
+| The first line is a scalar $v_1^\top X^\top X_{v_1}$. The length constraint is constrained at one. That constraint gives us the maximum length of $v$ and that $v$ is rotating the data matrix
+
+| Second PC loading vector $v_2$ can be obtained by solving
+
+$$
+\begin{aligned}
+\max_{v_2} \ &v_2^\top X^\top X_{v_2},
+\\
+\text{subject to } &v_2^\top v_2 = 1 \text{ (length constraint)}
+\\
+&v_2^\top v_1 = 0 \text{ (orthogonality constraint)}
+\end{aligned}
+$$
+
+| Maximizing variance in this direction
+| Solving we get the direction of $v_2$
+| 
+| The $k$-th PC loading vector $v_k$ can be obtained by solving,
+
+$$
+\begin{aligned}
+\max_{v_k} \ &v_k^\top X^\top X v_k,
+\\
+\text{subject to } &v_k^\top v_k = 1 \text{ (length constraint)}
+\\
+&v_j^\top v_k = 0, j = 1, \ldots k-1 \text{ (orthogonality constraint)}
+\end{aligned}
+$$
+
+| Connection to SVD of $X = U \Sigma V^\top$:
+| 
+| That transpose of the $U\Sigma V^\top$ would give us
+
+$$
+nS = X'X = (U \Sigma V')' (U\Sigma V') = V\Sigma^2 V'
+$$
+
+| $n$ times the sample variance ($S$)
+| 
+| Taking the col of $V$ we get PC directions, and the diagonal matrix has singular values ordered largest to smallest with rank $r$.
+| The PC directions coincide with the SVD.
+| 
+| Thus, $v_k$ is the $k$-th right singular vector of $X$ corresponding to the $k$-th largest singular value $\sigma_k$
+| 
+| Notes:
+| Its goal is to find direction $v$ where projected data has maximum variance
+| 
+| The projection: $Xv$
+| and the variance of projection: $Var(Xv) = \frac{1}{n}v^\top X^\top Xv$
+| PCA solves $\max_v v^\top X v$ and is subject to $v^\top v = 1$
+| 
+| The solution is $v_k = k$th eigenvector of $X^\top X$ with eigenvalues $\lambda_k$
+| 
+| Computing $X^\top X$ we get
+
+$$
+\begin{aligned}
+X^\top X &= (U \Sigma V^\top)^\top (U \Sigma V^\top)
+\\
+\text{Transpose:}
+\\
+&= V\Sigma^\top \underbrace{U^\top U}_{=I} \Sigma V^\top
+\\
+&= V\Sigma^2 V^\top
+\end{aligned}
+$$
+
+| Compare with eigen decomp
+
+$$
+X^\top X = V \Lambda V^\top
+$$
+
+| So:
+| Eigenvectors:
+| $v_k = k$th column of $V$
+| 
+| Eigenvalues:
+| $\lambda_k = \sigma^2_k$
+| 
+| The sample covariance matrix is:
+
+$$
+S = \frac{1}{n} X^\top X
+$$
+
+| So:
+
+$$
+S = V\frac{\Sigma^2}{n} V^\top
+$$
+
+| Therefore: Eigenvalues of covariance matrix:
+
+$$
+\frac{\sigma^2_k}{n}
+$$
+
+| So the PCA directions: $v_k =k$th right singular vector of $X$
+| 
+| The PC scores: $X v_k = \sigma_k u_k$
+| 
+| Variance explained: $\sigma_k^2 / n$
+| 
+| Geometric interpretation:
+| SVD:
+| Rotates data so axes align with directions of variance.
+| 
+| PCA:
+| Finds those same axes.
+| 
+| So they are identical
+| PCA directions = right singular vectors of $X$
+
+## General Mathematical Programming/Optmization
+
+| **Definition**
+| has the form
+
+$$
+\begin{aligned}
+\mathrm{minimize}_x \quad f_0(x)
+\\
+\text{subject to} \quad f_1(x) \le b_i, i = 1,\ldots, m
+\end{aligned}
+$$
+
+-   Optimization variable: $x = (x_1, \ldots, x_n)$
+
+-   Objective function: $f_0: \mathbb{R}^n \to \mathbb{R}$
+
+-   Constraints: $f_i : \mathbb{R}^n \to \mathbb{R}, i = 1, \ldots, m$
+
+-   Constraint limits/bounds: $b_1, \ldots , b_m$
+
+| Each of these functions also take the $x$ value and gives you the scalar value, and we use that scalar value as our restraint
+| 
+| A vector $x^\star$ is optimal for the proble any $z$ with $f_1 (z) \le b_m$ we have
+
+$$
+f_0 (x^\star) \le f_0(z)
+$$
+
+$$
+\begin{aligned}
+f_1(x^\star) &\le b_1, &&f_1(z) \le b_1
+\\
+f_2 (x^\star) &\le b_2, &&f_2(z) \le b_2
+\\
+&\vdots  && \qquad \vdots
+\\
+f_m (x^\star) & \le b_m, && f_m (z) \le b_m
+\end{aligned}
+$$
+
+| Where
+| $x = (x_1, \ldots, x_n) \to$ decision variables
+| $f_0(x) \to$ objective function (what you want to minimize)
+| $f_i(x) \to$ constraint functions
+| $b_i \to$ constraint limits
+| Each function outputs a scalar
+| 
+| So,
+| input $\to$ vector $x$
+| output $\to$ number
+| 
+| We are only allowing $x$ where we satisfy $f_i(x) \le b_i$
+| These are called feasible points
+| The set of all feasible points is called feasible region.
+| 
+| It qualifies as a candidate point and it also has to qualify in terms of the constraints
+| 
+| Ex:
+
+![LPProblemEx.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/LPProblemEx.png)
+
+| All the solutions to $x_1 + x_2 = 2$ will fall on the line where the arrow is pointing on the left graph
+| 
+| If $x_1 + x_2 = 4$ then it will fall on the line next to it (the middle line)
+| 
+| These lines are parallel and they are gradually shifting to the right, as we increase the objective value.
+| 
+| When there are no constraints
+| 
+| **on the right graph**
+| 
+| With the constraint $x_2 - x_1 \le 1$ we first graph the line where $x_2 - x_1 = 1$ and then the solutions will be below that.
+| 
+| Similarly with $x_1 + 6x_2 \le 15$ we graph the line where $x_1 + 6x_2 = 15$ then the solutions will be below that
+| 
+| and so on
+
+## Nutrition Problem
+
+| Pick ingredients to fulfill nutritional requirements while minimizing cost
+
+| Food | Carrot, Raw | White Cabbage, Raw | Cucumber, Pickled | Required |
+|----|----|----|----|----|
+| Vitamin A (mg /kg) | 35 | 0.5 | 0.5 | 0.5 mg |
+| Vitamin C (mg/kg) | 60 | 300 | 10 | 15 mg |
+| Dietary Fiber (g/kg) | 30 | 20 | 10 | 4 g |
+| price (\$/kg) | 0.75 | 0.5 | 0.15 | \- |
+
+-   Variables: $x_1$ (carrot), $x_2$ (cabbage), and $x_3$ (cucumber)
+
+-   Objective (cost): $0.75x_1 + 0.5x_2 + 0.15x_3$
+
+-   Vitamin A: $35x_1 + 0.5x_2 + 0.5x_3 \ge 0.5$
+
+-   Vitamin C: $60x_1 + 300x_2 + 10x_3 \ge 15$
+
+-   Fiber: $30x_1 + 20x_2 + 10x_3 \ge 4$
+
+| **Nutrition Problem Matrix Form**:
+
+$$
+\begin{aligned}
+\text{minimize} \quad & 0.75x_1 + 0.5x_2 + 0.15x_3
+\\
+\text{subject to} \quad & x_1 \ge 0, x_2 \ge 0, x_3 \ge 0
+\\
+&35x_1 + 0.5x_2 + 0.5x_3 \ge 0.5
+\\
+& 60x_1 + 300x_2 + 10x_3 \ge 15
+\\
+& 30x_1 + 20x_2 + 10x_3 \ge 4
+\end{aligned}
+$$
+
+| We can't have negative items
+| 
+| Define matrix $A$ and $b$ such that
+| 
+| $\text{minimize}_x c'x$ subject to $Ax \le b$
+
+$$
+\underbrace{\begin{pmatrix}
+35 & 0.5 & 0.5 
+\\
+60 & 300 & 10
+\\
+30 & 20 & 10
+\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}
+x_1
+\\
+x_2
+\\
+x_3
+\end{pmatrix}}_{\mathbf{x}}
+\ge 
+\underbrace{\begin{pmatrix}
+0.5
+\\
+15
+\\
+4
+\end{pmatrix}}_{\mathbf{b}}
+$$
+
+$$
+- \underbrace{\begin{pmatrix}
+1 &0 & 0
+\\
+0 & 1 & 0
+\\
+0 & 0 & 1
+\\
+35 & 0.5 & 0.5 
+\\
+60 & 300 & 10
+\\
+30 & 20 & 10
+\end{pmatrix}}_{A}
+\underbrace{\begin{pmatrix}
+x_1
+\\
+x_2
+\\
+x_3
+\end{pmatrix}}_{\mathbf{x}}
+\ge -
+\underbrace{\begin{pmatrix}
+0
+\\
+0
+\\
+0
+\\
+0.5
+\\
+15
+\\
+4
+\end{pmatrix}}_{\mathbf{b}}
+$$
+
+| We want to reverse the sign so we mult by negative and use the negative identity matrix to multiply both sides: $-I A\mathbf{x} \le -I \mathbf{b}$
+
+## Standard Form of LP
+
+| A linear program can be written in the following standard form
+
+$$
+\begin{aligned}
+\text{Maximize the value of} \qquad & \mathbf{c}^\top \mathbf{x}
+\\
+\text{among all vectors } \mathbf{x} \in \mathbb{R}^n \text{ satisfying } \qquad & A \mathbf{x} \le \mathbf{b}
+\end{aligned}
+$$
+
+## General form of LP
+
+$$
+\begin{aligned}
+\text{Maximize the value of} \qquad & \mathbf{c}^\top \mathbf{x}
+\\
+\text{among all vectors } \mathbf{x} \in \mathbb{R}^n \text{ satisfying } \qquad & A \mathbf{x} \le \mathbf{b}
+\\
+\text{maximize} \quad & \mathbf{c}^\top \mathbf{x} = c_1 x_1 + c_2 x_2 + \ldots + c_n x_n
+\\
+\text{subject to} \quad & a_{11}x_1 + a_{12}x_2 + \ldots + a_{1n}x_n \ge b_1
+\\
+&a_{21}x_1 + a_{22}x_2 + \ldots + a_{2n}x_n \ge b_2
+\\
+\vdots
+\\
+& a_{m1}x_1 + a_{m2}x_2 + \ldots + a_{mn}x_n \ge b_m
+\end{aligned}
+$$
+
+## Part 2
+
+## Example Optimization Problem: Internet Ads
+
+| Suppose we are an advertising agency and want to optimize ad scheduling over $T$ time slots
+
+-   Ads/advertisers: $a=1,\ldots, A$ (toal of $A$ ads)
+
+-   Timeslots: $t = 1,\ldots, T$ (up to $T$ time slots)
+
+-   Site visitors: $v_t$ in time slot $t$
+
+-   Ads displayed: $d_{at} \ge 0$ is ad $a$ displayed in period $t$
+
+    -   Number of times ad $a$ is shown in time slot $t$
+    -   Our decision variable, we choose this
+    -   Ex: $d_{2,5} = 100$ means Ad 2 was shown 100 times in slot 5
+
+| Our constraints are
+
+-   Visitor constraint: $\sum_a d_{at} \le v_t$ (at most $v_t$ displays)
+    -   We want to display ads but no exceed the amount of visitors we have
+-   Contractual constraint: $\sum_t d_{at} \ge c_a$ (at least $c_a$ displays)
+    -   We need to have a certain amount of ads to display
+-   Our goal is to choose $d_{at}$
+
+### Cicks and Revenue
+
+-   Number of clicks: $k_{at}$ on ad $a$ in period $t$
+
+    -   Our expected number of clicks
+
+-   Click model: $k_{at} = p_{at} d_{at}$, where
+
+-   Click probability $p_{at} \in [0,1]$ is for ad $a$ in time $t$
+
+    -   The probability that a single display results in a click
+    -   $p_{2,5} = 0.03$ would mean Ad 2 at time slot 5 has a 3% chance of click per display
+
+-   Ad revenue: $s_a$ from ad $a$ where one click pays $r_a$, up to budget $b_a$
+
+$$
+s_a = \min \left \{ r_a \sum_t k_{at}, b_a\right\} = \left \{ r_a \sum_t p_{at} d_{at}, b_a \right \}
+$$
+
+-   What do we want to optimize?
+    -   We want to maximize total revenue, $s_a$, subject to visitor and contractual constraints
+-   What shape is $s_a$ as a function of $d_{at}$?
+    -   When $d_{at}$ is small, the $s_a$ is a linear function but when $r_a \sum_i p_{at} d_{at} \ge b_a$ we have $s_a = b_a$ since we are taking the smaller of the two.
+    -   $s_a$ is a piecewise linear concave function
+
+### Define Ad Optimization Problem
+
+-   Objective: maximize total revenue: $\sum_a s_a,$ where $s_a = \min \{r_a \sum_t k_{at}, b_a \}$
+
+-   Decision variables: $d_{at}$ for all $a$ and $t$
+
+-   Constraints:
+
+    -   Non-negativity: $d_{at} \ge 0$ for all $a$ and $t$
+    -   Visitor Limit: $\sum_a d_{at} \le v_t$ for all $t$
+    -   Contractual obligations: $\sum_t d_{at} \ge c_a$ for all $a$
+
+-   Parameters:
+
+    -   $c_a, r_a, b_a$: contracted impr, revenue per click, and budget for ad $a$.
+    -   $p_{at}$: click probability for ad $a$ in time $t$
+    -   $v_t$ number of visitors in time slot $t$
+
+### Ad Optimization
+
+| We choose displays $d_{at}$ to maximize revenue, i.e., we solve
+
+$$
+\begin{aligned}
+\text{maximize}_{d_{at}} &\sum_a s_a
+\\ 
+\text{subject to } & d_{at} \ge 0 \quad \text{(non-negative displays)}
+\\
+&\sum_a d_{at} \le v_t \quad \text{(limited visitors to site)}
+\\
+&\sum_t d_{at} \ge c_a \quad \text{(contractual obligations)}
+\end{aligned}
+$$
+
+| So we then generate synthetic data for our ad optimization problem: in Python we would do
+
+```{python, eval=FALSE}
+import numpy as np
+
+np.random.seed(30)
+A = 3  # Number of ads
+T = 24  # Number of time slots
+SCALE = 10000
+
+## Website visitors and ad parameters
+
+# Probability of click: p_{at} in R^{AxT}
+P = 0.05 * np.random.uniform(size=(A, T))
+
+# Visitors over time: v_t in R^T
+v = np.sin(np.linspace(-2 * np.pi / 2, 2 * np.pi - 2 * np.pi / 2, T)) * SCALE
+v += -np.min(v) + SCALE
+
+## Ad parameters: b_a, c_a, r_a for all ads a
+
+# Budget for ads: b_a
+b = np.random.lognormal(mean=8, size=(A,)) + 10000
+b = 1000 * np.round(b / 1000)
+
+# Contracted impressions: c_a in R^A
+c = np.random.uniform(size=A)
+c *= 0.9 * v.sum() / c.sum()
+c = 1000 * np.round(c / 1000)
+
+# Revenue per click: r_a in R^A
+r = np.random.lognormal(mean=0.0, sigma=0.5, size=A)
+```
+
+![AdProblem1.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/AdProblem1.png)
+
+| Solve the ad optimization problem
+
+```{python, eval=FALSE}
+# Form and solve the optimal advertising problem (maximize sum_a s_a)
+import cvxpy as cp
+D = cp.Variable((A, T))  # D_{a,t}
+s = []
+for a in range(A):
+    clicks_a = cp.sum(cp.multiply(P[a, :], D[a, :]))  # Sigma_t p_{a,t} d_{a,t}
+    s.append(cp.minimum(r[a] * clicks_a, b[a]))       # s_a = min{ r_a * clicks_a, b_a }
+
+prob = cp.Problem(
+    cp.Maximize(cp.sum(s)),
+    [
+        D >= 0,                              # non-negative displays
+        cp.sum(D, axis=0) <= v,              # Sigma_a d_{a,t} <= v_t
+        cp.sum(D, axis=1) >= c,              # Sigma_t d_{a,t} >= c_a
+    ],
+)
+prob.solve();
+
+Solve the ad optimization problem
+
+# Form and solve the optimal advertising problem (maximize sum_a s_a)
+import cvxpy as cp
+
+D = cp.Variable((A, T))  # D_{a,t}
+s = []
+for a in range(A):
+    clicks_a = cp.sum(cp.multiply(P[a, :], D[a, :]))  # Sigma_t p_{a,t} d_{a,t}
+    s.append(cp.minimum(r[a] * clicks_a, b[a]))       # s_a = min{ r_a * clicks_a, b_a }
+
+prob = cp.Problem(
+    cp.Maximize(cp.sum(s)),
+    [
+        D >= 0,                              # non-negative displays
+        cp.sum(D, axis=0) <= v,              # Sigma_a d_{a,t} <= v_t
+        cp.sum(D, axis=1) >= c,              # Sigma_t d_{a,t} >= c_a
+    ],
+)
+prob.solve();
+```
+
+![AdProblem2.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/AdProblem2.png)
+
+### Check Constraints and Total Revenue
+
+```{python, eval=FALSE}
+# Check constraints
+displays = D.value
+print("Check non-negative displays (D >= 0):", np.all(displays >= 0))
+print("Check limited visitors to site (Sigma_a d_{a,t} <= v):", np.all(displays.sum(axis=0) <= v + 1e-5))
+print("Check contractual obligations (Sigma_t d_{a,t} >= c):", np.all(displays.sum(axis=1) >= c - 1e-5))
+print("Check if total revenue is within budgets:", all(
+    r[a] * (P[a, :] @ displays[a, :]) <= b[a] + 1e-5 for a in range(A)
+))
+```
+
+| Check non-negative displays $(D >= 0):$ True
+| Check limited visitors to site $(\Sigma_t \ d_{a,t} \le v)$: True
+| Check contractual obligations $(\Sigma_t d_{a,t} \ge c)$: True
+| Check if total revenue is within budgets: True
+
+```{python, eval=FALSE}
+total_revenue = prob.value
+print("Total Revenue Achieved: $", round(total_revenue, 2))
+```
+
+| Total Revenue Achieved: \$13514.0
+
+## Optimization Algorithms: Gradient Descent
+
+### Direction of Function Decrease
+
+| Find $x^*$ that minimize function $f(x)$:
+
+$$
+x^* = \arg \min_x f(x)
+$$
+
+-   Starting at $x=a$, is minimum to left or right?
+    -   Depends on looking at the derivative, if positive the min is on the left. If negative then min is to the right
+-   Starting at $x=a$, does $f(x)$ *decreases* to left or right?
+    -   function decreases in opposite direction of derivative
+-   Repeatedly decrease $f(x)$ by adjusting $x$
+    -   Gradient descent
+-   When $f(x)$ stops decreasing ($x$ converges to a point), stop
+    -   When $f'(x) \approx 0$
+-   How to determine the direction of function decrease?
+    -   Use the gradient
+
+## Univariate Convex Function
+
+| Different convex function $g(x)$ satisfies
+
+$$
+g(x) \ge g(a) + g'(a) (x-a)
+$$
+
+| For any valid $x$ and $a$ in $\mathbb{R}$
+
+![Lecture11ConvexFunc.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/Lecture11ConvexFunc.png)
+
+### Descent Direction
+
+| Differentiable convex function $g(x)$ satisfies
+
+$$
+g(x) \ge g(a) + g'(a)(x-a),
+$$
+
+| for any valid $x$ and $a$ in $\mathbb{R}$
+| The tangent line at point $a$ is always bellow the function
+| If $g''(x) \ge 0$ for all $x$ then it is convex
+| 
+| In other words, it is a function whose graph always lies above its tangent lines and whose shape curves upward like a bowl
+
+-   Starting at point $a$, find $b$ decreases $f:$ i.e.,
+
+$$
+f(a) - f(b) \ge 0
+$$
+
+-   For a convex function $f$, show that $b$ satisfies
+
+$$
+f'(a)(b-a) \le 0
+$$
+
+### Example: Univariate Quadratic Function
+
+| How do you satisfy $f'(a)(b-a) \le 0$?
+
+-   Case 1: if slope $f'(a) < 0$, we need $b>a$: i.e., move right
+
+-   Case 2: if slope is $f'(a) > 0$ we need $b < a$: i.e., move left
+
+-   Case 3: if slope is $f'(a) = 0$, we are at the minimum
+
+| An iterative algorithm to find the minimum:
+
+-   $b \leftarrow a - f'(a)$ is a possibility, but could overshoot
+
+-   A small enough step size (aka learning rate) $\alpha$ works:
+
+$$
+b \leftarrow a - \alpha \cdot f'(a)
+$$
+
+### Ex 1: Univariate Quadratic Function
+
+```{python, eval=FALSE}
+def f(x): return (x+1)**2
+def fprime(x): return 2*(x+1)
+
+def find_minimum_1(func, slope, a = 2, step=0.1, max_iter=1000):
+    
+    for i in range(0, max_iter):
+        
+        # find next target point
+        b = a - step*slope(a)
+        
+        # set target point as the new starting point
+        a = b
+    
+    return b
+
+x = np.linspace(-10, 10, num=1000)
+xstar = find_minimum_1(f, fprime)
+
+print('  xstar  = %f, f(xstar) = %f' % (xstar, f(xstar)))
+```
+
+| `xstar - 1.00000, f(xtar) = 0.00000`
+| 
+| This is our minimum point.
+| 
+| We are assuming that the function is differentiable, and we need to pass in a python function for evaluating the minimum.
+
+### Ex 2: Univariate Quadratic Function
+
+```{python, eval=FALSE}
+def g(x): return (x-3.2)**2 - x + 2.3
+def gprime(x): return 2*(x-3.2) - 1
+
+x = np.linspace(-3, 8, num=1000)
+xstar = find_minimum_1(g, gprime)
+
+print('  xstar  = %f, g(xstar) = %f' % (xstar, g(xstar)))
+```
+
+| `xstar = 3.700000, g(xstar) = -1.150000`
+| 
+| We have found the minimum point of $g(x)$
+
+## Improving Optimization Algorithm
+
+```{python, eval=FALSE}
+def find_minimum_2(func, slope, x0 = 2, rate=0.1, message=False):
+
+    assert(rate > 0 and rate < 1)
+
+    c = 0
+    for i in range(0, 1000):
+
+        # find next target point 
+        x1 = x0 - rate*slope(x0)
+        
+        if np.isclose(x1, x0, rtol=1e-5):
+            if message:
+                print('converged in %d iterations' % c) # we assume we reach the minimum when we converge
+            return x1
+        
+        if func(x1) < func(x0): # func decreased
+            x0 = x1
+            c += 1
+        else:                   # func did not decrease
+            rate *= rate        # reduce step size
+    
+    print('warning: algorithm did not converge')
+    
+    return x1
+
+xstar = find_minimum_2(g, gprime, message=True) ## less number of loops
+g(xstar)
+```
+
+| `converged in 41 iterations`
+| `-1.1499999790850541`
+
+## Complexity vs. Running time
+
+| Algorithm complexity and running times are different concepts:
+
+```{python, eval=FALSE}
+%timeit -n10 -r10 find_minimum_1(g, gprime) ## faster running time
+
+%timeit -n10 -r10 find_minimum_2(g, gprime) ## slower running time
+```
+
+| `77.8 mus +- 1.66 mus per loop (mean +- std. dev. of 10 runs, 10 loops each)`
+| `405 mus +- 5.28 mus per loop (mean +- std. dev. of 10 runs, 10 loops each)`
+
+## Multivariate Convex Function
+
+| **First-Order Convexity Condition**
+| Let $f:D \to \mathbb{R}$ be continuously differentiable, where $D \subseteq \mathbb{R}^d$ is convex. Then $f$ is convex over $D$ iff
+
+$$
+f(\mathbf{y}) \ge f(\mathbf{x}) + \nabla f(\mathbf{x})^\top (\mathbf{y} - \mathbf{x} ), \quad \forall \mathbf{x} , \mathbf{y} \in D
+$$
+
+| Note that the right-hand side is the linear approximation to $f$ at $\mathbf{x}$ from Taylor's Theorem without the remainder
+| 
+| 
+| **Descent Direction and Directional Derivative**
+| Let $f: \mathbb{R}^d \to \mathbb{R}$ be continuously differentiable at $\mathbf{x}_0$. A vector $\mathbf{v}$ is a descent direction for $f$ at $\mathbf{x}_0$ if
+
+$$
+\frac{\partial f (\mathbf{x}_0)}{\partial \mathbf{v}} = \nabla f(\mathbf{x}_0)^\top \mathbf{v} < 0
+$$
+
+| that is, if the directional derivative of $f$ at $\mathbf{x}_0$ in the direction $\mathbf{v}$ is negative
+
+## Directional Derivative and Gradient
+
+| Let $f: D\to \mathbb{R}$ where $D \subseteq \mathbb{R}^d$, let $\mathbf{x}_0 \in D$ be an interior point of $D$ and let $\mathbf{v} \in \mathbb{R}^d$ be a vector.
+| Assuming $f$ is continuously differentiable at $\mathbf{x}_0$, the directional derivative of $f$ at $\mathbf{x}_0$ in direction $\mathbf{v}$ is
+
+$$
+\frac{\partial f (\mathbf{x}_0)}{\partial \mathbf{v}} = \nabla f(\mathbf{x}_0)^\top \mathbf{v}
+$$
+
+## Gradient Descent Algorithm
+
+| **Direction of Steepest Descent**
+| Let $f: \mathbb{R}^d \to \mathbb{R}$ be continuously differentiable at $\mathbf{x}_0$. For any unit vector $\mathbf{v} \in \mathbb{R}^d$,
+
+$$
+\frac{\partial f(\mathbf{x}_0)}{\partial \mathbf{v}} \ge \frac{\partial f (\mathbf{x}_0)}{\partial \mathbf{v}^*}
+$$
+
+| where
+
+$$
+\mathbf{v}^* = - \frac{\nabla f(\mathbf{x}_0)}{ \| \nabla f(\mathbf{x}_0 ) \|}
+$$
+
+| **Gradient Descent Algorithm**
+| Each iteration of gradient descent takes a step in the direction of the negative of the gradient:
+
+$$
+\mathbf{x}^{t+a} = \mathbf{x}^t - \alpha_t \nabla f (\mathbf{x}^t), \quad t = 0,1,2,\ldots
+$$
+
+| for a sequence of step sizes $\alpha_t > 0$. The algorithm is initialized with an initial guess $\mathbf{x}^0$
+
+## Example: Lasso Regression
+
+| The lasso can be written in Lagrangian (unconstrained form as):
+
+$$
+\text{minimize}_\beta \quad \frac{1}{2} \| \mathbf{y} - \mathbf{X} \beta \|_2^2 + \lambda \| \beta \|_1
+$$
+
+| where $\mathbf{y} \in \mathbb{R}^n$ is response, $\mathbf{X} \in \mathbb{R}^{n \times p}$ is design matrix, $\beta \in \mathbb{R}^p$ are coefficients, and $\lambda \ge 0$ is regularization parameter.
+| 
+| In constrained form
+
+$$
+\begin{aligned}
+\text{minimize}_\beta \quad &\frac{1}{2} \| \mathbf{y} - \mathbf{X} \beta \|_2^2
+\\
+\text{subject to} \quad &\|\beta\|_1 \le s
+\end{aligned}
+$$
+
+| Where $s \ge 0$ controls the amount of regularization
+
+![LassoRegressionEx.png](C:/Classes/25-26/Winter26/PSTAT%20134/imgs/LassoRegressionEx.png)
+
+## Other Types of Optimization Problems
+
+-   Mixed Integer Programming (MIP): some variables constrained to be integers.
+
+-   Quadratic Programming (QP): objective function is quadratic, constraints linear.
+
+-   Second-Order Cone Programming (SOCP): constraints include second-order (quadratic) cones
+
+-   Semidefinite Programming (SDP): constraints include positive semidefinite matrices.
+
+-   Exponential and Power Cone Programming: constraints include exponential or power cones.

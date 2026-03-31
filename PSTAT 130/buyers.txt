@@ -1,0 +1,9 @@
+Alice Sun $1,500,000 35 
+Bob Johnson $2,200,000 32 
+Christopher Brown $1,000,000 40
+David Taylor $1,200,000 29
+Elizabeth Anderson $950,000 35
+Frank Lewis $2,500,000 47 Anastasia Thomas $3,400,000 52
+Hannah Kim $2,100,000 31
+Isaac Harris $1,900,000 28 Penelope Clark $1,750,000 36 Kevin Martinez $2,800,000 41
+Laura Robinson $4,200,000 50

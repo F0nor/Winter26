@@ -1,0 +1,74 @@
+---
+title: "Lecture 3 PSTAT 130"
+author: "Felix Ngo"
+date: "2026-01-08"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+$$
+\begin{aligned}
+\hat{\sigma}^2_{\hat F}
+&=
+E_{\hat F}\!\left[(X-\hat\mu_{\hat F})^2\right]
+\\
+&=
+\underbrace{
+\sum_{i=1}^n (x_i-\hat\mu_{\hat F})^2\,\hat p(x_i)
+}_{\text{plug-in estimator}}
+\\
+&=
+\frac{1}{n}\sum_{i=1}^n (x_i-\bar x)^2
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+\hat{\sigma}^2_\hat{F} 
+&= 
+\underbrace{
+\displaystyle 
+E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2] = \sum_{i=1}^n (x_i - \hat{\mu}_{\hat{F}})^2 \cdot \hat{p}(x_i)
+}_{\text{Plugin Estimator}}
+\\
+&= \underbrace{\frac{1}{n} \sum_{i=1}^n (x_i - \bar{x})^2 = s^2}_{\text{Sample Statistic}}
+\end{aligned}
+$$
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,1078 @@
+---
+title: "Lecture 12 PSTAT 134 Optimizing Stock Portfolio Allocation"
+author: "Felix Ngo"
+date: "2026-02-26"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Lecture 12 PSTAT 134 Optimizing Stock Portfolio Allocation
+
+## Stock PRices vs. Returns
+
+* Model stock returns as random variables
+
+* Returns depend on change in stock prices:
+
+$$
+R_t = \frac{P_t - P_{t-1}}{P_{t-1}} = \frac{P_t}{P_{t-1}} - 1
+$$
+
+* Linear approximation of $\log(1+x) \approx x$ when $x$ is small
+
+* Since daily stock returns are small,
+
+$$
+R_t \approx \log(1 + R_t) = \log \left( \frac{P_t}{P_{t-1}}\right) = \log(P_t) - \log(P_{t-1})
+$$
+
+| It becomes easier to compute undergoing the log transformation
+
+## Two-asset Portfolio: Bivariate Normal Returns
+
+* Returns of stocks $A$ and $B$ as random variables $R = (R_a, R_B)^\top$
+  * They generate returns, modeled as two random variables
+  
+* We assume they are normally distributed
+  * Bivariate normal distribution:
+  
+$$
+R \sim N(\mu, \Sigma)  
+$$
+
+| Where
+
+$$
+\mu = \begin{pmatrix} \mu_A \\ \mu_B \end{pmatrix} , \Sigma = \begin{pmatrix} \sigma^2_A & \sigma_{AB} \\ \sigma_{AB} & \sigma^2_B \end{pmatrix}
+$$
+
+
+| $\sigma_{AB}$ is the covariance between the two stocks. 
+|
+| The marginal distributions gives us the normal distribution back
+|
+|
+| Imagine a 2d graph plotting the contour of the two dimension histogram. The marginal sides (the y-axis and the x-axis) will have a normal distribution in their margins.
+
+### Modeling Portfolio Returns
+
+* Two-stock portfolio: Return for the portfolio $R_p$ is
+
+$$
+R_p = R_A w_A + R_{B} w_B,
+$$
+
+| $R_p$ is the sum of the weighted returns 
+
+* Allocations: $w_A$ and $w_B$ are proportions of stocks $A$ and $B$ such that. 
+
+$$
+w_A + w_B = 1
+$$
+
+| If we have a fixed amount say $1$ unit (thousand, million, hundred, whatever) then we split up between the weights $w$ or as we call it here the allocations.
+
+* Note that $w_A$ and $w_B$ can be negative, called short selling.
+  * In practice when they are negative, it is called short selling (buying same stocks at a lower price to sell high, borrowing shares of a stock to sell and then later buying back when the price lowers)
+  
+* Optionally, set postivity constraints on $w_A$ and $w_B$
+
+$$
+w_A \ge 0, w_B \ge 0
+$$
+
+
+### Portfolio Return Distribution
+
+* $R_p$ is also normally distributed with mean $\mu_p$
+
+$$
+\mu_p = E(R_p) = E(R_A)w_A + E(R_B)w_B = \mu_Aw_A + \mu_Bw_B
+$$
+
+* And variance $\sigma^2_p$:
+
+$$
+\begin{aligned}
+\sigma^2_p &= Var(R_p) = Var(R_Aw_A + R_Bw_B) 
+\\
+&= Var(R_Aw_A) + Var(R_Bw_B) + 2Cov(R_Aw_A, R_Bw_B)
+\\
+&= \sigma^2_A w_A^2 + \sigma^2_B w_B^2 + 2 \sigma_{AB}w_A w_B
+\end{aligned}
+$$
+
+| Correlation is covariance times std of each:
+| $\sigma_{AB} = \rho_{AB}  \sigma_A \sigma_B$
+|
+| Distribution of the portfolio return is $R_p \sim N(\mu_p , \sigma_p^2)$
+
+
+### Hedging Portfolio Risk
+
+* Mean return $\mu_p$: weighted average of returns
+
+$$
+\mu_p = \mu_A w_A + \mu_B w_B
+$$
+
+* Return variance can be decreased if $\rho < 0$
+
+$$
+\sigma^2_p = \sigma^2_A w_A^2 + \sigma^2_B w_B^2 + 2 \rho_{AB} \sigma_A \sigma_B \cdot w_A w_B
+$$
+
+* Lowering risk $\sigma^2_p$ using stocks with $\rho_{AB} < 0$ is called hedging
+
+### Minimum Variance Portfolio
+
+| We want to minimize the variance of our return
+
+$$
+\begin{aligned}
+\min_{w_A, w_B \in \mathbb{R}} \sigma^2_A w_A^2 + \sigma^2_B w_B^2 + 2 \sigma_{AB} w_A w_B 
+\\
+\text{subject to } w_A + w_B = 1
+\end{aligned}
+$$
+
+| If we don't want any variance then don't put any money in the portfolio. So, we assume that we are putting money in the portfolio
+|
+| Because covar can be negative we can control the volatility and so decrease the variance.
+|
+| Analytical solution to MVP problem is given by
+
+$$
+w_A = \frac{\sigma^2_B - \sigma_{AB}}{\sigma^2_A + \sigma^2_B - 2\sigma_{AB}}
+$$
+
+| Try doing this with direct substitution and/or Lagrange Multipliers
+
+### Simulate Returns
+
+* Let returns of stocks $A$ and $B$ are normally distributed
+
+* Mean $\mu_A$ and $\mu_B$
+
+* Standard deviations $\sigma_A$ and $\sigma_B$ and correlation $\rho_{AB}$
+
+* Correlation matrix $K$ and standard deviations $D$ are:
+
+$$
+K = \begin{bmatrix} 1 & \rho_{AB} \\ \rho_{AB} & 1\end{bmatrix}, \quad D = \begin{bmatrix} \sigma_A & 0 \\ 0 & \sigma_B \end{bmatrix}
+$$
+
+| When we choose the correlation between the two stocks then we know the range of numbers we can pick i.e., $[-1,1]$, Correlation with stock $A$ would be 1, so 1 goes on the diagonal. 
+|
+| 
+
+* Covariance matrix $\Sigma = DKD:$
+
+$$
+\Sigma = DKD = \begin{bmatrix} \sigma^2_A & \sigma_{AB} \\ \sigma_{AB} & \sigma^2_B \end{bmatrix}
+$$
+
+| We get pre and post row and column scaling.
+
+### Implement in Python:
+
+**Set Parameters for Stock Returns**
+
+```{python, eval=FALSE}
+mu = np.array([0.2, 0.1]) # mean returns
+sd = np.array([0.8, 0.3]) # standard deviations
+
+rho = -0.25   # correlation between stocks A and B
+```
+
+| Higher return has higher risk or higher standard deviation
+|
+| **Convenience Functions for Portfolio Simulation**
+
+```{python, eval=FALSE}
+def calculate_portfolio_returns(weights, returns):
+  # Calculate portfolio returns as weighted sum of individual stock returns
+  Rp = returns @ weights
+  # Concatenate individual returns with portfolio returns as new column
+  return pd.concat((returns, pd.DataFrame(Rp, columns=['Portfolio'])), axis=1)
+
+def annualize_returns(returns, trading_days=252):
+  # Convert daily returns to annual returns assuming 252 trading days per year
+  return (1 + returns)**trading_days - 1
+
+def daily_returns(annual_return, trading_days=252):
+  # Convert annual returns to daily returns assuming 252 trading days per year
+  return np.exp(np.log(1 + annual_return) / trading_days) - 1
+
+def returns_to_prices(returns, start_price=100):
+  # Convert returns to cumulative prices starting from initial price
+  prices = start_price * (1 + returns).cumprod()
+  return prices
+```
+
+| How do we calculate portfolio returns, we get that the returns is: returns $\times$ weights.
+|
+| We will have the weights for the time period which will be 2 since we are dividing our assets into two stocks.
+| - Our return: $r_t$ for $t = 0, \ldots, T$. 
+| - Our weights: $w_t = \begin{bmatrix} w_A \\ w_B \end{bmatrix}$
+| - the weighted returns: $r_t w_t$
+
+**Simulate Returns**
+
+```{python, eval=FALSE}
+def simulate_returns(means, stddevs, rho=0.25, n=None, date_index=None, seed=42):
+
+  if date_index is None:
+    if n is None:
+      raise ValueError("One of n or date_index must be provided")
+    date_index = (
+      pd.date_range(end=pd.Timestamp.today(), periods=n, freq='B')
+      .strftime('%Y-%m-%d')
+    )
+  else:
+    n = len(date_index)
+
+  # correlation matrix
+  K = np.array([[  1, rho], [rho,   1]])
+  sigma = np.diag(stddevs) @ K @ np.diag(stddevs)
+
+  # simulate returns
+  np.random.seed(seed)
+  R = np.random.multivariate_normal(means, sigma, n)
+
+  R_df = pd.DataFrame(R, columns=['Stock A', 'Stock B'], index=date_index)
+
+  return R_df
+```
+
+| The D matrix is the diag(std) and the K is our correlation matrix
+| 
+| and we are returning a data frame
+
+**Simulate Stock Returns**
+
+```{python, eval=FALSE}
+# number of days to simulate
+ndays = 1000
+
+# Create trading dates for the simulated returns
+# `freq`: 'B' - Business day frequency, excludes weekends and holidays
+date_index = (
+  pd.date_range(end=pd.Timestamp.today(), periods=ndays, freq='B')
+  .strftime('%Y-%m-%d')
+)
+
+# convert to daily returns
+mu = daily_returns(mu)
+sd = daily_returns(sd)
+
+R = simulate_returns(mu, sd, rho, n=ndays)
+```
+
+| 
+
+**Calculate Portfolio Returns for 50/50 Portfolio**
+
+```{python, eval=FALSE}
+# simulate portfolio returns
+w = np.array([0.5, 0.5])
+Rp = calculate_portfolio_returns(w, R)
+prices = returns_to_prices(Rp, np.array([100, 100, 100]))
+```
+
+![PlotPortfolioReturns.png](C:/Classes/25-26/Winter26/PSTAt 134/imgs/PlotPortfolioReturns.png)
+
+| We are now weighting our assets to split into two stocks and we are giving calculate_portfolio_returns a set of returns with R
+| - The shape of Rp is a vector over $T$ time periods, so it has $T$ elements.
+|
+| The `prices` will give the growth trajectory of our portfolio
+|
+| *The graph*:
+| Recall that this model is generated from a normal distribution. 
+| The green is less variable than blue.
+
+### Efficient Frontier
+
+* Consider all portfolios: $w_A \in [-0.5, 1.5]$ and $w_B = 1-w_A$
+  * If we allow shorting we are buying stocks to sell and then rebuying the stocks at a lower price
+  * That is what the negative means
+  * $w_B$ is determined by $w_A$ since $w_A + w_B = 1$
+  
+* For each combination, compute $\mu_p$ and $\sigma^2_p$
+  * We are plotting every single one and we draw a parabola
+
+```{python, eval=FALSE}
+w_A = np.linspace(-0.5, 1.5, 100)
+w_B = 1 - w_A
+w_set = np.vstack((w_A, w_B)).T
+
+mu_p = np.dot(w_set, mu)
+var_p= np.dot(w_set**2, sd**2) + 2*rho*np.prod(sd)*np.prod(w_set, axis=1)
+
+# Compute MVP allocation using the analytical formula
+w_MVP = (sd[1]**2 - rho*sd[0]*sd[1]) / (sd[0]**2 + sd[1]**2 - 2*rho*sd[0]*sd[1])
+```
+
+
+![EfficientFrontierPortfolios.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/EfficientFrontierPortfolios.png)
+
+| - When we have $w_B = 1$ then we are only looking at the green and similar for $w_A = 1$
+| 
+| - If we allow shorting, $w_A < 0$ then look at the orange
+|
+| - where is the lowest variance? We look at the peak of the parabola or where the MVP point is
+|
+| For more stocks, we have a higher dimension parabola but we are still looking for the bowl to find the minimum variance
+
+### Long and short positoins
+
+* Positive $w_A$ long position for stock A and indicates a purchase
+
+* Negative $w_A$ short position stock A and indicates a sale
+
+* $w_A <0$ is allowing shorting
+
+* Instead of buying low and selling high
+
+* Shorting is selling high and buying low
+
+* Shorting allows for higher long positions on other stocks.
+
+
+## Higher Dimensional Portfolio
+
+| Note we can rewrite $\sigma^2_p$ in matrix form as follows:
+
+$$
+\begin{aligned}
+\sigma_p^2 = (w_A \quad w_B) \begin{pmatrix} \sigma^2 & \sigma^2_{AB} \\ \sigma_{AB} & \sigma^2_B \end{pmatrix} \begin{pmatrix} w_A \\ w_B \end{pmatrix}
+\\
+=w^\top \Sigma w
+\end{aligned}
+$$
+
+* Suppose we have $s$ stocks in the portfolio
+
+* $w = (w_1,w_2, \ldots, w_s)^\top$ is the vector of portfolio weights
+
+* $\Sigma$ is $s \times s$ covariance matrix of stock returns
+
+* $\mathbf{1}^\top w = 1$ where $\mathbf{1}$ is a vector of ones (fully invested potfolio)
+
+
+
+### Min Var Portfolio
+
+$$
+\begin{aligned}
+\text{minimize}_{w \in \mathbb{R}^s} \quad w^\top   \Sigma w
+\\
+\text{subject to } \quad \mathbf{1}^\top w = 1
+\end{aligned}
+$$
+
+| Optimal solution to this prob is:
+
+$$
+w^* = (\mathbf{1}^\top \Sigma^{-1} \mathbf{1})^{-1} \Sigma^{-1} \mathbf{1}
+$$
+
+| Take the derivative of $x^\top y$
+
+### Min Var Portfolio with Target Return
+
+$$
+\begin{aligned}
+\text{minimize}_{w \in \mathbb{R}^s} \quad w^\top   \Sigma w
+\\
+\text{subject to } \quad \mathbf{1}^\top w = 1
+\\
+\mu^\top w \ge \mu^*
+\end{aligned}
+$$
+
+| Our variability is coming from $\theta$ and $\mu^*$ is some number that we specify
+|
+| If we want to go for a higher risk we can apply that constraint: $\mu^\top w \ge \mu^*$
+
+### Return Maximization with Risk Constraints
+
+$$
+\begin{aligned}
+\text{minimize}_{w \in \mathbb{R}^s} \quad w^\top   \Sigma w
+\\
+\text{subject to } \quad \mathbf{1}^\top w = 1
+\\
+w^\top \Sigma w \le (\sigma^*)^2
+\end{aligned}
+$$
+
+* Parameters $\mu$ and $\Sigma$ are estimated from data
+
+* user specifies max risk tolerance $\sigma^*$
+  * We are thresholding the max variance we allow, max risk we allow
+  
+### Sim Portfolio Returns
+
+* Estimate $\hat{\mu}$ and $\hat{\Sigma}$ from simulated returns
+
+| **Estimate Returns and Volatility from Simulated Data**
+
+```{python, eval=FALSE}
+mu_hat = R.mean().values
+Sigma_hat = R.cov().values
+```
+
+* Solve the optimization problems
+
+| **Min Var Portfolio**
+
+
+```{python, eval=FALSE}
+from cvxpy import Variable, Minimize, Problem
+
+w = Variable(2)
+objective = Minimize(cvxpy.quad_form(w, Sigma_hat))
+constraints = [cvxpy.sum(w) == 1]
+MVP = Problem(objective, constraints)
+MVP.solve()
+
+MVP_solution = w.value
+MVP_realized_return = mu_hat.T @ MVP_solution
+MVP_realized_risk = MVP_solution.T @ Sigma_hat @ MVP_solution
+```
+
+| We are saving the potfolio weights to the variable `MVP_solution`
+|
+| Our realized return is from our actual portfolio, not the expectation
+|
+| **Min Var Portfolio with Target return**
+
+```{python, eval=FALSE}
+from cvxpy import Variable, Minimize, Problem
+
+w = Variable(2)
+objective = Minimize(cvxpy.quad_form(w, Sigma_hat))
+constraints = [cvxpy.sum(w) == 1, mu_hat.T @ w >= 0.00075]
+MVP_TR= Problem(objective, constraints)
+MVP_TR.solve()
+
+MVP_TR_solution = w.value
+MVP_TR_realized_return = mu_hat.T @ MVP_TR_solution
+MVP_TR_realized_risk = MVP_TR_solution.T @ Sigma_hat @ MVP_TR_solution
+```
+
+| We specified that our return has be at least 0.0075
+|
+| And labeled the solution as the target return
+|
+| **Maximize with Risk Constraints**
+
+```{python, eval=FALSE}
+from cvxpy import Variable, Minimize, Maximize, Problem
+
+w = Variable(2)
+objective = Maximize(mu_hat.T @ w)
+constraints = [cvxpy.sum(w) == 1, w.T @ Sigma_hat @ w <= 0.000007]
+MaxReturn = Problem(objective, constraints)
+MaxReturn.solve()
+
+MaxReturn_solution = w.value
+MaxReturn_realized_return = mu_hat.T @ MaxReturn_solution
+MaxReturn_realized_risk = MaxReturn_solution.T @ Sigma_hat @ MaxReturn_solution
+```
+
+| The maximum allowed volatility is specified in the constraints, our max variance is $0.000007$
+
+![PortfolioOptSum.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/PortfolioOptSum.png)
+
+| When we compute the minimized variance portfolio it falls on the realized efficient frontier's bowl which is pretty close to our analytical MVP
+|
+
+*  The square: $\mu^\top w \ge 0.000007$ 
+  * So at the expected return of $0.000007$  we find that our variance is around $1.1$
+  * The solutions will be the right of this square
+  
+* The diamond: $w^\top \Sigma w \le 0.0000075$
+  * So at the variance $0.0000075$ we see that the expected return is around $0.00065$
+  * The solutions will be left of this diamond
+
+| The blue line is the model giving us the closest to the true parameter
+|
+| 1000 days doesn't seem to be enough to estimate our actual returns.
+|
+| **With 2000 days**
+|
+| We see that the realized efficient frontier parabola is actually really close to the blue line.
+|
+| The difference between the blue and red line shows the difficulty in estimating accurately the volatility and returns of the market. 
+|
+
+
+## Practical Considerations in Portfolio Allocation
+
+* Estimating $\mu$ and $\Sigma$ from data
+
+* How do you detect changes in the market conditions?
+
+* How often do you update the estimates?
+
+* How often do you rebalance the portfolio?
+  * If we assume we have more parameters, how do we decide how to act on it? Shuffling stocks all the time is not a good idea
+
+* How do you model transaction costs?
+  * realistically you want to model how much you pay 
+
+* How do you handle short selling?
+  * We are borrowing money to buy a stock to sell it, so there's interest rates we have to into account into modeling.
+
+* Backtesting and out-of-sample performance evaluation
+
+## Part 2
+
+## Stock Symbols
+
+| The sotcks used will be based on the most recent dow jones constituent companies
+
+```{python, eval=FALSE}
+#| echo: false
+dowjones_components = [
+    'AAPL','AXP','BA','BAC','CAT',
+    'CSCO','CVX','DD','DIS','GE',
+    'HD','HPQ','IBM','INTC','JNJ',
+    'JPM','KO','MCD','MMM',
+    'MRK','MSFT','PFE','PG','T',
+    'TRV','VZ','WMT','XOM'
+]
+
+symbols = pd.read_csv('data/tickers.csv').set_index('code')
+symbols['name'] # full company names
+```
+
+### Load/Import Data from Yahoo Finance
+
+```{python, eval=FALSE}
+#| code-fold: true
+import yfinance as yf
+
+store = pd.HDFStore('data/yfinance-data-store.h5')
+
+if 'rawdata' in store:
+    rawdata = store['rawdata']
+    print('Data loaded from store')
+else:
+    print('Downloading data from Yahoo Finance')
+    print('set auto_adjust=False to get adjusted closing price as separate column')
+    rawdata = yf.download(dowjones_components, start="2000-01-01", end="2025-11-01", auto_adjust=True)
+    store['rawdata'] = rawdata
+```
+
+
+### Previe Data
+
+|# (rows, columns) = (number of days, number of stocks * 5 (Open, High, Low, Close, Volume))
+| Shape:  (6498, 140).
+| $140 = 24 \times 5$
+
+### Hiearchical Indexing
+
+* Close, high, low, open, and volume are given for each stock symbol
+
+```{python, eval=FALSE}
+out:
+
+MultiIndex([( 'Close', 'AAPL'),
+            ( 'Close',  'AXP'),
+            ( 'Close',   'BA'),
+            ( 'Close',  'BAC'),
+            ( 'Close',  'CAT'),
+            ( 'Close', 'CSCO'),
+            ( 'Close',  'CVX'),
+            ( 'Close',   'DD'),
+            ( 'Close',  'DIS'),
+            ( 'Close',   'GE'),
+            ...
+            ('Volume',  'MMM'),
+            ('Volume',  'MRK'),
+            ('Volume', 'MSFT'),
+            ('Volume',  'PFE'),
+            ('Volume',   'PG'),
+            ('Volume',    'T'),
+            ('Volume',  'TRV'),
+            ('Volume',   'VZ'),
+            ('Volume',  'WMT'),
+            ('Volume',  'XOM')],
+           names=['Price', 'Ticker'], length=140)
+
+```
+
+
+### Subset First Level 2
+
+* Subsetting first value of hierarchical indexing: `High` to `Low` (two columns)
+
+```{python, eval=FALSE}
+rawdata.loc[:, 'High':'Low'].head()
+```
+
+
+### Subset Second Level 1
+
+* Subsetting second level is slightly harder: `AAPL`
+
+```{python,eval=FALSE}
+
+
+idx = pd.IndexSlice
+rawdata.loc[:, idx[:, 'AAPL']].head()
+```
+
+
+### Backtesting
+
+| Instead of considering 25 years as one block of time, we can split it up.
+| - Instead of taking the whole set of returns and computing $\hat{\mu}$ and $\hat{\Sigma}$
+| - The main problem is that if we are at a time point in the middle of 25 years how do we decide what to invest in the relative future? We have no information
+| - ex: from 2000 to 2025, we computed our stats at 2000, but now at 2010 we don't know how to compute for 2015 and so on.
+|
+| - instead, we can use relative prior times. 
+
+* Investing 1 dollar in a stock with 3% return over one time period makes me 3 cents:
+
+$$
+ 1 \cdot (1 + 0.03) = 1.03
+$$
+
+* Investing a portfolio of worth $A_0$ dollars results in $A_1$ in the next time period
+
+$$
+A_1 = A_0(1 + \mathbf{r}_t^\top \mathbf{w}_t)
+$$
+
+| Where elements of $\mathbf{r}_t$ are returns at time $t$ and $\mathbf{w}_t$ is portfolio allocation
+
+* Take allocation `w.value` and compute portfolio using historical returns: `logret`
+
+| To compute portfolio for each time period,, multiply the matrix of returns by `w_*.values`
+|
+| Iterating over time period $t$:
+
+$$
+\begin{aligned}
+A_1 &= A_0(1 + \mathbf{r}_1^\top \mathbf{w}^{(1)})
+\\
+A_2 &= A_1(1 + \mathbf{r}_2^\top \mathbf{w}^{(2)})
+\\
+&\vdots
+\end{aligned}
+$$
+
+| 
+| After many time periods it becomes a cumulative product:
+|
+
+$$
+A_t = A_0 \prod_{\tau = 1}^t (1 + \mathbf{r}_\tau^\top \mathbf{w}_\tau)
+$$
+
+| No backtesting means we get to "cheat" as we are looking at future data
+
+## Reality check
+
+However, above analysis is not realistic. 
+
+Why not? What aspects were unrealistic?
+
+1. We didn't take time into consideration: e.g. estimation of $\Sigma$ and selecting $\mathbf{w}$.
+2. We are investing with knowledge of the future returns!
+3. We did not take into account transaction costs (we will have to) 
+4. We did not take into account shorting requires borrowing of money
+5. Is investing in stocks better than leaving our money in a savings account? What is the interest rate?
+
+Sharpe ratio tries to quantify the added benefit, i.e., excess returns, of investing in the volatile market by accounting for the volatility:
+$$\text{Sharpe ratio}=\frac{E\left[R_{p}-R_{f}\right]}{\sigma_{p}}$$
+where $R_f$ is the risk-free rate.
+
+|Realistically we don't have the ability to look at the whole data, and we want to model the transaction costs when we buy and sell stocks.
+|
+| Also what combination of the two numbers (return and std) is optimal for return and risk? We use the Sharpe ratio
+
+## Backtesting
+
+Backtesting evaluates how a portfolio strategy would have performed **historically** using only information available at each decision date.  
+It helps answer: *If this allocation rule had been followed in real time, what returns and risk would have resulted?*
+
+| Let's say we use the past 300 days as the data we use for the weights of our model and we are trying to project for the next 50 days. 
+| - if we try instead to use the last 50 days for our data and weights, then it could be good for really long term investment. But, it could also backfire since if something abnormal happens one day ago then it could weigh far more heavily for the projected next 50 days.
+|
+| - We need to look and find the "change points"
+|     - Say $\mathbf{\mu}$ is the vector of our 28 stocks. They will be changing as time goes on, and if one changes we can take note of that. We need to decide how many changes will be enough to declare a "change point" and rebalance the model.
+
+### Core ideas
+
+- **Estimation window (lookback):** use the most recent past data (e.g., 300 days) to estimate expected returns $\mu$ and covariance $\Sigma$.
+- **Portfolio construction:** solve an optimization problem (here, minimum variance) to get weights $w$.
+- **Holding period (horizon):** keep those weights fixed for the next period (e.g., 50 days).
+- **Rebalancing:** repeat this process at a fixed interval (e.g., every 50 days).
+- **Performance aggregation:** stitch together all out-of-sample period returns into one return series, then compute cumulative wealth and summary metrics.
+
+### Functions used in this notebook
+
+- **`estimate_moments(returns_df, cov_fn=None)`**  
+  Computes $\hat{\mu}$ and $\hat{\Sigma}$ from the rolling window.  
+  - Default covariance: sample covariance.  
+  - Optional `cov_fn`: plug-in estimator (e.g., Ledoit–Wolf, Graphical Lasso).
+
+- **`compute_min_var_weights(mu_vec, cov_mat, target_return=None, long_only=False, ridge=1e-6, solver_opts=None)`**  
+  - `long_only` guarantees that all $\mu \ge 0$
+  
+  Solves:
+  
+  $$
+  \min_w \; w^\top \Sigma w
+  \quad \text{s.t.} \quad \mathbf{1}^\top w = 1
+  $$
+  
+  with optional constraints:
+  - $\mu^\top w \ge \text{target\_return}$
+  - $w \ge 0$ if long-only.  
+  A small ridge term is added to the diagonal of $\Sigma$ for numerical stability.
+
+- **`compute_portfolio_returns(returns_df, weights)`**  
+  Aligns assets and computes daily portfolio returns via matrix multiplication:
+  
+  $$
+  r_{p,t} = r_t^\top w
+  $$
+  
+
+- **`rolling_backtest(...)`**  
+  Orchestrates the full loop:
+  1. take a lookback window,
+  2. estimate moments,
+  3. solve for weights,
+  4. apply weights to the next horizon,
+  5. move forward by rebalance step,
+  6. collect returns and rebalance-date weights.
+
+### How the backtests are run here
+
+Three minimum-variance backtests are executed on `logret` with:
+- `lookback=300`, `horizon=50`, `rebalance=50`,
+- `long_only=False` (shorting allowed).
+
+They differ only in covariance estimation:
+1. **Sample covariance** (`cov_fn=None`)
+2. **Ledoit–Wolf shrinkage**
+3. **Graphical Lasso**
+
+```{python, eval=FALSE}
+# Rolling backtest with 300-day lookback and 50-day rebalance horizon
+
+def estimate_moments(returns_df, cov_fn=None):
+  """
+  Estimate mean vector and covariance matrix from a returns window.
+  - returns_df: DataFrame of daily returns (rows: dates, cols: assets)
+  - cov_fn: optional function taking returns_df and returning a covariance matrix
+  """
+  window = returns_df.dropna()
+  mu_hat = window.mean()
+  if cov_fn is None:
+    cov_hat = window.cov()
+  else:
+    cov_hat = cov_fn(window)
+    # Convert to DataFrame with consistent indexing if needed
+    if not isinstance(cov_hat, pd.DataFrame):
+      cov_hat = pd.DataFrame(cov_hat, index=window.columns, columns=window.columns)
+  return mu_hat, cov_hat
+
+
+def compute_min_var_weights(mu_vec, cov_mat, target_return=None, long_only=False, ridge=1e-6, solver_opts=None):
+  """
+  Solve for portfolio weights minimizing variance:
+    min w' sigma w
+    s.t. 1' w = 1
+       mu' w >= target_return (optional)
+       w >= 0 (if long_only)
+  - mu_vec: pd.Series indexed by asset
+  - cov_mat: pd.DataFrame with same index/columns
+  - ridge: small diagonal loading for numerical stability
+  """
+  cols = mu_vec.index
+  Sigma = cov_mat.copy()
+  # numerical stabilizer
+  Sigma.values[range(Sigma.shape[0]), range(Sigma.shape[0])] += ridge
+
+  n = len(cols)
+  w_var = cvx.Variable(n)
+  constraints = [cvx.sum(w_var) == 1]
+  if long_only:
+    constraints.append(w_var >= 0)
+  if target_return is not None:
+    constraints.append(mu_vec.values @ w_var >= float(target_return))
+
+  objective = cvx.Minimize(cvx.quad_form(w_var, Sigma.values))
+  prob_local = cvx.Problem(objective, constraints)
+  prob_local.solve(**(solver_opts or {}))
+  w_val = w_var.value
+  if w_val is None or np.any(np.isnan(w_val)):
+    raise RuntimeError("Solver returned invalid weights")
+  weights = pd.Series(w_val, index=cols, name='weight')
+  return weights
+
+
+def compute_portfolio_returns(returns_df, weights):
+  """
+  Compute daily portfolio returns given returns matrix and weights.
+  - returns_df: DataFrame (dates x assets)
+  - weights: pd.Series indexed by assets
+  """
+  # align columns
+  common = [c for c in returns_df.columns if c in weights.index]
+  if len(common) == 0:
+    return pd.Series([], dtype=float)
+  w = weights.loc[common]
+  R = returns_df[common]
+  # dot product per day
+  return R.dot(w)
+
+
+def rolling_backtest(returns,
+       lookback=300,
+       rebalance=50,
+       cov_fn=None,
+       target_return=None,
+       long_only=True,
+       ridge=1e-6,
+       solver_opts=None):
+  """
+  Rolling backtest:
+  - Use past `lookback` days to estimate mu, Sigma
+  - Invest for next `rebalance` days with fixed weights
+  - Rebalance every `rebalance` days
+  Returns:
+  dict with:
+  'returns': pd.Series of daily portfolio returns over backtest
+  'weights': pd.DataFrame of weights per rebalance date (rows=dates, cols=assets)
+  """
+  dates = returns.index
+  n = len(dates)
+  out_returns_parts = []
+  weights_records = []
+
+  start = lookback
+  while start < n:
+    end_invest = min(start + rebalance, n)
+
+    window = returns.iloc[start - lookback:start]
+    mu_hat, cov_hat = estimate_moments(window, cov_fn=cov_fn)
+    w_hat = compute_min_var_weights(mu_hat, cov_hat,
+            target_return=target_return,
+            long_only=long_only,
+            ridge=ridge,
+            solver_opts=solver_opts)
+
+    period_rets = returns.iloc[start:end_invest]
+    port_rets = compute_portfolio_returns(period_rets, w_hat)
+    out_returns_parts.append(port_rets)
+
+    # store weights at the rebalance date
+    w_row = w_hat.reindex(returns.columns).fillna(0.0)
+    w_row.name = dates[start]
+    weights_records.append(w_row)
+
+    # advance to next rebalance
+    start += rebalance
+
+  out_returns = pd.concat(out_returns_parts).sort_index()
+  weights_df = pd.DataFrame(weights_records)
+  return {'returns': out_returns, 'weights': weights_df}
+
+# Run the requested backtest on the existing `logret` DataFrame
+bt = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=None,          # default: sample covariance
+  target_return=None,   # pure minimum-variance
+  long_only=False,       # set False to allow shorting
+  ridge=1e-6,
+)
+
+bt_returns = bt['returns']
+bt_weights = bt['weights']
+
+# Example outputs: cumulative growth from log returns
+bt_wealth = np.exp(bt_returns.cumsum())
+bt_results = {
+  'final_wealth': float(bt_wealth.iloc[-1]) if len(bt_wealth) else np.nan,
+  'mean_daily_return': float(bt_returns.mean()) if len(bt_returns) else np.nan,
+  'std_daily_return': float(bt_returns.std()) if len(bt_returns) else np.nan,
+}
+
+#bt_results: 
+#  {'final_wealth': 5.631267911131353,
+# 'mean_daily_return': 0.0002788536016515824,
+# 'std_daily_return': 0.009221039455077852}
+
+
+# perform backtest using ledoit-wolf shrinkage covariance estimator
+from sklearn.covariance import LedoitWolf
+def ledoit_wolf_cov(returns_df):
+  lw = LedoitWolf().fit(returns_df.dropna().values)
+  cov_est = lw.covariance_
+  return pd.DataFrame(cov_est, index=returns_df.columns, columns=returns_df.columns)
+
+bt_lw = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=ledoit_wolf_cov,
+  target_return=None,
+  long_only=False,
+  ridge=1e-6,
+)
+bt_lw_returns = bt_lw['returns']
+bt_lw_wealth = np.exp(bt_lw_returns.cumsum())
+bt_lw_results = {
+  'final_wealth': float(bt_lw_wealth.iloc[-1]) if len(bt_lw_wealth) else np.nan,
+  'mean_daily_return': float(bt_lw_returns.mean()) if len(bt_lw_returns) else np.nan,
+  'std_daily_return': float(bt_lw_returns.std()) if len(bt_lw_returns) else np.nan,
+}
+
+#bt_lw_results:
+#  {'final_wealth': 5.843614531068524,
+# 'mean_daily_return': 0.00028482567472360777,
+# 'std_daily_return': 0.009095057323135565}
+
+# perform backtest using graphical lasso covariance estimator
+from sklearn.covariance import GraphicalLasso
+def graphical_lasso_cov(returns_df, alpha=0.01):
+  gl = GraphicalLasso(alpha=alpha).fit(returns_df.dropna().values)
+  cov_est = gl.covariance_
+  return pd.DataFrame(cov_est, index=returns_df.columns, columns=returns_df.columns)
+
+bt_gl = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=graphical_lasso_cov,
+  target_return=None,
+  long_only=False,
+  ridge=1e-6,
+)
+bt_gl_returns = bt_gl['returns']
+bt_gl_wealth = np.exp(bt_gl_returns.cumsum())
+bt_gl_results = {
+  'final_wealth': float(bt_gl_wealth.iloc[-1]) if len(bt_gl_wealth) else np.nan,
+  'mean_daily_return': float(bt_gl_returns.mean()) if len(bt_gl_returns) else np.nan,
+  'std_daily_return': float(bt_gl_returns.std()) if len(bt_gl_returns) else np.nan,
+}
+
+#bt_gl_results: 
+#  {'final_wealth': 7.132354152365454,
+# 'mean_daily_return': 0.00031697988957366126,
+# 'std_daily_return': 0.0104632964283883}
+
+# perform backtest using ledoit-wolf shrinkage covariance estimator with target return
+bt_lw_tgt = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=ledoit_wolf_cov,
+  target_return=0.0007,  # ~0.07% daily return target equivalent to ~20% annual return
+  long_only=False,
+  ridge=1e-6,
+)
+bt_lw_tgt_returns = bt_lw_tgt['returns']
+bt_lw_tgt_wealth = np.exp(bt_lw_tgt_returns.cumsum())
+bt_lw_tgt_results = {
+  'final_wealth': float(bt_lw_tgt_wealth.iloc[-1]) if len(bt_lw_tgt_wealth) else np.nan,
+  'mean_daily_return': float(bt_lw_tgt_returns.mean()) if len(bt_lw_tgt_returns) else np.nan,
+  'std_daily_return': float(bt_lw_tgt_returns.std()) if len(bt_lw_tgt_returns) else np.nan,
+}
+
+#bt_lw_tgt_results: 
+#  {'final_wealth': 6.947336019029969,
+# 'mean_daily_return': 0.00031273931582470913,
+# 'std_daily_return': 0.009307481410407195}
+
+bt_gl_tgt = rolling_backtest(
+  logret,
+  lookback=300,
+  rebalance=50,
+  cov_fn=graphical_lasso_cov,
+  target_return=0.0007,  # ~0.07% daily return target equivalent to ~20% annual return
+  long_only=False,
+  ridge=1e-6,
+)
+bt_gl_tgt_returns = bt_gl_tgt['returns']
+bt_gl_tgt_wealth = np.exp(bt_gl_tgt_returns.cumsum())
+bt_gl_tgt_results = {
+  'final_wealth': float(bt_gl_tgt_wealth.iloc[-1]) if len(bt_gl_tgt_wealth) else np.nan,
+  'mean_daily_return': float(bt_gl_tgt_returns.mean()) if len(bt_gl_tgt_returns) else np.nan,
+  'std_daily_return': float(bt_gl_tgt_returns.std()) if len(bt_gl_tgt_returns) else np.nan,
+}
+
+#bt_gl_tgt_results:
+#  {'final_wealth': 5.51063265008421,
+# 'mean_daily_return': 0.00027535970233958604,
+# 'std_daily_return': 0.009799539639631915}
+
+# Build annualized summary from existing backtest result dicts
+bt_compare = pd.DataFrame(
+  [bt_results, bt_lw_results, bt_gl_results, bt_lw_tgt_results, bt_gl_tgt_results],
+  index=["Sample Covariance", "Ledoit-Wolf", "Graphical Lasso", "Ledoit-Wolf + Target Return", "Graphical Lasso + Target Return"]
+)
+
+bt_compare_annualized = pd.DataFrame({
+  "Final Wealth": bt_compare["final_wealth"],
+  "Annualized Return": np.exp(bt_compare["mean_daily_return"] * 252) - 1,
+  "Annualized Volatility": bt_compare["std_daily_return"] * np.sqrt(252),
+})
+
+# Optional: percent formatting for readability
+bt_compare_annualized_style = bt_compare_annualized.style.format({
+  "Final Wealth": "{:.2f}",
+  "Annualized Return": "{:.2%}",
+  "Annualized Volatility": "{:.2%}",
+})
+
+bt_compare_annualized_style
+
+Final Wealth 	Annualized Return 	Annualized Volatility
+Sample Covariance 	5.63 	7.28% 	14.64%
+Ledoit-Wolf 	5.84 	7.44% 	14.44%
+Graphical Lasso 	7.13 	8.32% 	16.61%
+Ledoit-Wolf + Target Return 	6.95 	8.20% 	14.78%
+Graphical Lasso + Target Return 	5.51 	7.19% 	15.56%
+```
+
+|   |   |  |  | Annualized Volatility |  |   |   |   |
+|----|----|----|----|----|----|----|----|----|
+|  |  |  |  |  |  |  |  |  |
+|  | Sample Covariance |  | 5.63 |  | 7.28% |  | 14.64% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Ledoit-Wolf |  | 5.84 |  | 7.44% |  | 14.44% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Graphical Lasso |  | 7.13 |  | 8.32% |  | 16.61% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Ledoit-Wolf + Target Return |  | 6.95 |  | 8.20% |  | 14.78% |  |
+|  |  |  |  |  |  |  |  |  |
+|  | Graphical Lasso + Target Return |  | 5.51 |  | 7.19% |  | 15.56% |  |
+
+|   | Final Wealth | Annualized Return | Annualized Volatility |
+|----|----|----|----|
+| Sample Covariance | 5.63 | 7.28% | 14.64% |
+| Ledoit-Wolf | 5.84 | 7.44% | 14.44% |
+| Graphical Lasso | 7.13 | 8.32% | 16.61% |
+| Ledoit-Wolf + Target Return | 6.95 | 8.20% | 14.78% |
+| Graphical Lasso + Target Return | 5.51 | 7.119% | 15.56% |
+
+
+![PortfolioGrowthOvertimeComparisons.png](C:/Classes/25-26/Winter26/PSTAT 134/imgs/PortfolioGrowthOvertimeComparisons.png)

@@ -1,0 +1,437 @@
+---
+title: "Homework 3"
+author: "PSTAT 115, Winter 2026, Felix Ngo"
+date: "__Due on March 1, 2026 at 11:59 pm__"
+output: pdf_document
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(echo=TRUE, 
+                      eval=TRUE,
+                      cache=FALSE, 
+                      fig.width=5, 
+                      fig.height=5,
+                      fig.align='center')
+indent1 = '    '
+indent2 = paste(rep(indent1, 2), collapse='')
+indent3 = paste(rep(indent1, 3), collapse='')
+r = function(x, digits=2){ round(x, digits=digits) }
+library(tidyverse)
+library(reshape2)
+library(ggplot2)
+library(rmutil)
+library(HDInterval)
+```
+
+**Note:** You may work with a partner but you must writeup and submit
+your own assignment. Submit your Rmarkdown (.Rmd) and the compiled pdf
+on Gradescope in a zip file. Include any additional files (e.g. scanned
+handwritten solutions) in zip file with the pdf.
+
+**Problem 1. Cancer Research in Laboratory Mice**
+
+As a reminder from homework 2, a laboratory is estimating the rate of
+tumorigenesis (the formation of tumors) in two strains of mice, A and B.
+They have tumor count data for 10 mice in strain A and 13 mice in strain
+B. Type A mice have been well studied, and information from other
+laboratories suggests that type A mice have tumor counts that are
+approximately Poisson-distributed. Tumor count rates for type B mice are
+unknown, but type B mice are related to type A mice. Assuming a Poisson
+sampling distribution for each group with rates $\theta_A$ and
+$\theta_B$. We assume $\theta_A \sim \text{gamma}(120, 10)$ and
+$\theta_B\sim\text{gamma}(12, 1)$. We observe
+$y_A = (12,9,12,14,13,13,15,8,15,6)$ and
+$y_B = (11,11,10,9,9,8,7,10,6,8,8,9,7)$. Now we will actually
+investigate evidence that Type A mice are have higher rates of tumor
+formation than Type B mice.
+
+a.(20 points) For $n_0 \in \{1, 2, ... , 50 \}$, obtain
+$Pr(\theta_B < \theta_A \mid y_A, y_B)$ via Monte Carlo sampling for
+$\theta_A \sim \text{gamma}(120, 10)$ and
+$\theta_B \sim \text{gamma}(12 \times n_0, n_0)$. Make a line plot of
+$Pr(\theta_B < \theta_A \mid y_A, y_B$) vs $n_0$. Describe how sensitive
+the conclusions about the event $\{\theta_B < \theta_A\}$ are to the
+prior distribution on $\theta_B$.
+
+Posterior: $\theta \sim Gamma(\alpha + \sum y_i, \beta +n)$
+
+```{r}
+
+y_A <- c(12, 9, 12, 14, 13, 13, 15, 8, 15, 6)
+y_B <- c(11, 11, 10, 9, 9, 8, 7, 10, 6, 8, 8, 9, 7)
+
+S <- 10000 # Monte Carlo Samples
+
+# Computing posterior parameters for theta_A
+
+alpha_A <- 120 + sum(y_A)
+beta_A <- 10 + length(y_A)
+
+# Calculate the posterior for theta_A
+
+theta_A <- rgamma(S, shape=alpha_A, rate=beta_A)
+
+n0_vals <- 1:50
+
+prob <- numeric(50)
+
+
+
+# Simulate for probabilities p(theta_B < theta_A | y_A, y_B)
+
+for(i in n0_vals){
+  n0 <- n0_vals[i]
+  
+  # Calculate the posterior for theta_B
+  
+  alpha_B <- 12 * n0 + sum(y_B)
+  beta_B <- n0 + length(y_B)
+  
+  theta_B <- rgamma(S, shape=alpha_B, rate=beta_B)
+  
+  prob[i] <- mean(theta_B < theta_A)
+}
+
+# plot
+
+lplot.df <- tibble(
+  n0_vals = n0_vals,
+  prob = prob
+)
+
+ggplot(lplot.df, aes(x=n0_vals, y=prob)) +
+  geom_line() +
+  labs(
+    x = 'n0',
+    y = 'Pr(theta_B < theta_A | y_A, y_B)',
+    title = 'Sensitivity to prior on theta_B'
+  )
+
+```
+
+*The linear decrease as* $n_0$ gets larger in the *graph tells me that
+the event* $\{\theta_B < \theta_A \}$ is sensitive prior *distribution*
+$\theta_B$ .
+
+b.(20 points) Repeat the previous part replacing the event
+$\{\theta_B < \theta_A \}$ with the event $\{\tilde Y_B < \tilde Y_A\}$,
+where $\tilde Y_A$ and $\tilde Y_B$ are samples from the posterior
+predictive distribution.
+
+Posterior Predictive distribution:
+$p(\tilde{y} | y) = \int p(\tilde{y} | \theta) p(\theta | y) d\theta$
+
+```{r}
+y_A = c(12, 9, 12, 14, 13, 13, 15, 8, 15, 6)
+y_B = c(11, 11, 10, 9, 9, 8, 7, 10, 6, 8, 8, 9, 7)
+
+  # Calculate the posterior predictive distribution for A 
+
+  theta_A <- rgamma(S, shape=alpha_A, rate=beta_A)
+
+for(i in n0_vals){
+  n0 <- n0_vals[i]
+  
+  # Calculate the posterior for B each n0 value
+  
+  alpha_B <- 12 * n0 + sum(y_B)
+  beta_B <- n0 + length(y_B)
+  
+  theta_B <- rgamma(S, shape=alpha_B, rate=beta_B)
+  
+  
+  # Sample with the distribution of the likelihood using the posterior parameters to create new observations
+  # Adds the sampling variability
+
+  Y_tilde_A <- rpois(S, theta_A) # one poisson draw for each posterior sample of theta
+  Y_tilde_B <- rpois(S, theta_B)
+  
+  prob[i] <- mean(Y_tilde_B < Y_tilde_A)
+}
+
+# plot
+
+lplot2.df <- tibble(
+  n0_vals = n0_vals,
+  prob = prob
+)
+
+ggplot(lplot2.df, aes(x=n0_vals, y=prob)) +
+  geom_line() +
+  labs(
+    x = 'n0',
+    y = 'Pr(Y_tilde_B < Y_tilde_A | y_A, y_B)',
+    title = 'Sensitivity to prior on theta_B'
+  )
+
+```
+
+c.  In the context of this problem, describe the meaning of the events
+    $\{\theta_B < \theta_A\}$ and $\{\tilde Y_B < \tilde Y_A\}$. How are
+    they different?
+
+The event $\{ \theta_B < \theta_A \}$ is the event that the rate of
+tumors in type B mice is less than the rate of tumors in type A.
+Whereas, the event $\{ \tilde{Y}_B < \tilde{Y}_A \}$ is the event where
+the frequency of future observed Type B mice with tumors will be less
+than the frequency of future observed Type A mice with tumors.
+
+**2. Posterior Predictive Model Checking**
+
+Model checking and refinement is an essential part of Bayesian data
+analysis. Let's investigate the adequacy of the Poisson model for the
+tumor count data. Consider strain A mice only for now, and generate
+posterior predictive datasets $y_A^{(1)}, ..., y_A^{(1000)}$. Each
+$y_A^{(s)}$ is a sample of size $n_A = 10$ from the Poisson distribution
+with parameter $\theta_A^{(s)}$, $\theta_A^{(s)}$ is itself a sample
+from the posterior distribution $p(\theta_A \mid y_A)$ and $y_A$ is the
+observed data. For each $s$, let $t^{(s)}$ be the sample average divided
+by the sample variance of $y_A^{(s)}$.
+
+a.(10 points) If the Poisson model was a reasonable one, what would a
+"typical" value $t^{(s)}$ be? Why?
+
+```{r}
+
+y_A = c(12, 9, 12, 14, 13, 13, 15, 8, 15, 6)
+
+t_s <- numeric(S)
+
+# Generate a single data set of size 10 and calc the test stat
+# store it in t_s, do for 1:S
+
+for(s in 1:S){
+  ytilde_A <- rpois(n=10, theta_A[s]) # 10 Poisson draws per one posterior draw
+  t_s[s] <- mean(ytilde_A) / var(ytilde_A) # compute test stat 
+}
+
+```
+
+*For a Poisson distribution, the mean is approximately equal to the
+variance, so a typical* $t^{(s)}$ *should be around 1.*
+
+b.(10 points) In any given experiment, the realized value of $t^{s}$
+will not be exactly the "typical value" due to sampling variability.
+Make a histogram of $t^{(s)}$ and compare to the observed value of this
+statistic, $\frac{\text{mean}(y_A)}{\text{var}(y_A)}$. Based on this
+statistic, make a comment on if the Poisson model seems reasonable for
+these data (at least by this one metric).
+
+```{r observed t}
+
+t_obs <- mean(y_A) / var(y_A)
+
+t_s.df <- tibble(
+  t_s = t_s,
+  t_obs = t_obs,
+  label = 'Observed'
+)
+
+ggplot(t_s.df) + 
+  geom_histogram(aes(x=t_s), bins=30) +
+  geom_vline(aes(xintercept = t_obs, color=label), linetype='dashed') +
+  labs(
+    y = 'frequency',
+    x = 'test statistic',
+    title = 'Histogram of Poisson test statistics for theta A'
+  )
+```
+
+*The Poisson model seems to be reasonable for this data since the test
+statistics fall close within the observed statistic.*
+
+c.(10 points) Repeat the part b) above for strain B mice, using $Y_B$
+and $n_B = 13$ to generate the samples. Assume the prior distribution
+$p(\theta_B) \sim \text{Gamma}(12, 1)$. Again make a comment on the
+Poisson model fit.
+
+```{r}
+y_B = c(11, 11, 10, 9, 9, 8, 7, 10, 6, 8, 8, 9, 7)
+
+t_s <- numeric(S)
+
+alpha_B <- 12 + sum(y_B)
+beta_B <- 1 + length(y_B)
+
+theta_B <- rgamma(S, shape=alpha_B, rate=beta_B)
+
+# Generate a single data set of size 10 and calc the test stat
+# store it in t_s, do for 1:S
+
+for(s in 1:S){
+  ytilde_B <- rpois(n=13, theta_B[s]) # 13 Poisson draws per one posterior draw
+  t_s[s] <- mean(ytilde_B) / var(ytilde_B) # compute test stat 
+}
+
+t_obs <- mean(y_B) / var(y_B)
+
+t_s.df <- tibble(
+  t_s = t_s,
+  t_obs = t_obs,
+  label = 'Observed'
+)
+
+ggplot(t_s.df) + 
+  geom_histogram(aes(x=t_s), bins=30) +
+  geom_vline(aes(xintercept = t_obs, color=label), linetype='dashed') +
+  labs(
+    y = 'frequency',
+    x = 'test statistic',
+    title = 'Histogram of Poisson test statistics for theta B'
+  )
+
+t_obs
+```
+
+*Here, the Poisson model seems to be an unreasonable fit for this data
+since the majority of the test statistics fall far to the left of the
+observed test statistic. This means that the actual data is far less
+dispersed than a Poisson distribution and that the data is more
+clustered around the mean than the data for Type A.*
+
+**3. Interval estimation with rejection sampling.**
+
+a.(15 points) Use rejection sampling to sample from the following
+density:
+
+$$p(x)= \frac{1}{4}|\text{sin}(x)|\times I\{x \in [0, 2\pi]\}$$
+
+Use a proposal density which is uniform from 0 to $2\pi$ and generate at
+least 1000 true samples from p(x). Compute and report the Monte Carlo
+estimate of the upper and lower bound for the 50% quantile interval
+using the `quantile` function on your samples. Compare this to the 50%
+HPD region calculated on the samples. What are the bounds on the HPD
+region? Report the length of the quantile interval and the total length
+of the HPD region. What explains the difference? Hint: to compute the
+HPD use the `hdi` function from the `HDInterval` package. As the first
+argument pass in `density(samples)`, where `samples` is the name of your
+vector of true samples from the density. Set the `allowSplit` argument
+to true and use the `credMass` argument to set the total probability
+mass in the HPD region to 50%.
+
+$$
+Q \sim Unif(0, 2\pi), 
+$$
+
+$$
+\begin{aligned}
+M = &\max \frac{p(x)}{q(x)}
+\\
+&= \max \frac{\frac{1}{4}|\text{sin}(x)|\times I\{x \in [0, 2\pi]\}}{1/2\pi}
+\\
+&= \max \frac{\pi}{2} | \sin(x) | \times I\{x \in [0,2\pi]\} = \frac{\pi}{2} | 1 |
+\end{aligned}
+$$
+
+```{r Rejection Sampling and Interval Construction}
+## Set up for Rejection Sampling
+
+# our posterior density:
+
+p <- function(x){
+  1/4 * abs(sin(x)) * (x >= 0 & x <= 2 * pi)
+}
+
+# our proposal density:
+
+q <- function(x){
+  dunif(x, min = 0, max = 2 * pi)
+} 
+
+
+density_ratio<-function(x){#ratio of densities, in HW you should use the exact form of density.
+  p(x) / q(x)
+}
+
+# find the maximum
+
+M <- optimize(density_ratio, lower = 0, upper = 2*pi, maximum = TRUE)$objective
+
+# we can check M is pi / 2
+
+## Generate 1000 samples for p(x)
+
+set.seed(123)
+
+# Number of samples
+S <- 1000
+
+q_sample <- runif(S, 0, 2 * pi) # Our proposed values
+accept <- runif(S, 0, 1) < density_ratio(q_sample)/M # check if the uniform value lies within the posterior density
+samples <- q_sample[accept] # store only the proposed samples that lie within the posterior density into samples
+
+## Quantile Interval 
+
+quantile_interval <- quantile(samples, probs=c(0.25, 0.75)) 
+print(quantile_interval)
+print(sprintf("Total region length: %.02f", quantile_interval[2] - quantile_interval[1]))
+
+## HPD Interval
+  
+  # hd_region is the result of calling hdi function
+hd_region <- hdi(density(samples), allowSplit = TRUE, credMass=0.5)
+print(hd_region)
+print(sprintf("Total region length: %.02f", sum(hd_region[, "end"] - hd_region[,"begin"])))
+
+  
+
+  
+```
+
+b.(20 points) Plot $p(x)$ using the `curve` function (base plotting) or
+`stat_function` (ggplot). Add lines corresponding to the intervals /
+probability regions computed in the previous part to your plot using
+them `segments` function. To ensure that the lines don't overlap
+visually, for the HPD region set `y0` and `y1` to 0 and for the quantile
+interval set `y0` and `y1` to 0.01. Make the segments for HPD region and
+the segment for quantile interval different colors. Report the length of
+the quantile interval and the total length of the HPD region, verifying
+that indeed the HPD region is smaller.
+
+```{r plotting}
+  
+  ## Make the plot
+  
+ggplot() +
+  stat_function(fun=p, xlim=c(0, 2 * pi)) + 
+  geom_segment(data=hd_region,
+               aes(
+                 x = begin,
+                 xend = end,
+                 y = 0,
+                 yend = 0,
+                 color = "HPD interval")
+               ) +
+  geom_segment(aes(
+                 x = quantile_interval[1],
+                 xend = quantile_interval[2],
+                 y = 0.01,
+                 yend = 0.01,
+                 color = "Quantile interval")
+               ) +
+  scale_color_manual(
+    name = "Interval Type",
+    values = c(
+      "HPD interval" = "red",
+      "Quantile interval" = "blue"
+    ) 
+  ) +
+  labs(
+    x = 'x',
+    y = 'p(x)',
+    title = 'Target density of p(x)'
+  )
+```
+
+There is only one quantile interval and it is indeed longer:
+`r sprintf("%.02f", quantile_interval[2] - quantile_interval[1])`
+Whereas, the 2 HPD interval are shorter and lie below the two peaks of
+the distribution with the total length:
+`r sprintf( "%.02f", sum(hd_region[, "end"] - hd_region[,"begin"]))`

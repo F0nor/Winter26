@@ -1,0 +1,154 @@
+---
+title: "Lab 3"
+author: "PSTAT 115"
+date: "January 21, 2026"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+urlcolor: blue
+---
+  
+```{r setup, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(echo=TRUE, 
+                      cache=FALSE, 
+                      fig.width=5, 
+                      fig.height=5,
+                      fig.align='center')
+library(tidyverse)
+library(ggplot2)
+```
+
+# This lab will focus on the followng topics:
+
+* Derive posterior distribution from prior and likelihood function
+
+* Common conjugate priors and the meaning of them.
+
+* Posterior mean and MAP estimates
+
+
+
+# Estimating the probability of a female birth
+  The proportion of births that are female has long been a topic of interest both scientifically and to the lay public. Two hundred years ago it was established that the proportion of female births in European populations was less than 0.5. The currently accepted value of the proportion of female births in large European-race populations is 0.485. 
+  
+* Assuming Bernoulli distribution for each child birth, and let $p$ denote the probability of being a female. What is the probability of observing $y$ female babies among $n$ newborn babies (y is between 0 and n, inclusive)? 
+
+* Now assume we do not have any prior information about the probability of female birth, so a uniform prior on $[0,1]$ is used. What is the posterior distribution under this prior?
+
+
+* We know the uniform distribution is a special case of the Beta distribution. Now what if we apply a $Beta(2, 2)$ distribution as our prior? What is the posterior distribution now? 
+
+| $X \sim Beta(\alpha, \beta)$
+| $f(x) = \frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha) \Gamma(\beta)} x^{\alpha - 1}(1-x)^{\beta - 1}, x \in [0,1]$
+|
+| The uniform dist is the unique version of beta dist, when $\alpha = \beta = 1$
+|
+
+$$
+\begin{aligned}
+f(p | y) \ &\alpha \ P(y | p) \cdot f(p) 
+\\
+&\alpha \ p^y(1-p)^{n-y} \cdot p^{2-1} \cdot (1-p)^{2-1}
+\\
+&\alpha \ p^{y+1} (1-p)^{n-y+1} 
+\\
+p|y &\sim Beta(y+2, n-y+2)
+\end{aligned}
+$$
+
+| When our likelihood is a binomial, when our prior is beta our posterior will be beta as well
+
+# Common Conjugate priors
+
+Conjugacy is formally defined as follows. A collection of pdfs (or pmfs) is called a conjugate prior family for a model $X \sim f(x|\theta), \theta \in \Theta$, if whenever a prior $\xi(\theta)$ is chosen from the collection, it leads to a posterior $\xi(\theta|x)$ that is also a member of the collection, for every observation $X = x$. For instance, in our above binomial model, the Beta distribution is a conjugate prior to the binomial distribution.
+\newline 
+
+i.e. The prior and posterior distributions belong to the same family.
+
+Conjugate priors permit fast posterior computations, which can be valuable in high dimension problems. Meanwhile, there are handy formulas for mean and mode of the posterior distributions. The following table summarizes the common distribution we might encounter throughout the course. The mean and variance of each posterior distribution are also of importance.
+
+https://en.wikipedia.org/wiki/Conjugate_prior
+
+| Collection of pdfs: $M$
+|
+| A model $X \sim f(x | \theta), \theta \in \Theta$
+|
+| Prior $f(\theta) \in M$, then posterior $f(\theta|x) \in M$
+|
+| If $M = \{Beta(\alpha, \beta) \}$
+| Then $X \sim Binomial$
+|
+| The reason we use conjugate priors it allows us to compute our posterior really fast.
+| For example if we know our prior is Beta  we know our posterior is Beta as well if we choose our conjugate to be binomial.
+|
+| Otherwise, it would be difficult to obtain our posterior
+
+# Posterior mean and MAP estimates
+
+An early study concerning the sex of newborn Germany babies found that of a total of 98 births, 43 were female. What distribution will this follow? Assume we are using the uniform prior.
+
+* Plotting the prior distribution (in blue lines), binomial likelihood (in green lines) and the posterior distribution (in red lines). 
+```{r}
+# prior 
+curve(p/p, from = 0, to = 1, xname = "p", xlab = "p", ylab = "density",  
+      ylim = c(0, 8), col = 'blue')
+
+# likelihood
+curve(choose(98, 43) * p^43 * (1-p)^(98-43), 
+      from = 0, to = 1,  xname = "p", 
+      xlab = "p", ylab = "likelihood", add = TRUE,  ylim = c(0, 8), col = 'green')
+
+# posterior
+a_post = 1 + 43
+b_post = 1 + 98 - 43
+curve(gamma(a_post + b_post)/gamma(a_post)/gamma(b_post) *
+      p^(a_post - 1) * (1-p)^(b_post - 1), from = 0, to = 1, xname = "p", 
+      xlab = "p", ylab = "density", add = TRUE, ylim = c(0, 8), col = 'red')
+```
+It helps to plot the likelihood alone.
+
+| If we don't scale the likelihood it will look like the posterior:
+
+```{r}
+# likelihood
+curve(choose(98, 43) * p^43 * (1-p)^(98-43), 
+      from = 0, to = 1,  xname = "p", 
+      xlab = "p", ylab = "likelihood", col = 'green')
+```
+
+The posterior probability distribution contains all the current information about the parameter $\theta$. A graphical report on the entire posterior distribution is definitely meaningful and useful. For many practical cases, however, various numerical summaries of the distributions are desirable. 
+
+| What is the posterior dist? 
+| It is $p|y \sim \beta(44,56)$
+
+
+* As for all distributions, the mean of the distribution is an important location summary. What is the mean of the posterior distribution of our above example?
+
+| Our mean would be: $E(p|y) = \frac{44}{44+56}$
+
+* Meanwhile, the MAP (maximum a posteriori), which is the mode of the posterior distribution, can be interpreted as the single "most likely" value of the parameter, given the data and the model. What is the MAP estimate in our posterior distribution?
+
+| The point where we reach the largest density on the distribution. We are trying to maximize the posterior: $f(p|y)$ we can't maximize the prior $f(p)$ but we can maximize the likelihood $p(y|p)$. So this becomes a MLE problem. 
+|
+
+$$
+\mathcal{L}(y | p) = p^{43} (1-p)^{55} 
+\\
+\ell(y|p) = 43\log(p) + 55\log(1-p)
+\\
+\frac{\partial \ell}{\partial p} = 0 = \frac{43}{p} - \frac{55}{1-p} 
+\\
+\hat{p}_{\text{MLE}} =  \frac{43}{55+43} 
+\\
+$$
+
+* Is there always a unique MAP value in the posterior distribution? 
+
+| We do not always have a unique solution for the MAP
+
+
+| Frequentist: We are picking the model and thus the assumed distribution of the data
+|
+| Bayesian: We are also picking the model and assumed distribution but also another distribution as our prior.

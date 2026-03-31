@@ -1,0 +1,77 @@
+---
+title: "PTAT 134 Lecture 1"
+author: "Felix Ngo"
+date: "2026-01-07"
+output: html_document
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## What is Data Science
+
+| - Multi-disciplinary field that uses scientific methods, processes, algorithms, and systems
+| - merger of stats, data analysis, machine learning
+| - composed of techniques and theories drawn from mathematics, stats, cs, and info science
+|
+| Multidisciplinary:
+| - domain understanding: what questions to ask
+| - Math/stats: data collection, exploration, modeling
+| - machine learning: prediction, classification
+| - computer science: data storage, retrieval, and processing at scale
+|
+| Data Science process:
+| - end goal may not be clearly defined
+| - may not be best solution; could improve
+| - data may be messy and complex
+| - optimistic assumptions may not hold
+| - data science develops processes
+| - scope of research has broadened: Basic science vs. Practical insights
+| - "Some models are useful": Precise vs Approximate
+| - What is more important? Understanding vs. Prediction
+|
+| Industry asks more how to use data science applies more practical things. They want you to improve on the status quo.
+|
+| The holy grail of data science is understanding complex fields and to be able to describe mathematically to fully understand the system. Nowadays, deep learning tools shifts the focus on prediction, no longer picking apart the foundations and understanding but rather on giving something that is useful.
+
+## Google Ads
+
+| Use experience optimization:
+| - Google wants to find how much money they should spend on which platform to receive the best return on their investment: roi
+|
+| Ideally desktop and mobile rois would be eequal
+| `m.roi` $\approx$ `d.roi`
+|
+| If the roi = value/cost was higher on mobile than desktop
+|
+| `m.roi` = $\frac{m.value}{m.cost} > \frac{d.value}{d.cost} =$ `d.roi`
+|
+| Increasing `m.cost` will lower the `m.roi`
+| So the result is more mobile ads will be implemented and less desktop ads will be implemented.
+
+### Feature Engineering
+
+| Using CPR (Cost per return cost/value) error (`m.cpr - d.cpr`) wasn't good enough, so it was suggested to use `roi`.
+|
+| The advice given resulted in turning the distribution to have a higher peak in the center around 0. Where the x axis is the error in $\log(1 + roi)$ and the y axis is the density.
+|
+| The ideal distribution is a sharp peak all closer to 0. In the results, the post experiment varies in reducing error as it is still worse on the left side but is better overall compared to the pre experiment.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

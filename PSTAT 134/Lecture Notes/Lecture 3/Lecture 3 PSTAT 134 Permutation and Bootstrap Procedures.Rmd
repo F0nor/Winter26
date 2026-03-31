@@ -1,0 +1,334 @@
+---
+title: "Lecture 3 PSTAT 134 Permutation and Bootstrap Procedures"
+author: "Felix Ngo"
+date: "2026-01-13"
+output:
+  pdf_document: default
+  html_document: default
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(knitr)
+library(kableExtra)
+library(dplyr)
+```
+
+| Exams will ask to identify the correct code and differences
+| - mostly test for concepts
+| 
+
+## Data as a Distribution
+
+| We can make use of resampling methods to analyze data
+| - **Uncertainty quantification**: use bootstrapped data to estimate variability of statistics.
+| - **Permutation testing**: use resampling to create null distributions from test statistics
+
+## Multivariate Mean and Covariance
+
+| Let $X = (X_1, X_2, \ldots, X_p)^\top$ be a $p$-dimensional random vector
+| Mean vector is defined as (a column vector):
+
+$$
+\mu = E(X) = ( E (X_1) \ldots E(X_p))^\top = (\mu_1 \ldots \mu_p)^\top
+$$
+
+| Covariance matrix $\Sigma = (\Sigma_{jk})^1$ is defined as
+
+$$
+\begin{aligned}
+\Sigma = E\left[(X - \mu)(X-\mu)^\top \right] 
+\\
+= (E \left[(X_j - \mu_j) (X_k - \mu_k) \right]) 
+\\
+= (\Sigma_{jk}),
+\end{aligned}
+$$
+
+| Where $j,k = 1,2,\ldots,p$
+| The Covariance: $\Sigma = \text{Cov}(X) = E(E(x-\mu)(x-\mu)^\top)$
+| The mean vector is $E(X) = \begin{pmatrix} \mu_1 \\ \mu_2 \\ \vdots \\ \mu_n\end{pmatrix}$
+
+## Sample Mean and Covariance
+
+| Data matrix $X$ has $n \times p$ (i.e. $n$ observations of $p$ measurements).
+|
+| Sample mean vector is
+| $\bar{x}= \begin{pmatrix}\bar{x}_1 \\ \bar{x}_2  \\ \vdots \\ \bar{x}_p \end{pmatrix}$
+|
+|
+| Sample covariance matrix $\mathbf{S} = (S_{jk})$
+
+$$
+S_{jk} = \frac{1}{n} \sum_{i=1}^n (x_{ij} - \bar{x}_j) (x_{ik} - \bar{x}_k)
+$$
+
+| where $j,k = 1,2, \ldots, p$
+
+### Test Scores Data
+
+| 5 tests: mechanics, vectors, algebra, analysis, and statistics $(n = 88)$
+| First two tests were closed book, next three were open.
+| Score data as an $88 \times 5 \ \ (n \times p)$ data matrix $X$
+| The $i^{th}$ row of $X$ is for student $i$:
+| $\mathbb{x}_i = (x_{i1}, x_{i2}, \ldots, x_{i5})$
+| 
+| Covariance matrix $G = (G_{jk})$ is
+| 
+| $G_{jk} = \frac{1}{88} \sum_{i=1}^n(x_{ij} - \bar{x}_j)(x_{ik} - \bar{x}_k)$
+
+### Single Factor Model
+
+| If only one factor $\mathbb{v} = (v_1, v_2, v_3, v_4, v_5)^\top$ affects all test scores
+| - $\mathbb{v}$ is fixed and each student's scores can be modeled as
+
+$$
+\mathbf{x}_i = q_i\mathbf{v},
+$$
+
+| where $q_i$ is a student-specific factor (e.g., "IQ")
+| In matrix form:
+
+$$
+\mathbf{X} = \mathbf{qv}^\top
+$$ \| where $\mathbf{q} = (q_1, q_2, \ldots, q_n)^\top$ is an $n \times 1$ vector of factors \| and $\mathbf{X}$ is a matrix $n \times p$. \| How do we estimate and evaluate this model
+
+### Eigenvalues and Eigenvectors of Covariance Matrix
+
+| - High correlations among test scores suggest underlying factors affecting student performance. PCA can help identify these factors.
+| - Covariance matrix $\mathbf{G}$ has $5$ eigenvalues and eigenvectors.
+| - Eigenvalues $(\hat{\lambda}_i)$: amount of variance explained by each PC
+| - Eigenvectors $\mathbf{\hat{v}}_i$: direction of each PC
+
+### Estimating the Single Factor Model
+
+| Single common factor can be extracted from principal Component Analysis (PCA) estimates. If the single factor model holds exactly, then:
+| - First eigenvector $\mathbf{\hat{v}}_1$ of covariance matrix of $\mathbf{X} = \mathbf{qv}^\top$ is $\mathbf{v}$
+| - Only $\hat{\lambda}_1$ is positive; others are zero
+| - If all variance is explained by the first PC:
+
+$$
+\hat{\theta} = \frac{ \hat{\lambda}_1}{ \sum_{i=1}^5 \hat{\lambda}_i}  = 1
+$$
+
+| In practice we rarely see $\hat{\theta} =1$; real data is more complex
+
+#### Task 1: Correctness of Single Factor Model
+
+| We see that the proportion explained by PCA: $\hat{\theta} 0.619$ for the covariance matrix $\mathbf{G}, \hat{\lambda}_1 = 679.2$
+| - This is quite a lot for some models. This only explains some of the variance. If it is good enough, a single factor model is good enough.
+| Adding more factors can improve fit but increases complexity (is it necessary?)
+| 
+| Trade-off between model simplicity and accuracy is key in statistical modeling.
+| Is $q_i$ really an IQ? Probably not, but it captures overall student ability to first order.
+| - It gives us a framework to explain the data
+| 
+| We may say what affects the test scores is that the difficulty of the test and the intellectual aptitude of the students contribute most.
+| 
+| Recall,
+| - $q_i$ is some factor of the individual
+
+### Bootstrap Estimate of $\hat{\theta}$
+
+| Can we put an interval around it?
+| We get are sample dataset we can do the same procedure to get $\hat{\theta}$ and get $\hat{\theta}^{*}$
+| Bootstrap data set is matrix $\mathbf{X}^*$ of size $88 \times 5$
+| 
+| How accurate is $\hat{\theta} = 0.619$ as an estimate of $\hat{\theta}$
+| 
+| Compute the column means of $\mathbf{X}*, \bar{x}^*_j = \frac{1}{88} \sum_{i=1}^{88} = \sum_{i=1}^{88} x_{ij}^* \ \ j = 1,2,3,4,5$
+| 
+| Bootstrap matrix $\mathbf{G}^*$ is
+
+$$
+\mathbf{G}_{jk}^* = \frac{1}{88} \sum_{i=1}^{88} (x_{ij}^* - \bar{x}_j^*) ( x_{ik}^* - \bar{x}_k^*) \ \ j, k = 1,2,3,4,5
+$$
+
+| Compute the eigenvalues of $\mathbf{G}^*$, namely $\hat{\lambda}_1^*, \hat{\lambda}_2^*, \ldots, \hat{\lambda}_5^*,$
+
+$$
+\hat{\theta}^* = \frac{\hat{\lambda}_1^*}{\sum_{j=1}^5\hat{\lambda}_j^*}
+$$
+
+| Standard error from $B = 200$ bootstrap replications is $\hat{se}_{200} = 0.047$
+| Means of replications $(0.625)$ is close to original $(0.619)$, indicating low bias.
+| We did a data driven way, not much theoretical done here.
+| - Histogram appears roughly normal
+| - standard confidence interval for $\theta$ uses $\hat{\theta}$ and bootstrap standard error
+| 
+| For the homework:
+| We are going to look at the estimate of the winning probability and put a confidence interval of the winning probabilities.
+| We are looking at the proportion of who were correct with similar probability
+| 
+| For the confidence interval"
+| All the predictions determine which predictions are bad and good
+| 
+| **Interval**:
+| 
+| $\hat{\theta} \pm z^{(1 - 0.05)}\hat{\text{se}} = [0.542, 0.696]$
+| $[\hat{\theta}^*_{(0.05)}, \hat{\theta}^*_{(0.95)}] = [0.545, 0.693]$
+| 
+| The intervals are close
+| 
+| 
+
+## Additional Principle Components
+
+| First PC: $\hat{\mathbf{v}}_1 = (.51,.37,.35,.45,.54)$
+| - represents each student's overall or average performance
+| 
+| Second PC: $\hat{\mathbf{v}}_2 = (-.75, -.21, .08, .30, .55)$
+| - Closed-book tests have negative and open-book have positive weights
+| - measures contrast between open-book and closed book performance
+| - High $z$ score indicates much better performance on open-book tests compared to closed-book tests
+| 
+| Estimating Uncertainty of Principal Components is Challenging. However, Bootstrap Can Help!
+| 
+
+##### Bootstrap Estimates of PCs
+
+![Bootsrap-Estimates](C:/Classes/25-26/Winter26/PSTAT 134/imgs/BootstrapEst_PCA.png)
+
+| On the right panel, $\hat{\mathbf{v}}_2$ shows empirical distribution of the 200 bootstrap replications. The uncertainty characteristic is very different from the left.
+| 
+| bootstrap is sequential. It computes the first direction and then goes to the next direction
+| 
+| It would be difficult to compute, but with bootstrap we can do this without any theoretical requirement.
+| 
+| Since the second run is dependent on the first, it is difficult to measure the uncertainty for the second run. In the graphic, the panel on the right is influenced by the panel on the left.
+
+### Comparing Bootstrap Standard Errors
+
+| - $\hat{\text{se}}_{200}$ bootstrap standard error with $B = 200$ bootstrap replications
+| - $\tilde{\text{se}}_{B,\alpha}$ with $B=200$ and $\alpha$-cutoff: e.g., $\tilde{\text{se}}_{200, .90}$
+
+## Bootstrap and Monte Carlo Simulation
+
+| - Bootstrap is a Monte Carlo method where we simulate data by resampling from observed data
+|           - a very complicated process like a card game would be hard to model. So it is easier to program a function to play like an individual, but having multiple players with a different set of cards and playing by different rules it would make it really hard. So Monte Carlo simulates multiple versions of these scenarios so we can learn something about these complex models.
+| - Monte Carlo methods use random simulating to approximate complex mathematical or statistical problems
+| - Monte Carlo methods are widely used in various fields, including finance, physics, and machine learning.
+| 
+| - Block Bootstrap: for time series or spatial data, resample blocks of consecutive observations to preserve dependence structure.
+| 
+| -Parametric Bootstrap: assume a parametric model for the data, estimate parameters, and generate bootstrap samples from the fitted model.
+| 
+| - Bayesian Bootstrap: use Bayesian methods to generate bootstrap samples, incorporating prior information about the data.
+
+## Two-Sample Permutation Test
+
+| Comparison of two samples are commonly carried out by hypothesis testing: e.g., two sample t-test
+| 
+| Under the null hypothesis, the two samples are exchangeable
+| 
+| Construct the null distribution of the test statistic by first randomly permuting the labels of the two samples.
+| 
+| How:
+| 
+| - Pool the $m+n$ values
+| - repeat $9999$ times
+|         - Draw a resample of size $m$ without replacement
+|         - Use the remaining $n$ observations for the other sample
+|         - Calculate the difference in means, or another statistic that compares samples.
+| - Plot a histogram of the random statistic values; show the observed statistic.
+| - Calculate the p-value as the fraction of times the random statistics exceed or equal the observed statistic (add 1 to numerator and denominator); multiply by 2 for a two-sided test.
+| 
+| Lecture Note for this:
+| 
+| We are taking everybody and pooling into one group, and then resample them and put them into:
+| - a resampled group 1
+| - a resampled group 2
+| 
+| We do this many times and calculate the difference of the means and that is our statistic. Plotting it as a histogram of the statistic values gives us the null distribution.
+| 
+| looking at the $t$ distribution and we are seeing if our resampled $t$ is in the right tail of the $t$ distribution.
+
+### Example: Verizon Data
+
+| Verizon was an Incumbent Local Exchange Carrier (ILEC)
+| 
+| Competitors were termed Competitive Local Exchange Carriers (CLEC)
+| 
+| When something went wrong, Verizon was responsible for all infrastructure repairs
+| 
+| Government wanted to make sure that whoever had control of the infrastructure they were servicing repairs in the timely manner. So they fined the companies if they didn't do it.
+| - companies could screw their competitors by giving poor maintenance services for infrastructure that their competitors were using.
+| 
+| (New York Public Utilities Commission (PUC)
+| - monitored fairness by comparing repair times: ILEC vs CLEC
+| - compared repair times or Verizon and different CLECs
+| - Similar business structure for energy companies, etc.
+
+#### Graphics interpretation
+
+![VerizonDataGraphs](C:/Classes/25-26/Winter26/PSTAT 134/imgs/VerizonDataGraphs.png)
+
+
+| ILEC Histogram, alot more bars on the left side so there are a lot of repairs done fast.
+| 
+| 
+| CLEC Histogram, there are more bars ranging 0-25 and an outlier to the right at 100. The scaling is different.
+| 
+| ILEC has a lot more observations than CLEC so sampled variance will not be a reliable statistic to compare.
+
+#### T-Test
+
+| CLEC and ILEC
+| `t = 1.9834, df = 22.346, p-value = 0.02987`
+| 
+| How reliable is this? We will be doing a permutation test
+
+```{r}
+# # Calculate the observed difference in means
+# observed_diff <- mean(CLEC) - mean(ILEC)
+# 
+# set.seed(123)
+# 
+# # Function to perform permutation test
+# permutation_test <- function(data1, data2, num_permutations = 10000) {
+#   combined <- c(data1, data2)
+#   perm_diffs <- numeric(num_permutations)
+#   for (i in 1:num_permutations) {
+#     permuted <- sample(combined)
+#     perm_clec <- permuted[1:length(data1)]
+#     perm_ilec <- permuted[(length(data1) + 1):length(combined)]
+#     perm_diffs[i] <- mean(perm_clec) - mean(perm_ilec)
+#   }
+#   return(perm_diffs)
+# }
+# 
+# # Perform the permutation test
+# perm_diffs <- permutation_test(CLEC, ILEC)
+# 
+# # Calculate the p-value
+# p_value <- mean(abs(perm_diffs) >= abs(observed_diff))
+# 
+# # Plot the permutation distribution
+# perm_diffs_df <- data.frame(perm_diffs = perm_diffs)
+# ggplot(perm_diffs_df, aes(x = perm_diffs)) +
+#   geom_histogram(binwidth = 0.1) +
+#   geom_vline(aes(xintercept = observed_diff), color = "red", linetype = "dashed") +
+#   labs(x = "Difference in Means", y = "Frequency")
+```
+
+| We are taking the $t^*$ and then sampling the combined and we have our clec$^*$ and do similar to have our ilec$^*$ and when we have that permutation we store it in `perm_diffs`
+| 
+| After performing the permutation test, we calculate the p-value and we compare the means of the observed difference: The permutation difference being greater than the difference in means. On the graph we are looking for the proportion of the permutations that are at or beyond the red dotted line.
+| 
+| The results give
+
+```{r}
+testtable <- data.frame(
+  test = c("t-test", "permutation"),
+  pvalue = c(0.0299, 0.0183)
+)
+colnames(testtable) <- c("test", "p-value")
+kable(testtable) %>%
+  kable_styling()
+
+```
+
+| permutation test is a more robust way to test your p-values

@@ -1,0 +1,3772 @@
+---
+title: "Cum PSTAT 115 Notes"
+author: "Felix Ngo"
+date: "2026-01-07"
+output:
+  pdf_document: default
+  html_document: default
+header-includes:
+- \usepackage{fvextra}
+- \fvset{breaklines=true, breakanywhere=true}
+editor_options: 
+  markdown: 
+    wrap: 72
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r colorize}
+colorize <- function(x, color) {
+  if (knitr::is_latex_output()) {
+    sprintf("\\textcolor{%s}{%s}", color, x)
+  } else if (knitr::is_html_output()) {
+    sprintf("<span style='color: %s;'>%s</span>", color,
+      x)
+  } else x
+}
+```
+
+# Lecture 1-3 Review of Frequentist Statistics
+
+## Frequentist philosophy
+
+| The frequency of outcomes informs our conclusions
+| The parameters exists in nature even if we don't know them.
+| "That parameter in nature exists and is fixed, and we are trying to guess what that is."
+| 
+
+### How it works
+
+| We sample from a population, a finite subset of the population.
+| Our goal is to learn about the population from the sample.
+| 
+| The **estimand** is the thing that we want to infer, what we want to guess.
+
+### Random Variables
+
+| Random Variable $Y$
+| - has variability and can take on (possibly infinite) different values
+| - Is associated with a distribution
+| 
+| In this class, the "weight" is meant to refer the probability that biases the outcome.
+| The outcome of an experiment is the *realization* of the random variable.
+| 
+| Notation:
+| - $Y$ denotes a random variable
+| - $y$ denotes a *realization* of that random variable and is not random.
+| 
+| 
+
+### Constants
+
+| Constants are quantities with 0 variance
+| - constants can be known: e.g, observed data
+|         - experiment where I flip a coin and observe 5 heads
+| - constants can be unknown
+|         - $\theta$: the weight of the coin
+
+### Setup
+
+| The sample space $Y$ is the set of all possible datasets we could observe
+| - We observe *one* dataset, $y$, from which we hope to learn about the world. e.g: $y = 5$ (heads)
+| The parameter space $\Theta$ is the set of all possible parameter value $\theta$ e.g: $\theta \in [0,1]$
+| - $\theta$ encodes the population characteristics that we want to learn about. $\theta$ takes the idea or concept of likelihood and encodes it into a numerical value.
+| Our sampling model $p(y | \theta)$ describes our belief about what data we are likely to observe for a given value of $\theta$
+| 
+| Given $\theta$, what are the chances of $y$. The estimator, $\hat{\theta}(y)$ depends on the data. Say we take the average of the population: $\bar{y}$ and use that as our estimator for our estimate: $\hat{\theta}(\bar{y})$. That is our rule.
+| 
+| 
+
+### The Likelihood function
+
+| The likelihood is the "probability of the observed data" expressed as a function of the unknown parameter.
+| A function of the unknown constant $\theta$
+| 
+| The difference is that this function is a function of $\theta$:
+| $L(\theta) = p(Y | \theta)$; where $y$ is known and $\theta$ is unknown It depends on the observed data $y(y_1, y_2, \ldots, y_n)$
+| 
+| Asks, what $\theta$ option makes this outcome $y$ the most likely?
+| 
+| Note that if we take the integral of the likelihood:
+| $\int_0^1 \mathcal{L}(\theta, y) d\theta = ?$
+| 
+| If we take the integral of the probability:
+| $\int_0^1 p(y | \theta) dy = 1$
+| 
+
+### Independent Random Variables
+
+| $Y_1, \ldots Y_n$ are random variables
+| 
+| We say $Y_1, \ldots, Y_n$ are conditionally independent given $\theta$ if $p(Y_1, \ldots, Y_n | \theta) = \prod_{i=1}^np(Y_i|\theta)$
+| 
+| Conditional independence means that $Y_i$ gives no additional about $Y_j$ beyond that in knowing $\theta$
+
+### Example: A Binomial Model
+
+| Assume I go to the basketball court and take $5$ free throw shots
+| 
+| Model the number of shots I make using a $Bin(5,\theta)$
+| $theta$ represents true skill
+| 
+| We represent it using the Likelihood:
+| 
+
+$$
+\begin{aligned}
+\mathcal{L}(\theta) = P(y | \theta) = \binom{5}{y} \theta^y (1-\theta)^{5-y} \\
+\alpha \ \theta^y (1-\theta)^{5-y}
+\end{aligned}
+$$
+
+| We are leaving everything that is not $\theta$
+
+## Maximum Likelihood Estimation
+
+| The MLE is the value of $\theta$ that makes the data the most likely
+| 
+| To compute the MLE
+| 1. Writedown the likelihood and take its log:
+
+$$
+\log(\mathcal{L}(\theta)) = \ell (\theta)
+$$
+
+| 2. Take the derivative of $\ell (\theta)$ with respect to $\theta$. The score function.
+
+$$
+\ell ' (\theta) = \frac{d\ell (\theta)}{d \theta}
+$$
+
+| 3. Solve for $\hat{\theta}$ s.t $\ell ' (\theta) = 0$
+| 
+| We are getting the critical points and test it
+| 
+| Let's use the basketball example
+| 
+| 1. $\mathcal{L}(\theta) \alpha \theta^y (1-\theta)^{n-y}$
+| - $\log(\mathcal{L}(\theta)) = \ell (\theta) = y \log(\theta) + (n - y) \log(1 - \theta)$
+| 2. $\frac{d \ell(\theta)}{d\theta} = \frac{y}{\theta} - \frac{n-y}{1-\theta} = y(1-\theta)$
+| - $\frac{y}{\theta} = \frac{n-y}{1-\theta} \to (n-y)\theta = y(1-\theta)$
+| $\hat{\theta}_{\textrm{MLE}} = \frac{y}{n}$
+| 
+| Example: Binomial
+| 
+| - Assume we are polling the presidential race in the next US presidential election
+| - We poll 25 random students in the class $Y_1, \ldots, Y_n$ for $n = 25$
+| $Y_i$ is either 0 (Trump) or 1 (Harris)
+| 
+| - $Y_i \sim Bern(\theta)$ where $Bern(\theta)$ is equivalent to $Bin(1,\theta)$
+|       - Bernoulli random variables are binomial with one trial
+|       - Assume our class is a simple random sample population
+| - How do we estimate $\theta$ for multiple observations
+
+$$
+\mathcal{L}(\theta) = P(y_1, y_2, \ldots, y_25 | \theta) = \prod_{i=1}^25 P(Y_i | \theta)
+$$
+
+$$
+\begin{aligned}
+p(y_1, y_2, \ldots, y_n | 1, \theta) &= p(y_1, y_2, \ldots, y_n | \theta) 
+\\
+&= p(y_1 | \theta) p(y_2 | \theta) \ldots p(y_n | \theta) 
+\\
+&= \prod_{i=1}^n p(y_i | \theta)
+\\
+&= \prod_{i=1}^n \binom{1}{y_i} (1-\theta)^{(1- y_i)}
+\\
+&= \left[\prod_{i=1}^n \binom{1}{y_i}\right] \theta^{\sum_{i=1}^n y_i}(1- \theta)^{n- \sum_{i=1}^n y_i} 
+\\
+\mathcal{L}(\theta)  &= \alpha \theta^{\sum_{i=1}^n y_i}(1-\theta)^{n-\sum_{i=1}^n y_i}
+\end{aligned}
+$$
+
+| We are tdropping anything that dont have anything to do with $\theta$
+| 
+
+## Sufficient Statistics
+
+| - Let $\mathcal{L}(\theta) = p(y_1, \ldots, y_n | \theta)$ bet the likelihood and $s(y_1, \ldots, y_n)$ be a statistic
+| - $s(y)$ is a sufficien tstatistic if we can write
+
+$$
+\mathcal{L}(\theta) = h(y_1, \ldots, y_n)g(s(y), \theta)
+$$
+
+|         - $g$ is only a function of $s(y)$ and $\theta$; $g=\theta^y (1-\theta)^{5-y}$
+|         - $h$ is not a function of $\theta$; $h = \binom{5}{y}$
+| Sufficient means we've extracted all information that we can from our statistic.
+| 
+| - This is known as the factorization theorem
+| $\mathcal{L}(\theta) \alpha g(s(y), \theta)$
+| 
+| - Intuition: a sufficient statistic contains all of the information about $\theta$
+| 
+| example: if we want to measure student heights, if we view each students' heights we have captured all information but it is not very useful. If we aggregate and average it and reduce the dimensional to one, it is more useful and more comprehensible.
+| 
+|         - Many possible sufficient statistics
+|         - We often want a statistic of lowest possible dimension (minimal sufficient statistic)
+
+|         - What are some sufficient statistics in the previous binomial example?
+| 
+
+$$
+\frac{\sum_i z_i}{n}, \sum_{i} z_i , (z_1, \ldots, z_5)
+$$
+
+| All the information is in this statistic, but it is in the highest dimension possible, so we want to avoid it. In the basketball example, the order of these observations don't matter or don't tell us any additional information since we've assumed that these observations (basketball shots) are independent.
+
+## Estimators and Estimates
+
+| - In classical (frequentist) statistics, $\theta$ is an unknown constant.
+| 
+| - An estimator of a parameter $\theta$ is a function of the random variables, $Y$. It is the rule and how you do it.
+| 
+| - The estimate is the constant, realization of random variable, best guess of parameter
+| 
+|           - E.g. for Binomial$(1, \theta): \hat{\theta}(Y) = \frac{\sum_i Y_i}{n}$
+|           - An estimator is a random variable
+| 
+| - $\hat{\theta}(y)$ as a function of realized data is called an estimate.
+|           - Plug in observed data $y = (y_1, \ldots, y_n)$ to estimate $\theta$
+|           - An estimate is a non-random constant (it has $0$ variability)
+|           - E.g. in the Binomial$(n, \theta), \hat{\theta} = \bar{y} = \frac{\sum_i y_i}{n}$ is the maximum likelihood estimate for the binomial proportion.
+
+## Bias and Variance
+
+| - Estimators are random variables. What are some RV properties that are desirable?
+|         - Unbiased?
+|         - Small Variance?
+|         - Sufficient?
+|                         - We want to make sure we have all information available so we don't leave out anything useful.
+|         - Consistent?
+|                         - If our sample gets larger, is our variance getting smaller?
+| 
+| - Bias: $E[\hat{\theta}] - \theta$
+|           - If equal to 0, means the estimator is unbiased
+|           - E.g. expectation of the binomial MLE: $E[\hat{\theta}] = E[\frac{\sum_{i} y_i}{n}] = \theta$
+| - Var$(\hat{\theta}) = E[(\hat{\theta} - E[\hat{\theta}])^2]$
+|           - E.g. variance of the binomial MLE is
+
+$$
+\textrm{Var}[\hat{\theta}] = \textrm{Var} \left( \frac{\sum_i Y_i}{n}\right) = \frac{\theta (1-\theta)}{n}
+$$
+
+| Note, $Var(aY_1 + bY_2) = a^2 Var(Y_1) + b^2Var(Y_2)$ (iff the $Y$'s are independent)
+
+$$
+Var(\frac{\sum_{i=1}^n Y_i}{n}) = \frac{1}{n^2} Var(\sum_{i}^n Y_i) = \frac{\theta(1-\theta)}{n}
+$$
+
+| - Want estimators that have low bias and variance and variance because this implies low overall error.
+| - Mean squared error equals: bias$^2$ + variance
+| $MSE: E[(\hat{\theta} - \theta)^2] =$ Bias$^2$ + variance
+
+### Bias
+
+| The average difference between the prediction and the response
+| Dart board, clustered hits above the bullseye
+| statistical definition:
+
+$$
+E[\hat{\theta} - \theta]
+$$
+
+### Variance
+
+| The dartboard, hits are all over the bullseye not clustered.
+| Statistical definition of variance:
+
+$$
+E[\hat{\theta} - E[\hat{\theta}]]^2
+$$
+
+## Bias and Variance
+
+| In this class we are going to introduce bias into our estimators.
+
+## Maximum Likelihood Estimators
+
+| Under relatively weak conditions:
+| - The MLE is consistent. It converges to the true value as the ample size goes to infinity.
+|         - Need bias and variance to go to 0 as sample size increases
+| - The MLE is asymptotically optimal. For "large" sample sizes, it has the lowest variance
+| - Equivariance: if $\hat{\theta}$ is the MLE for $\theta$ the $g(\hat{\theta})$ is the MLE for $g(\theta)$. This is our best property; it is our plug-in-play property.
+
+$$
+\begin{aligned}
+\tau = \sqrt{\theta} \\
+\hat{\tau}_{MLE} = \sqrt{\hat{\theta}_{MLE}}
+\end{aligned}
+$$
+
+## Confidence Interval Simulations
+
+| Let's do 50 hypothetical replications to illustrate confidence intervals.
+| 
+| We do 50 experiments, and from those outcomes we generate 50 confidence intervals. The point of the confidence intervals is to generate an interval estimate around a parameter
+| If we use our procedure repeatedly, of all the times we sample we expect 95% of those uncover the truth.
+| 
+| - will have 50 confidence intervals based on 50 simulated datasets
+| - A $95%$ interval means that on average $95%$ of these $50$ intervals will cover the true value.
+
+$$
+P(\underbrace{L(Y)}_{\text{Random Endpoint}} 
+\le 
+\overbrace{\theta}^{\text{Fixed}} 
+\le
+\underbrace{U(Y))}_{\text{Random Endpoint}} = 0.95
+$$
+
+| Our variability comes from our sampling.
+| Remember this is still under the frequentist paradigm.
+| In practice, we only get one shot of the data; a single data set given to you, etc.
+| So there's no way to know if we captured the truth, most of the times.
+| 
+| In the equation, the $Y$ is the only things that are random.
+| $P(L(y) \le \theta \le U(y)) = \begin{cases}1\\ 0 \end{cases}$ It is either $1$ or $0$.
+| This is not random, the $y$ is not random since this represents the captured the data. There is no uncertainty; we either captured it or we haven't
+
+### 95% Confidence Intervals
+
+| Suppose the truth is that $60%$ of the population will vote for 'candidate 1'
+| 
+| In the real world we only get one sample or one confidence interval
+| So we can have the $5%$ chance that we have the interval that does not cover the true parameter.
+| 
+| We expect $0.05 \times 50 = 2.5$ of the interval to *not* cover the true parameter $p=0.6$ on average.
+| Therefore, our singular confidence interval won't be enough to say confidently we did capture the true parameter we just know the chance that the interval did. But there's no way of knowing.
+| 
+
+### 50% Confidence Intervals
+
+| We expect $0.50 \times 50 = 25$ of the intervals to *not* cover the true parameter, $0.6$
+| The intervals are more narrow, if all things equal (ceteris parabis) if we want to get $50%$ of the intervals to be right we can use smaller intervals.
+| 
+| A narrower interval is more informative, it gives us a better idea of what's happening in the data; what's going on with the parameter.
+| 
+
+### Tradeoff
+
+| The narrower the interval the more useful the information it is, but it comes at the cost of being more likely to be wrong
+| 
+| Basically our tradeoff:
+| - Having $100%$ confidence with really wide intervals means we are $100%$ certain we know nothing
+| - Having $50%$ confidence with a narrow interval means we are $50%$ certain that the parameter lies within a more informative range.
+| 
+
+## Data Generating Process (DGP)
+
+| DGO: a statistical model for how the observed data might have been generated
+| - Often write DGP using pseudo code
+| We can write it in one line in `R`
+| We basically write a story and take it and make it into a statistical model about the world
+| 
+| The DGP should tell a story about how the data came to be
+| - as a researcher this is important
+| - during a job it won't be as important since we are usually given the information where the data came from
+| 
+| Can translate the DGP into a statistical model.
+| - This is where our value lies
+| - Looking at an abstract problem and how can it be translated into a statistical model and be inputted into a computer
+| 
+| Ex: Taking samples for oxygen content. We find that the oxygen is normally distributed and we say that is our DGP. We can interpret why that oxygen is normally distributed with some mean and standard deviation, something happening in the world like algae correlation, etc.
+| 
+| Assume everybody goes to a basketball court and takes 10 free throw shots.
+| - Makes is x axis, number of people is y axis (a histogram)
+| - 8 made 5/10
+| - 4 made all 10
+| 
+| - This is a Bimodal distribution.
+| Let's propose an explanation as to why:
+| - It could be that we are observing 2 sub-populations
+|         - One group that do not play basketball and have a low skill level
+|         - The other that do play basketball more regularly and have a high skill level
+|         - The dip in the middle could represent the outliers or a smaller group that have occasionally played.
+| 
+| For our DGP, we only get to see the imprint of the data, after the fact, and from it we need to come up with a plausible explanation of how it came to be. What kind of plausible story can we tell that results in that bimodality from before?
+| 
+| From our hypothesis: Some students play basketball and some don't. Before you take your shots we record whether you have played before
+
+```{r}
+# assume theta_1 > theta_0
+# for (i in 1:100)
+#   - Generate z_i from Bin(1, phi)
+#     - p_i = theta_0 if z_i = 0
+#     - p_i = theta_1 if z_i = 1
+#   - Generate y_i from a Binom(10, p_i)
+# return y = (y_1, ... y_100) and z = (z_1, ..., z_100)
+```
+
+| We are making a lot of assumptions, of independence. We are assuming that saying yes that you have played before guarantees that you are better at shooting shots. We are assuming that no one is learning or changing anything. We are assuming the environmental variables aren't affecting their shots.
+| No model is correct. But many models are useful
+
+### Mixture Models
+
+$$
+\begin{aligned}
+Z_i = \begin{cases} 
+0 & \text{if the } i^{th} \text{ if student doesn't play basketball}
+\\ 
+1 & \text{if the } i^{th} \text{ if student does play basketball}
+\end{cases}
+\\
+Z_i \sim Bin(1, \phi)
+\\
+Y_i \sim \begin{cases}
+Bin(10, \theta_0) & \text{ if } Z_i = 0 
+\\ 
+Bin(10, \theta_1) & \text{ if } Z_i = 1 \end{cases}
+\end{aligned}
+$$
+
+| **Table of Relevant Quantities**
+| - Can be a fixed constant or a random variable
+| - Can be observable or unobservable
+| Creating this table is helpful to keep track of all relevant
+
+$$
+\begin{array}{c|c|c}
+& \text{Obs./known} & \text{Unobs./Unknown} \\ \hline 
+\text{Var > 0}& Y_1, \ldots, Y_{100} & 
+\\ & Z_1, \ldots, Z_{100} &  
+\\ \hline
+\text{Var = 0 (constant)} & y_1, \ldots, y_{100} & \theta_0, \theta_1
+\\ 
+& z_1,\ldots, z_{100} & \phi 
+\\ 
+& n & 
+\end{array}
+$$
+
+| $z_i$ is observed.
+| 
+| 
+| - A mixture model is a probabilistic model for representing the presence of subpopulations
+| - The subpopulation to which each individual belongs is not necessarily known.
+| 
+| - When $z_i$ is not observed, we sometimes refer to is as a clustering model
+|       - *unsupervised* learning: Can we infer what group you belong to?
+|       - Recall from PSTAT 131
+| 
+| - $z$ is observed
+| 
+
+$$
+\begin{aligned}
+\mathcal{L}(\phi, \theta_0, \theta_1) \ &\alpha \ p(y_1, y_2, \ldots, y_{100}, z_1, \ldots, z_{100} | \theta_0, \theta_1, \phi) 
+\\
+&= \prod_{i=1}^{100} p(y_i |z_i, \theta_0, \theta_1) p(z_i | \phi) 
+\\
+&= \prod_{i=1}^{100} \left[\left[\binom{10}{y_i} \theta_1^{y_i} (1- \theta_1)^{10 - y_i} \right]^{z_i} [\binom{10}{y_i} \theta_0^{y_i}(1- \theta)^{10 -y_i}]^{1-z_i} \times \phi^{z_i}(1- \phi)^{1-z_i}\right]
+\\
+&\alpha \ \theta_1^{\sum_{i}z_iy_i}
+(1- \theta_1)^{\sum_{i}z_i(10 - y_i)}
+\theta_0^{\sum_{i} (1-z_i)y_i}
+(1-\theta_0)^{\sum_{i}(1-z_i)(10-y_i)}
+\times 
+\phi^{\sum_{i}z_i} (1-\phi)^{\sum_{i}(1-z_i)}
+\end{aligned}
+$$
+
+| We are taking everywhere where $z_i =1$ multiplying it by $y_i$
+| We have 6 sufficient statistics: $\sum_{i}z_iy_i,\sum_{i}z_i(10 - y_i),  \sum_{i} (1-z_i)y_i, \sum_{i}z_i, \sum_{i}(1-z_i)(10-y_i)$
+| But we only need 3 of these, some are giving redundant information
+| 
+| Together the following quantities are sufficient for $(\theta_0, \theta_1, \phi)$
+| - $\sum_i y_i z_i$ (total number of shots made by experience players)
+| - $\sum_i y_i(1-z_i)$ (total number of shots made by inexperienced players)
+| - $\sum_i z_i$ (total number of experienced players)
+| 
+| $\hat{\theta}_{0 \text{MLE}} = \frac{\sum_i y_i (1-z_i)}{10 \sum_i (1-z_i)}$
+| $\hat{\theta}_{1 \text{MLE}} = \frac{\sum_i y_iz_i}{10 \sum_i z_i}$
+| $\hat{\phi}_{\text{MLE}} = \frac{\sum_i z_i}{100}$
+| 
+| Now let's do it without asking each student if they played or not so we have our unobserved sample of $Z_1, \ldots, Z_{100}$
+| We update:
+
+$$
+\begin{array}{c|c|c}
+& \text{Obs./known} & \text{Unobs./Unknown}  \\ \hline 
+\text{Var > 0}& Y_1, \ldots, Y_{100}   & Z_1, \ldots, Z_{100}  
+\\ \hline 
+\text{Var = 0 (constant)} & y_1, \ldots, y_{100} & \theta_0, \theta_1 
+\\ 
+&  z_1,\ldots, z_{100} & \phi  
+\\
+& n & 
+\end{array}
+$$
+
+### A Finite Mixture Model
+
+| Even of we don't observe $Z$, it's often useful to introduce it as a latent variable
+| 
+| Writing the observed data likelihood by integrating out the latent variables from the complete data likelihood
+| 
+
+$$
+\begin{aligned}
+p(y | \theta) &= \sum_z p(y, Z=z | \theta)
+\\
+&= \sum_z p(y | Z = z, \theta) p(Z = z | \theta)
+\end{aligned}
+$$
+
+| We are adding in a $Z$ but we can't observe it.
+| The complete likelihood is everything, $Z$s and all.
+| 
+| We are marginalizing the $Z$ when we are integrating.
+| What's left is our observed likelihood.
+| 
+| Let's say instead of having two groups, we have multiple groups and a multi-modal distribution or $k$ groups. So this probability of belonging to one of the groups: $p(Z = z | \theta)$ we will replace with $\pi$
+| 
+| The probability $p(y|Z =z, \theta)$ can be written as $p_k(y)$ as we generalize for $k$ groups.
+| 
+| In general, we can write a $K$ component mixture model as:
+
+$$
+p(y) = \sum_k^K \pi_k p_k (y)
+$$
+
+| with $\sum\pi_k = 1$
+| 
+| - $Z$ is unobserved:
+
+$$
+\begin{aligned}
+\mathcal{L}(\theta_0, \theta_1, \phi) = p(y_1, \ldots, y_{100} | \theta_0, \theta_1, \phi) 
+\\
+= \prod_{i=1}^{100} \left[\sum_{z=0}^1 p(y_i, Z_i = z_i | \theta_0, \theta_1, \phi) \right]
+\\
+= \prod_{i=1}^{100} \left[ \phi \binom{10}{y_i} \theta_1^{y_1} (1-\theta_1)^{10 - y_i} + (1- \phi) \binom{10}{y_i}\theta_0^{y_i}(1-\theta)^{10 - y_i} \right]
+\end{aligned}
+$$
+
+| Note that there are no $z$'s
+
+### Infinite Mixture Models
+
+| - In the previous examples we had finite many outcomes/classes
+| - latent variables can have infinitely many outcomes.
+| - let's say that the shots are on a continuum.
+| ex:
+
+$$
+\begin{aligned}
+\mu \sim N(0, \tau^2) 
+\\
+Y \sim N(\mu, \sigma^2) 
+\\
+p(y | \sigma^2, \tau^2) = \int \underbrace{ p(y, \mu | \sigma^2, \tau^2)}_{N(0, \sigma^2 + \tau^2)} \ d\mu
+\end{aligned}
+$$
+
+| What is the marginal distribution of $Y$?
+| 
+
+$$
+\begin{aligned}
+Y = \mu + \epsilon \implies E[Y] = E[\mu] + E[\epsilon] 
+\\
+\epsilon \sim N(0,\sigma^2) \implies Var(Y) = Var(\mu) + Var(\epsilon)= \sigma^2 + \tau^2
+\end{aligned}
+$$
+
+| By allowing the latent variable to have infinite possibilities, this is possible. This is more accurate to reality.
+| 
+
+## Summary
+
+| - likelihood, log likelihood, and MLE
+|           - They all hit their maximum around the same location
+| - Confidence intervals (how they are defined in frequentist inference)
+|           - We are assuming we get to sample repeatedly (multiple universes)
+|           - The proportion of those confidence intervals that covers the true statistic is our % confidence. "The 95% of these confidence intervals of the data generated in this manner are going to contain the true statistic."
+| - Sufficient statistics
+|           - We want the minimal sufficient statistic, the least amount of dimensions.
+|           - Data sets are technically sufficient statistics but super not useful, so we want to obtain a parameter that can still capture all information but reduce the amount to look at.
+| - Mixture Models
+|           - There are models to model scenarios simultaneously.
+|           - Maybe we want to infer what group the observation is, and what values they may have
+|           - Extremely useful
+
+e adding, an addition to what the frequentist would do; they would stop
+at the data. \| How much we weight our prior belief should be dictated
+by the data we have. \| \| \| Note, outliers to a distribution will
+change with the size of the sample (the larger the sample, the outliers
+will regress towards the mean)
+
+# Lecture 4-6 Bayesian Inference
+
+| In frequentist inference, $\theta$ is treated as a fixed unknown constant; it exists in nature and is absolute.
+| 
+| In Bayesian inference, $\theta$ is treated as a random variable. Sure, there may be a one true $\theta$ but it's not useful when estimating. Treat $\theta$ as a random variable to *encode* our uncertainty of what $\theta$ actually is.
+| 
+| - Need too specify a model for the joint distribution
+|           - $p(y,\theta) = \underbrace{p(y | \theta)}_{\text{Our sampling model, our likelihood}} \overbrace{p(\theta)}^{\text{Our prior distribution}}$
+| We are purposefully making the choice to declare $\theta$ as a random variable.
+| - $p(\theta)$ is our prior distribution and encodes our uncertainty. We are modeling our belief about $\theta$
+| - $p(y|\theta)$ is our observed data, our likelihood. Our posterior distribution
+
+## Bayesian Inference in a Nutshell
+
+| 1. (New) The prior distribution $p(\theta)$ describes our belief about the true population characteristics, for each value of $\theta \in \Theta$
+| 2.(same deal as before) Our Sampling model $p(y | \theta)$ describes our belief what data we are likely to observe if $\theta$ is true.
+| 3. Once we observe the data, $y$, we update our beliefs about $\theta$ by computing *the posterior distribution* $p(\theta | y)$. We do this with Bayes' rule!!!
+|           - For example, we start with a prior belief that a person will not do well since they don't play regularly and we start with the prob $\theta = 0.25$
+|           - Then, when they go and shoot and make 10 for 10 shots we will update our belief to say $\theta = 0.70$
+| 
+
+## Bayes' Rule
+
+$$
+P(A|B) = \frac{P(B|A)P(A)}{P(B)}
+$$
+
+## Bayes' Rule for Bayesian Statistics
+
+$$
+\begin{aligned}
+p(\theta | y) = \frac{p(y|\theta)p(\theta)}{p(y)}
+\end{aligned}
+$$
+
+| - $p(\theta | y)$ is the posterior distribution / our updated belief
+| - $p(y | \theta)$ is the likelihood / sampling model
+| - $p(\theta)$ is the prior distribution
+| - $P(y) = \int_{\Theta} p(y | \tilde{\theta} p(\tilde{\theta}) \ d\tilde{\theta}$ is the model evidence (across all possibliities)
+| 
+| we can say the posterior distribution is proportionate to the prior multiplied by the likelihood:
+| Any time we have terms that aren't useful drop them
+| Anything that doesn't have $\theta$: it's proportionate
+| The computation will be the same, it'll just be easier
+| 
+| $p(\theta | y) \ \alpha \ p(y|\theta)p(\theta)$
+| because $\frac{1}{p(y)}$ is constant is $\theta$
+| 
+| But choosing $p(\theta)$ (a prior) is really difficult.
+| 
+
+$$
+\begin{aligned}
+p(\theta | y) &= \frac{p(y | \theta)p(\theta)}{p(y)} 
+\\
+& \alpha \ p(y|\theta)p(\theta)
+\end{aligned}
+$$
+
+| - start with a subjective belief (prior)
+| - Update it with evidence from data (likelihood)
+| - Summarize what you learn (posterior)
+|           - The posterior is proportional to the likelihood times the prior
+
+### Example: Estimating COVID infection Rates
+
+| - We need to estimate the prevalence of COVID in Isla Vista
+| - Get a random sample of 20 individuals to check for infection
+| 
+| $\theta$ true population fraction that is infected
+| $Y \sim Bin(20, \theta)$
+| 
+| The frequentist would do: $\hat{\theta}_{\text{MLE}} = \frac{y}{20}$
+| 
+| - $\theta$ represents the population fraction of infected
+| - $Y$ is a random variable reflecting the number of infected in the sample space
+| $\Theta = [0,1]$
+| 
+| Sampling model: $p(y|\theta)$
+| Suppose $Y = 0$
+| The MLE tells us to use $\theta \approx 0$ since we don't record any observations. But that doesn't mean that the infections didn't happen
+| 
+| Bayesian:
+| Assume *a priori* that the population rate is low
+| 
+| We are going to assume continuous distribution,
+| and with $y=0$ we will have a prior distribution where $\theta = 0.70 - 0.80$
+| 
+| After collecting the data, our posterior ($p(\theta | y)$) will show us a higher chance
+| 
+
+## Bayesian vs Frequentist
+
+| In frequetist inference, unknown parameters are treated as containers
+| - Estimators are random (due to sampling variability) $Y$
+| 
+| The varability comes from the question:
+| "What would I expect to see if I repeated the experiment?"
+| Let's hypothetically go through a bunch of parallel universes and sample from those.
+| 
+| In Bayesian inference, uknown parameters are random variables
+| - need to specify a prior distribution for $\theta$
+| - Asks: "What do I *believe* are plausible values for the unknown parameters given the data?"
+| - Who cares what might have happened, focus on what *did* happen by conditioning on observed data. $p(\theta | y)$, all possible values $\theta$ can take is contained in this distribution.
+| Given what we saw we update our beliefs
+| 
+| If we have $0$ cases, we have observed so let's condition on it. After that, we can tell you what's more likely *now*.
+
+### Example: Estimating Shooting Skill in Basketball
+
+| On Nov 18, 2017, an NBA basketball player Robert Covington had made 49 out of 100 three point shot attempts
+| 
+| At that time his three point field goal percentage, 0.49, was the best in the league and would have ranked in the top ten of all time
+| 
+| How can we estimate his true shooting skill
+| - Think of "true shooting skill" as the fraction he would make if he took infinitely many shots
+| Frequentist approach
+
+$$
+\hat{\theta}_{\text{MLE}} = \frac{49}{100} = 0.49
+$$
+
+| Bayesian approach:
+| Still make assumptions of independence, but consider a prior distribution.
+| 
+| Let $Y \sim Bin(n=100, \theta)$ where $\theta$ occurs to his true skill
+| 
+| Frequentist inference tells us the max likelihood est is simply $\frac{y}{n} = \frac{49}{100} = 0.49$
+| 
+| Our estimates if we use Bayesian inference:
+| - what properties
+| $p(\theta | y) \ \alpha \ p(y|\theta) p(\theta)$
+| $\theta \in [0,1], p(\theta) > 0 \text{ for all } \theta \in[0,1]$
+| What values can $\theta$ take? Consider the support.
+| We want our prior to have positive $\theta$, a positive probability across the entire support
+| 
+| - What if we want to incorporate prior domain knowledge?
+|         Suppose we want to make no prior knowledge, we know nothing. If that's the case what is the least informative prior we can have? The percentage of the probability has to be between 0 and 1, but since we don't know that then the least informative prior would be **all possible values are equally possible**. Uniform? $p(\theta) \ \alpha \ \mathbb{1}_{\theta \in [0,1]}$
+
+$$
+\begin{aligned}
+p(\theta | y) \ &\alpha \mathcal{L}(\theta) p(\theta)
+\\
+\text{Unif} : \ p(\theta) \ &\alpha  \ \mathbb{1}_{[\theta \in [0,1]]}
+\\
+\mathcal{L}(\theta) \ &\alpha \ \theta^y(1 - \theta)^{n-y} 
+\\
+p(\theta | y) \ &\alpha \ \theta^y(1 - \theta)^{n-y} \mathbb{1}_{[\theta \in [0,1]]} 
+\end{aligned}
+$$
+
+| Our posterior is the likelihood times the prior
+| Looks like a binomial pdf, but that is over y this is over the posterior
+
+$$
+\begin{aligned}
+\int_0^1 k\theta^y (1-\theta)^{n-y} d\theta = 1 \text{ (Beta Distribution)}
+\\
+p(\theta | y) = \text{Beta}(y +1, n- y-1)
+\end{aligned}
+$$
+
+| Looks like a binomial but the difference is what we are integrating over. We have $k$ in the front instead of a choose function
+
+## Cromwell's Rule
+
+| The use of priors placing a prob of 0 or 1 on events should be avoided except where those events are excluded by logical impossibility
+| Priors should not be placed on 0 or 1 probabilities. If we have 0 or 100% probability, then no amount of data can change the posterior.
+| 
+| Always leave room for uncertainty.
+| 
+| If $p(\theta = a) = 0$ for a value of $a$, then the posterior dist is always zero, regardless of what the data says. If we rule something out of the prior, it will never make it into the posterior
+
+$$
+p(\theta = a | y) \ \alpha \ p(y | \theta = a) p(\theta = a) = 0
+$$
+
+## The Binomial Model
+
+| Possterior: $p(\theta | y) \ \alpha \ \theta^y(1- \theta)^{n-y} \times \mathbb{1}_{\theta \in [0,1]}$
+| 
+| The above posterior density is a density of $\Theta$
+| 
+| If
+
+$$
+X \sim Beta(\alpha, \beta), \text{then} \\
+p(x|\alpha, \beta) = \frac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{a-1} (1-x)^{\beta - 1}
+$$
+
+| We are term matching
+
+$$
+p(\theta | y) \sim Beta(y+1, n-y+1) = \frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}\theta^y(1-\theta)^{n-y}
+$$
+
+| Note, in our Beta pdf, $\frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}$ is our $k$
+| 
+| Looking at the Likelihood, Prior, Posterior graph
+| We see that Our Likelihood (MLE) is at 0.49
+| We see that our posterior is also at 0.49
+| 
+| This is because our prior was so uninformative so our posterior is a lot like our MLE.
+
+## Summarizing Posterior Results
+
+| An entire distribution describes our beliefs about the value for $\theta$. How can we summarize these beliefs?
+| 
+| Point estimates: posterior mean or mode:
+| - $E[\theta | y] = \int_{\Theta} \theta p(\theta | y) d\theta$ (the posterior mean)
+| - arg $\underset{\theta}{\max} p(\theta | y)$ (maximum a posteriori estimate)
+| 
+| Posterior variance: $Var[\theta | y] = \int_{\Theta} (\theta - E[\theta | y])^2p(\theta | y) d\theta$
+| 
+| As a Bayesian we can say there is a probability of Robert's true skill even though in reality there is a true skill or there is not.
+| His true skill is now a random quantity.
+| 
+| Posterior credible intervals: for any region $R(y)$ of the parameter space, compute the
+
+probability that $\theta$ is in that region: $p(\theta \in R(y))$ \| -
+$\theta$ is random and $R(y)$ is constant \| \| -
+$Beta(y+1, n-y+1) = \frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}\theta^y(1-\theta)^{n-y}$
+\| \| The mean of a Beta($\alpha, \beta)$ dist r.v is
+$\frac{\alpha}{\alpha + \beta}$ \| - If $\alpha = \beta = 1$ then
+$E[\theta] = \frac{1}{1+1} = 1/2$ \| - If $\alpha = 2, \beta = 5$ then
+$E[\theta] = \frac{2}{2+5} = 2/7$ \| \| The mode of a
+Beta($\alpha, \beta$) dist r.v is
+$\frac{\alpha - 1}{\alpha + \beta - 2}$ \| \| The variance of a
+Beta$(\alpha, \beta)$ dist r.v is
+$\frac{\alpha\beta}{(\alpha + \beta)^2 (\alpha+ \beta + 1)}$ \| \| In R:
+`dbeta` = density, `pbeta` = distribution/cumulative (CDF), `qbeta` =
+quantile/inverse CDF, `rbeta` = random generation
+
+## Beta Distributions
+
+| Our beta binomial model
+
+$$
+p(\theta | y) \sim Beta(y+1, n-y+1) = \frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}\theta^y(1-\theta)^{n-y}
+$$
+
+| $\frac{\Gamma(n+2)}{\Gamma(n-y+1)\Gamma(y+1)}$ is our $k$ and is our normalizing constant
+| 
+| $\Gamma(n) = (n - 1)!$, for $n \in \mathbb{Z}^+$
+| 
+| Our general form for the gamma function
+
+$$
+\Gamma(z) = \int_0^\infty x^{z-1}e^{-x} dx
+$$
+
+| The parameter of interest is $\theta$
+| 
+| For Beta$(1,1)$
+
+$$
+\begin{aligned}
+\frac{\Gamma(\alpha + \beta)}{\Gamma(\alpha)\Gamma(\beta)}\theta^{\alpha -1}(1-\theta)^{\beta-1} &=
+\\
+&=\frac{\Gamma(2)}{\Gamma(1)\Gamma(1)} \theta^0 (1-\theta)^0
+\\
+&= \frac{1!}{0! 0!} = 1
+\end{aligned}
+$$
+
+## Informative prior distributions
+
+| At that time, his three point field goal percentage, 0.49, It seems very unlikely that this level of skill would continue for an entire season of play
+| 
+| A uniform prior dist doesn't reflect our known beliefs. We need to choose a more informative prior dist.
+| 
+| options
+| - ask an expert
+| - League or team overage: R.C similar to other players in the league (or on the team) (Implicitly saying that R.C's skillset isn't going to be markedly different than that)
+| - past history (that is implicitly saying that R.C's skillset isn't that different from that prior history or that it is informing his current skill)
+| 
+| When $p(\theta) \sim U(0,1)$ then the posterior was a Beta distribution
+| 
+| Remember: the binomial likelihood is $L(\theta) \ \alpha \ \theta^y (1-\theta)^{n-y}$
+| 
+| Choose a prior with a similar looking form: $p(\theta) \ \alpha \ \theta^{\alpha - 1}(1- \theta)^{\beta -1}$
+| 
+| Then $p(\theta | y) \ \alpha \theta^{y + \alpha -1}(1 - \theta)^{n-y + \beta -1}$ is a $Beta(y + \alpha, n -y + \beta)$
+| 
+| For the binomial model, a beta prior distribution implies a beta posterior distribution!
+| 
+| The family of Beta distributions is called a conjugate prior distribution for the binomial likelihood
+
+## Conjugate Prior Dist
+
+| Choosing a beta prior we are saying it is conjugate
+| **Def**: A class of prior dist, $\mathcal{P}$ for $\theta$ is called a conjugate for a sampling model $p(Y | \theta)$ if $p(\theta) \in \mathcal{P} \implies p(\theta | y) \in \mathcal{P}$
+| 
+| The prior dist and the post dist are in the same family
+| 
+| Conjugate priors are very convenient because they make calculations easy
+| 
+| The parameters for conjugate prior dist have nice interpretations
+| 
+| Note: convenience is not correctness. Best to choose prior dist that reflect your true knowledge / experience, not convenience.
+| We need to make sure that the prior dist is modeling our beliefs
+
+## Psuedo-Counts Interpretation
+
+| Observe $y$ successes, $n-y$ failures
+| 
+| If $p(\theta) \sim Beta(\alpha, \beta)$ then $p(\theta | y) = Beta(y + \alpha, n-y + \beta)$
+| 
+| What is $E[\theta | y]$?
+
+$$
+\begin{aligned}
+Y &\sim Bin(n, \theta) 
+\\
+\theta &\sim Beta(\alpha, \beta)
+\\
+p(\theta | y) &\sim Beta(y + \alpha, n-y + \beta)
+\end{aligned}
+$$
+
+| $y$ = made shots
+| $n-y$ = missed shots
+| $alpha$ = prior made shots
+| $\beta$ = prior missed shots
+| 
+| We must have matching units or context.
+| 
+| If $\alpha = \beta = 1$ We see he made one shot and missed one shot. Our guess is good as yours, we don't have any new info.
+| 
+| That $\alpha$ and $\beta$ must represent matching to the parameters: $\alpha$ = prior made, $\beta$ = prior missed. **The units have to match**.
+| 
+| The posterior expectation of our theta (recall $E[\theta] = \frac{a}{a+b}$ for $Beta(a,b)$)
+
+$$
+E[\theta | y] = \frac{y + \alpha}{y + \alpha + n -y + \beta} = \frac{y + \alpha}{n + \alpha + \beta}
+$$
+
+| We update our belief.
+| 
+| We are going to multiply each by a special $1$
+
+$$
+\begin{aligned}
+E[\theta | y] &= \frac{y + \alpha}{y + \alpha + n -y + \beta} = \frac{y + \alpha}{n + \alpha + \beta}
+\\
+&= (\frac{n}{n}) \frac{y}{n+\alpha+\beta} + \frac{\alpha}{n + \alpha +\beta} \left(\frac{\alpha+ \beta}{\alpha + \beta}\right)
+\\
+&= \frac{y}{n} \frac{n}{n+\alpha +\beta} + \frac{\alpha}{\alpha +\beta} \frac{\alpha + \beta}{n + \alpha + \beta}
+\end{aligned}
+$$
+
+| Recall that $\frac{y}{n}$ is our MLE and $\frac{\alpha}{\alpha + \beta}$ is our $E[\theta]$, our expectation of our prior.
+| Both are being multiplied by something.
+| 
+| Let's call $\frac{n}{n+\alpha +\beta} = w$, the number of observed attempts over the total imagined makes and misses (with our priors).
+| $w$ is the proportion of what we observe over the observed and imagined attempts (a priori attempts)
+| 
+| $\frac{\alpha}{\alpha +\beta} \frac{\alpha + \beta}{n + \alpha + \beta} = w-1$
+| $w-1$ is our proportion of our imagined (a priori attempts) attempts over the total of observed and imagined attempts.
+| 
+| These are our weights. So,
+
+$$
+\begin{aligned}
+E[\theta | y] &= \frac{y + \alpha}{y + \alpha + n -y + \beta} = \frac{y + \alpha}{n + \alpha + \beta}
+\\
+&= (\frac{n}{n}) \frac{y}{n+\alpha+\beta} + \frac{\alpha}{n + \alpha +\beta} \left(\frac{\alpha+ \beta}{\alpha + \beta}\right)
+\\
+&= \frac{y}{n} \frac{n}{n+\alpha +\beta} + \frac{\alpha}{\alpha +\beta} \frac{\alpha + \beta}{n + \alpha + \beta}
+\\
+&= w \frac{y}{n} + (1-w) \frac{\alpha}{\alpha + \beta} 
+\\
+&= w \hat{\theta}_{\text{MLE}} + (1-w) E[\theta]
+\end{aligned}
+$$
+
+| $w = \frac{n}{n+\alpha+\beta}$
+| $\alpha + \beta$ is our **"pseudo-attempts"**
+| 
+| $n$ large $\implies w \approx 1$
+| - When $n$ gets really big, $w$ becomes close 1. The more data we have, the more it should tell more of the story than the pseudo-counts.
+| 
+| $n$ small $\implies w \approx 0$
+| - When $n$ is really small, $w$ becomes close to 0. If we don't have any or much data, we will probably weight our prior beliefs more heavily than our data.
+| 
+| The prior is what we are adding, an addition to what the frequentist would do; they would stop at the data.
+| How much we weight our prior belief should be dictated by the data we have.
+| 
+| 
+| Note, outliers to a distribution will change with the size of the sample (the larger the sample, the outliers will regress towards the mean)
+
+## What is a Reasonable Model?
+
+| If we believe that his skill doesn't change much year to year, use past data to inform prior.
+| 
+| In his first 4 seasons combined, R.C made a total of $478$ out of $1351$ three point shots ($35%$, just below average). We can translate this to pseudo-count.
+| 
+| Choose a $Beta(478, 873)$ prior (pseudo-count interpretation). $478$ prior makes and $873$ prior misses.
+| 
+| But recognize we made the decision, as the modeler, to take his first 4 seasons. We could have just as easily excluded the first season or just include the last season (thinking that not much change matters throughout the seasons and it makes more sense to include his recent performance)
+| 
+| We are no longer coming up with a random number, we are using actual data.
+| 
+| We can figure out a way to input it in a way to represent how much strength it has.
+| The proportion of $\alpha$ and $\alpha + \beta$ is our expectation. We can take this expectation and scale it to represent the weight. If we pick the scale $100$ shots we are weighing with a lot of strength on the 4 seasons.
+| 
+| After $100$ shots Robert Covington's 3PT% was $0.49$ (MLE)
+| 
+| If we multiply the prior (a beta dist) to the likelihood we get a posterior mean of $0.36$. This is our updated belief.
+| 
+
+## The Poisson Distribution
+
+| A use full model for count data
+| 
+| Event occur independently at some rate $\lambda$
+| 
+| Mean = variance = $\lambda$
+| 
+| Example:
+| - the count of accidents on Hollister and Storke ever month. If we have $\lambda = 4.5$ we expect 4 crashes and a conceptual half to happen every month.
+| - Astronomy (e.g. the number of asteroids entering the solar system each year)
+| -- Number of patients entering the emergency room
+| 
+| Everytime we are counting stuff Poisson is useful
+| It is the best distribution for discreet.
+
+### Poisson Model
+
+| obs $Y_1, \ldots, Y_n$ are i.i.d
+
+$$
+\begin{aligned}
+p(y_1, \ldots, y_n | \lambda) &= \prod^n \frac{\lambda^{y_i} e^{-\lambda}}{y_i!} \\
+& \propto \ \lambda^{\sum y_i} e^{-n\lambda} = \mathcal{L(\lambda)}
+\end{aligned}
+$$
+
+| $\propto$ means proportional to.
+
+### With Exposure
+
+| Often times we include an exposure term in the model:
+
+$$
+p(y_i | \lambda) = (\nu_i \times \lambda)^y e^{\nu_i \lambda}/y_i!
+$$
+
+| How many cars do we expect to pass an intersection in one hour?
+| - How many in two hours?
+|           - If we model the dist as Poisson we expect twice as many in two hours as in one hours.
+| 
+| How many hours are we here?
+
+$$
+E[y_i | \nu_i , \lambda] = \nu_i \lambda
+$$
+
+| Given the true value and the rate, the expectation is the rate times the exposure.
+| 
+| Things get more interesting when the rate itself is changing.
+
+### Example:
+
+| In a particular county, 3 people out of population of $100,000$ died of asthma.
+| 
+| Assume a Poisson sampling model with a rate $\lambda$ (units are rate of deaths per $100,000$ people)
+| 
+| How do we specify a prior distribution for $\lambda$?
+| 
+| 
+| 
+| How would our Bayesian estimate for $\lambda$ differ? $P(Y_i | \lambda)$
+| 
+| When deciding our prior We want to think about something that looks similar
+
+$$
+\begin{aligned}
+Y \sim Pois(\lambda) \ \lambda:\text{ rate per 100k ppl} 
+\\
+\hat{\lambda}_{\text{MLE}} : \frac{3 \text{deaths}}{100k \text{ ppl}} = 3 (\text{per 100k})
+\end{aligned}
+$$
+
+| We'll want to look at the nationwide asthma mortality rate
+| 
+| Previous year's asthma mortality rate
+| 
+| Air quality
+| 
+| Access to medicine
+| - There are a lot of factors to account, you may think you can use the average response time in a county. But if you travel to rural counties that are remote there are parts that are far away from medical services where an asthma attack there will have a very different outcome to other places.
+| 
+| Overall health
+| 
+| We can include all of this into the prior. We need to encode all of these into something we can compute mathematically.
+| One of the hardest things to do in Bayesian is coming up with a prior.
+| 
+| Conjugate prior may not be possible in practice, if you can't you should still try to encode all the relevant information into the prior.
+| 
+| 
+
+## Conjugate Prior for the Poisson Distribution
+
+$$
+\begin{aligned}
+p(y_1, \ldots, y_n | \lambda) = \propto \ \lambda^{\sum y_i} e^{-n\lambda} = \mathcal{L}(\lambda) 
+\end{aligned}
+$$
+
+| $\lambda$ must be positive
+| 
+| Can we find a density of the form $p(\lambda) \propto \lambda^{k_1}e^{k_2 \lambda}$
+| 
+| $\lambda$ to the something, $e$ to the something. We can call $k_1 =a$ and $k_2 = b$
+| 
+| Gamma(a,b) $= \frac{b^a}{\gamma(a)}\lambda^{a-1}e^{-b\lambda}$ This is the parameterization we are trying to stick with.
+| 
+| $p(\lambda |y) \ \propto \ \lambda^{\sum y_i + a} e^{-(n+b) \lambda}$
+| 
+| The conjugate prior is the gamma distribution: We end up with a gamma posterior
+| 
+| **We have Gamma prior** $\times$ Poisson Likelihood = Gamma Posterior
+
+$$
+Gamma(\sum y_i + a, n + b)
+$$
+
+$$
+Gamma(a,b) \times Pois(\lambda) = Gamma(\sum y_i + a, n+ b)
+$$
+
+| $\sum y_i$ is our sum of counts (total asthma deaths)
+| 
+| $n$ is the number of observations in our sample (\# of counties)
+| 
+| $a$ are the prior counts
+| 
+| $b$ is the prior exposure (or # of counties)
+| 
+| We are trying to make our best guess for our parameters.
+| 
+| The posterior expectation of $y$ given $\theta$:
+
+$$
+E[\lambda |y] = \frac{\sum y_i + a}{n + b} = \frac{\sum y_i}{b+b} + \frac{a}{n+b}
+$$
+
+| We are going to separate the fraction out by multiplying by a clever "one"
+
+$$
+\begin{aligned}
+E[\lambda |y] = \frac{\sum y_i + a}{n + b} &= \frac{\sum y_i}{b+b} + \frac{a}{n+b}
+\\
+&= \frac{n}{n} \frac{\sum y_i}{b+b} + \frac{a}{n+b} \frac{b}{b} 
+\\
+&= \frac{n}{n+b}\frac{\sum y_i}{n} + \frac{b}{n+b}\frac{a}{b}
+\\
+&= w\hat{\lambda}_{\text{MLE}} + (1-w)\hat{\lambda}_{\text{prior mean}}
+\end{aligned}
+$$
+
+| Recall $Gamma(a,b)$ mean is $\frac{a}{b}$
+| 
+| Our expectation is a combination of our MLE and our prior belief. We can call $\frac{n}{n+b}$ and $\frac{b}{n+b}$ as $w$ and $(1-w)$ respectively
+| These are our weights
+| 
+| The more data we have, the less prior information we need so the right hand term will become larger (the $w$ becomes negligible and $(1-w)$ tends to 0 as $n \to \infty$)
+| The less data we have, the more weight $(1-w)$ will have on our prior mean
+| 
+| The gamma distribution tends to skew to the left, and increasing a and b at the same time shifts the distribution to concentrate on the mean.
+| 
+| The $Var(x) = \frac{a}{b^2}$ this makes sense since when we increase a and b while keeping the ratio the same, the denominator is increasing faster so the variance gets smaller and smaller. The larger the parameters, the smaller the variance, more concentrated around the mean.
+| 
+| If we are saying our prior is a Gamma and a lot of parameters so we should put more faith in this prior. If we don't have a lot of parameters we would put less faith in that prior and more into the data.
+| 
+| Consider what data we have and what data we want to include.
+| 
+| 
+| The beta distribution for our binomial is super flexible. The gamma distribution for our Poisson is also super flexible.
+
+## Gamma Distribution
+
+| Useful properties of the gamma distribution
+
+-   $E[\lambda] = \frac{a}{b}$ We need $a$ and $b$ greater than one
+
+-   $Var[\lambda] = \frac{a}{b^2}$
+
+-   mode$[\lambda] = \frac{a-1}{b}$ if $a >1$, $0$ otherwise
+
+## The posterior in the POisson-Gamma Model
+
+| Assume one obs with $y_i \sim Pois(\lambda \nu_i)$ where $\nu_i$ is the exposure.
+
+$$
+\begin{aligned}
+p(\lambda | y_i) \ & \propto L(\lambda) \times p(\lambda)
+\\
+& \propto \ (\lambda\nu_i)^{y_i}e^{-\lambda \nu_i} \times \frac{b^a}{\gamma(a)} \lambda^{a-1}e^{-b\lambda} 
+\\
+& \propto \ \lambda^{y_i + a -1}e^{-(b|\nu_i)\lambda}
+\\
+p(\lambda | y,a,b) &= Gamma(y_i + a, b+ \nu_i)
+\end{aligned}
+$$
+
+## Poisson Model Example
+
+| Experts know that typical rates of asthma mortality in the US are closer to 0.6 per 100,000.
+| 
+| This makes 3 deaths per 100,000 more significant than thought
+| 
+| Let's choose a gamma distribution with a mean of 0.6 and appropriate uncertainty.
+| 
+| How sure are we? How narrow should we make our prior distribution?
+| 
+| If we think that the rate that the expert gave us fits with the county we are given we should pick a high amount of parameters (a is large, b is large) same ratio of 0.6.
+| 
+| If we think there is a lot of variability we should pick the low amount of parameters.
+| 
+| We can choose our curve based on the certainty of the experts giving info for our prior, or really, we are picking our certainty.
+| 
+| **Asthma Mortality**
+| Using Gamma(3,5) prior
+| - Our likelihood is super diffuse with only one observation and its mean is 3
+| - Our posterior: $Gamma(y + a, n + b) = Gamma(3 + 3, 1 + 5) = Gamma(6,6)$. Then our posterior mean is $1$ which is less than what we thought from our likelihood and more than what the expert has said.
+| 
+| Suppose that nine additional years of data are obtained for the county
+| 
+| The mortality rate of $3$ per $100,000$ is maintained: we find $y=30$ deaths over 10 years.
+| - our exposure is 10 years
+| - 3 people dying every year
+| 
+| Say that we are still not convinced that the rate is not 3 per 100,000
+| 
+| If we observe more data, our prior remains the same, but the likelihood is more powerful. The likelihood should pull the posterior closer to the likelihood mean.
+| This changes the posterior:
+| $Gamma(30 + 3, 10 + 5) = Gamma(33,15)$, so our mean is now $E[\lambda | y] = \frac{33}{15}=2.2$ deaths a year.
+| 
+| Two related approaches: use
+| - "exposure approach"
+| - "Bayesian updating"
+
+## Bayesian Updating Perspective
+
+$$
+\begin{aligned}
+Y_1, \ldots, Y_n \sim Pois(\lambda)
+\\
+p(\lambda) \sim Gamma(3,5)
+\\
+p(\lambda | y) \ & \propto \ \prod_{i=1}^n p(Y_i | \lambda) p(\lambda)
+\\
+ &\propto \ p(y_n | \lambda) \times \ldots \times p(y_2 | \lambda) p(y_1 | \lambda)p(\lambda)
+\\
+ &\propto \ p(y_n | \lambda) \times \ldots \times p(y_2 | \lambda) p^1 (\lambda)
+\end{aligned}
+$$
+
+| Instead of looking at all these years together, we can look at these things by the likelihood times the first year and combine
+| 
+| We can update this sequentially
+| We can update over the years one by one.
+| 
+| prior mean, previous data $(3+3)/(5+1) = 1$
+| 
+| New data $27$ deaths in 9 more years, $27/9 = 3$
+| 
+| Prior mean, previous data 33/15 $\approx 2$
+| 
+| New data, 20 deaths in 10 more years $20/10 = 2$
+| 
+| We are shifting the prior with every new data we obtain. It shifts the prior distribution as well so eventually as we get a lot of data the distributions sort of converge onto a mean.
+| 
+| Ends up at the same place as the exposure method.
+| 
+| We can update the data each year and we will get the same result as we would if we looked at all 10 years.
+| 
+
+## Summary
+
+| The Beta Distribution
+| - Conjugate prior for Binomial likelihood
+
+| The Gamma Distribution
+| - Conjugate prior for the Poisson likelihood
+| 
+| pseudo-counts interpretations of conjugate prior distributions
+
+# Lecture 7-8 Intervals and Improper Priors
+
+## Posterior Credible Intervals
+
+| Frequentist Interval: $P(l(y)< \theta < u(Y) | \theta) = 0.95$ Confidence Interval
+| All of the randomness is coming from the sampling distribution
+| - The randomness comes from the unknown parameter or not
+| - Probability that the interval will cover the true value before the data are observed
+| - Intetrval is random since $Y$ is random
+| - Each sample we are generating an interval
+| - The probability here is $Y$
+|   “If we repeated this experiment many times, 95% of the intervals constructed this way would contain the true $\mu$.”
+|
+|    Key points:
+|       - The parameter $\mu$ is fixed; the interval is random across repeated samples.
+|       - You cannot say “there’s a 95% probability that $\mu$ is in this interval” in strict frequentist terms.
+| 
+| Bayesian interval: $P(l(y) < \theta < u(y) | Y = y) = 0.95$ Credible Interval
+| - We are saying that $\theta$ is random and the $l(y)$ and $u(y)$ are constants.
+| - We are expressing our belief of $\theta$'s randomness by the prior distribution.
+| $y$ is observed so the interval is non-random
+| - Information about the true value of $\theta$ after observing $Y=y$.
+| - The probability here is $\theta$
+| 
+| - A credible interval (CI, Bayesian) is an interval computed from the posterior distribution of a parameter.
+|   - Interpretation:
+|
+|   - “Given the observed data and our prior beliefs, there is a 95% probability that the true parameter $\mu$ lies within this interval.”
+|
+|   - Key points:
+|     - It depends on both the data and the prior.
+|     - Probabilities are directly about the parameter.
+| 
+| The easiest way to obtain a credible interval is to use the quantiles of the posterior distribution
+| 
+| If we want $100 \times (1- \alpha)$ interval, we find numbers $\theta_{\frac{\alpha}{2}}$ and $\theta_{1- \frac{\alpha}{2}}$
+| 
+| $\theta$ can lie in this interval
+
+$$
+\begin{aligned}
+p(\theta < \theta_{\alpha / 2} | Y = y) = \alpha/2 
+\\
+p(\theta > \theta_{1 - \alpha/2} | Y = y) = \alpha /2 
+\\
+p(\theta \in [\theta_{\alpha / 2}, \theta_{1 - \alpha /2}] | Y = y) = 1- \alpha
+\end{aligned}
+$$
+
+| This makes sense in Frequentist approach, but to Bayesian this is not very useful since Frequentist proposes high sample sizes that is not realistic and is done usually in hypotheticals.
+| 
+| Use qunatile functions in R: `qbeta, qpois, qnorm,` etc
+| 
+| $\theta_{\alpha /2}$ is our $l(y)$
+| $\theta_{1- \alpha/2}$ is our $u(y)$
+
+## Ex: Interval for shooting skill in basketball
+
+| The posterior distribution for Robert Covington's three-point shooting percentage is a
+| Beta(49 \_ 478, 51 + 873) = Beta(528, 924)
+| 
+| For a 95% credible interval, $\alpha = 0.05$
+| - Lower endpoint: `qbeta(0.025, 528, 924)`
+| - Upper endpoint: `qbeta(0.975, 528, 924)`
+| $[\theta_{\alpha/2}, \theta_{1 - \alpha/2}] = [0.34, 0.39]$
+| 
+| Compared to frequentist confidence interval without prior information: [0.39, 0.59] was much wider
+| - the added data the interval narrows. Like in frequentists the increase in $n$ the confidence interval is narrowing.
+| The actual end of season percentage was $0.37$ so this result was encouraging
+| Credible intervals and confidence intervals have different meanings.
+
+## Highest Posterior Density (HPD) Region
+
+| **Definition: HPD region** a 100 $\times (1- \alpha)$ HPD region consists of a subset of the parameter space $R(y) \in \theta$ such that
+| - $P(\theta \in R(y) | Y = y) = 1 - \alpha$
+|         - The prob that $\theta$ is in the HPD region is $1-\alpha = 0.95$
+| - If $\theta_a \in R(y)$ and $\theta_b \not \in R(y)$, then $p(\theta_a | Y = y) > p(p(\theta_b | Y = y))$
+|         - All points in an HPD region have a higher posterior density than points outside the region
+| 
+| The HPD region can be discontinuous (hence "region")
+| 
+| HPD gives the shortest total length
+| By allowing discontinuity all points inside our region will have higher probability or probability density value than points outside.
+| 
+| Every $\theta$ value inside the region we assign in the distribution will have probability higher than all the points in the distribution outside of it
+| Start at the mode of the distribution and every where away from it will be decreasing.
+| 
+| As we widen the region we are widening the probability interval.
+| So we are getting the narrowest region; we are getting the highest probabilities as fast as possible.
+| 
+| The HPD is the smallest region with probability $(1- \alpha)$
+| 
+| Areas in the distribution with dips are less likely, so the interval with a bimodal distribution will be very wide.
+| With HPD, we can select 2 HPD regions and we will have 2 narrower intervals around the peaks of the distribution. It will be the most informative way to capture the probability.
+| 
+| Quantile vs HPD intervals:
+| - Quantile and HPD will be roughly the same until the higher probabilities $\approx 0.95$ but HPD is generally smaller than quantile.
+| 
+| **Notes:**
+| - Look for the highest point on the curve
+| - It gives a better summary of the distribution
+| 
+
+## Calibration: Frequentist Behaior of Bayesian Intervals:
+
+| A credible interval is calibrated if it has the right frequentist coverage
+|  - It should match reality given enough parallel universes / samples
+|  - If our model's credible intervals predicts $50 \% - 75 \%$ range, then in the long run, the observed frequency should fall within $50\% - 75\%$
+| 
+| A Bayesian credible intervals usually won't have correct coverage
+| - we are more unsure. Does our region match reality?
+| - We want it to match reality but that is hard
+| 
+| If our prior was well-calibrated and the sampling model was correct, we'd have well-calibrated credible intervals
+| - we get well-calibrated intervals by finding well-calibrated priors
+| Specifying nearly calibrated prior distributions is hard.
+| 
+| 
+
+## Calibrated Probability Intervals
+
+| Calibration is important but only part of the story.
+| 
+| We want well calibrated bu small intervals
+| 
+| How you could have gotten a perfect score on the quiz:
+| - For 5 of the answers select $[-1 \text{ Trillion},+1 \text{ Trillion}]$ (ensures it will cover)
+| - For the other 5 answers, select $[-0.01, + 0.01]$ (ensures it won't cover)
+| 
+| Domain expertise helps us develop smaller prior distributions (calibration?)
+| - Usually at the cost of calibration
+| - people tend to be overconfident
+|           - Bringing in prior information is important but always enter with a bit of caution. We don't want to be overconfident in our prior beliefs.
+| - Alternatives to domain expertise?
+
+## Objective and Subjective Bayesianism
+
+### Subjectie Bayesianism
+
+| So far we have focused on defining priors using domain expertise
+| 
+| Domain knowledge leads to better results
+| 
+| "Subjective" Bayes
+| - Essentially what we have discussed so far
+| - Priors usually represent subjective judgements can't always be rigorously justified
+| - There has been a push to more objective priors, more mathematically based priors.
+| 
+| Alternative: "Objective" Bayes
+
+### Objective Bayesianism
+
+| Is there a way to define "objective" prior distributions?
+| 
+| As the amount of data becomes large, the data dominates the prior distribution
+| 
+| $X \sim Beta(a,b) \Rightarrow E[X] = \frac{a}{a+b}$
+
+$$
+\begin{aligned}
+Y &\sim Bin(n, \theta) 
+\\
+\theta &\sim Beta(1,1) \ \ \ \ (Unif)
+\\
+P(\theta | y) &\sim Beta(y+1, n-y+1)
+\\
+E[Y|\theta] = \frac{y+1}{n-y+1+y+1} = \frac{y+1}{n+2} \approx \frac{y}{n} \ \ (\hat{\theta}_{\text{MLE}})
+\end{aligned}
+$$
+
+| Also called "reference" or "default" priors
+| 
+| Find prior Distributions that lead to (approximately correct frequentist calibration)
+| 
+| Find prior distributions which minimize the amount of info contained in the dist
+| - Principle of maximum entropy (MAXENT) (the least informative)
+| - Entropy is like the inverse of the certainty in the distribution
+
+## Difficulties with Non-Informative Priors
+
+| Drawing from a uniform distribution, it is not as informative
+| Odds = $\frac{p}{1-p}$
+| 
+| If we say the distribution is uniform from zero to infinity that means nothing. It just says it could be anything
+| 
+
+$$
+\begin{aligned}
+Y &\sim Pois(\lambda) && \lambda \in \mathbb{R}^+
+\\
+p(\lambda) \ &\propto \mathbf{1}_{\lambda >0} &&
+\\
+\int p(\lambda) d\lambda = 1
+\\
+\int_0^\infty k e^{-\lambda} \lambda^y d\lambda = 1
+\\
+\text{Note: } p(\lambda) = Gamma(a,b) = \frac{b^a}{\Gamma(a)}e^{-b\lambda} \lambda^{a-1} 
+\\
+\text{This tells us that } b = 1, \ a = y+1
+\\
+p(\lambda | y) & \ \propto \ Gamma(y+1,1) \Rightarrow k = \frac{1^{y+1}}{\Gamma(y+1_)}
+\\
+\boxed{\text{This is an Improper Prior Distribution}}
+\end{aligned}
+$$
+
+| We can use these non-informative priors and still get inferior posterior distributions
+
+## Improper Prior Distributions
+
+| For the Beta distribution we chose a uniform prior (e.g.: $p(\theta) \ \propto$ const). This was ok because
+| - $\int_0^1 p(\theta) d\theta - const < \infty$
+| - We say this prior distribution is proper because it is integrable
+| 
+| For the Poisson distribution, try the same thing: $p(\lambda) \ \propto \ const$
+| - $\int_0^\infty p(\lambda) \ d\lambda = \infty$
+| - In this case, we say $p(\lambda)$ is an improper prior
+| 
+| The $\lambda$, mean we knew nothing at all
+| We still use it because it still produces a proper posterior.
+| We need to check if the improper prior implies a proper posterior
+| 
+| Sometimes there is an absence of precise prior information
+| 
+| The prior distribution does not have to be proper, but the posterior does
+| - A proper dist is one with an integrable density
+| - If you use an improper prior dist, you need to check that the post dist is also proper
+| 
+| Beta is very flexible.
+
+## Posterior Predictive Distribution
+
+| An important feature of Bayesian Inference is the existence of a predictive distribution for new obs
+| - Let $\tilde{y}$ be a new (unseen) obs and $y_1, \ldots, y_n$ these are existing data, be the obs data
+| - The posterior predictive dist is $p(\tilde{y} | y_1, \ldots, y_n)$ This does not have any $\theta$
+| 
+| The predictive dist does not depend on unknown parameters
+| 
+| The predictive dist only depends on observed data
+| 
+| Asks: what is the prob dist for new data given obs of old data
+| 
+| 
+
+## Another Basketball Example
+
+| If I take two free throw shots and make 1 out of 2 shots, how many do you think I make if I take 10 more?
+| 
+| $\hat{\theta}_{\text{MLE}} = 0.5$
+| 
+| If my true "skill" was $50%$, then $\bar{Y} \sim Bin(10, 0.50)$
+| - we are accounting for variability. The sampling variability is taken into account into the model. What is missing is the uncertainty about the true parameter $\theta$
+| 
+| We're not really certain what my true skill is
+| 
+
+## Posterior Prediction
+
+| If you know $\theta$, then we know the distribution over future attempts:
+
+$$
+\tilde{Y} \sim Bin(10,  \theta)
+$$
+
+| We are going to say our true $\theta$ is any on a range $0.1 - 0.9$
+| 
+| We already observed 1 out of 2 attempts
+| 
+| Assume a Beta(1, 3) prior distribution (sort of arbitrary)
+| - e.g. a priori you think I'm more likely to make $25%$ of my shots
+| 
+| Then $p(\theta | Y-1, n = 2)$ is a Beta(2,4)
+
+$$
+\begin{aligned}
+P(\theta | Y =1, n = 2)= L(\theta) P(\theta)
+\\
+\sim Beta(y_a, n- y + b)
+\\
+\sim Beta(1 + 1 = 2, 2-1 + 3 = 4)
+\end{aligned}
+$$
+
+| Intuition: We are going to weight each of those $\theta$s by our posterior: $\tilde{Y} \sim Bin(10, \theta)$ by $p(\theta | y-1, n=2)$
+| 
+| If I take 10 moer shots how many will I make
+| $E[\theta | y] = \frac{2}{6} = \frac{1}{3}$
+| 
+| We are interpolating the possible $\theta$s after the weights and we get our posterior predictive distribution
+
+$$
+p(\theta) = Beta(1,3) , p(\theta | y) = Beta(2,4)
+$$
+
+| The predictive density $p(\tilde{y} | y)$ answers the question "If I take 10 more shots, how many will I make, given that I already made 1 of 2?
+| 
+
+$$
+\begin{aligned}
+\underbrace{P(\tilde{y} | y_1, \ldots, y_n)}_{\text{No } \theta \text{'s}} = 
+\int \underbrace{p(\tilde{y} | \theta)}_{\text{Bin with } \theta \text{ known}}
+\ \ 
+\underbrace{p(\theta | y_1, \ldots, y_n)}_{\text{Posterior gives weight to each } \theta}  d\theta
+\end{aligned}
+$$
+
+| We have an entire posterior that reflects our belief based on the data.
+| 
+
+## Predictive Distribution: Example
+
+$$
+\begin{aligned}
+p(\lambda) &\sim Gamma(a,b)
+\\
+p(\tilde{y} | \lambda) &\sim Pois(\lambda)
+\\
+p(\tilde{y}) &= \int p(\tilde{y} | \lambda) \overbrace{p(\lambda)}^{\text{Prior instead of Posterior}} d\lambda
+\\
+p(\tilde{y}) &= \int_0^\infty 
+\frac{\lambda^{\tilde{y}}e^{-\lambda}}
+{\tilde{y}!} \int_0^\infty \lambda^{\tilde{y} + a - 1}
+e^{- (b+1)\lambda} 
+d\lambda
+\\
+\text{This looks like a Gamma distribution again!}
+\\
+p(\tilde{y}) &= 
+\end{aligned}
+$$
+
+| If the process that generated the data is Poisson, then the posterior or data that is predicted should also be Poisson.
+
+$$
+\int_0^\infty \lambda^{\tilde{a} - 1}e^{-\tilde{b}\lambda}d\lambda
+\\
+\text{Needs } \frac{\tilde{b}^{\tilde{a}}}{\Gamma(\tilde{a})} \text{ to integrate to one}
+\\
+\implies \int_0^\infty \lambda^{\tilde{a} - 1} e^{- \tilde{b} \lambda} d \lambda =
+\frac{1}{\frac{\tilde{b}^{\tilde{a}}}{\Gamma(\tilde{a})}} = 
+\frac{\Gamma(\tilde{a})}{\tilde{b}^{\tilde{a}}}
+\\
+p(\tilde{y}) = \frac{b^a}{\Gamma(a)\tilde{y}!} \frac{\Gamma(\tilde{a})}{\tilde{b}^{\tilde{a}}} = \frac{b^a}{\Gamma(a) \tilde{y}!}\frac{\Gamma(a+\tilde{y})}{(b+1)^{a + \tilde{y}}}
+$$
+
+This is the prior Predictive Distribution
+
+| The posterior predictive distribution describes our uncertainty about a new obs after seeing n obs
+| 
+| We can replace our posterior with our prior in this
+
+$$
+p(\tilde{y} | y_1, \ldots, y_n) = \int p(\tilde{y} | \theta) \overbrace{p(\theta | y_1, \ldots, y_n)}^{p(\theta)} d\theta
+$$
+
+| It incorporates uncertainty due to the sampling in a model $p(\tilde{y} | \theta)$ and our posterior uncertainty about the data generating parameter $p(\theta | y_1, \ldots, y_n)$
+
+## Posterior Predictive Density
+
+| $\theta$ = population. A numeric characteristic of our sampling model. Our Data Generating process; how has this data come into the world.
+| $\downarrow$
+| $p(y|\theta)$ = Probability, describing some event given the data. The Sampling distribution.
+| $\downarrow$
+| $y_1,\ldots, y_n$ = data
+| $\downarrow$
+| $p(\theta| y)$ = if we have the data we can use Bayes to complete the loop and make inference. We can update our beliefs about $\theta$
+| $\downarrow$
+| $\theta$
+| 
+| $\downarrow \ p(\tilde{y} | \theta)$ = the data generating process for the new data should be the same as our original $\theta$ population. The distribution for our sampling should be the same as the distribution of our new data
+| $\tilde{y}$ = Our new data.
+| 
+| We are going to weight each $\theta$ to account for all the $\theta$s
+| 
+| So we are going to integrate out **all** of the $\theta$s and bypass the step to our $\theta$ entirely and to the new data:
+| $\theta$ = population.
+| $\downarrow$
+| $p(y|\theta)$ = Probability, describing some event given the data. The Sampling distribution.
+| $\downarrow$
+| $y_1,\ldots, y_n$ = data
+| $\downarrow \ p(\tilde{y} | y_1, \ldots, y_n)$
+| $\tilde{y}$
+| 
+
+## Summary
+
+| Bayesian Credible regions
+| - Posterior Probability that the value falls in the interval/region
+| - Still Strive for well-calibrated intervals (our predictions matches reality)
+| - HPV and intervals will be the same for unimodal distributions, but HPV will be shorter for all other
+| 
+| Non-informative prior distributions
+| - used to combat the idea that Bayes is all in your head. Use the deafult prior, the most general priors in the world; the reference prior. Used to choose the most objective priors. Assume we don't have any prior information we have no idea, we are aliens
+| - Where we find improper priors where even if they don't integrate to one they still imply proper posteriors
+| 
+| Posterior Predictive Distributions
+| - Estimated distribution for new data that incorporates our uncertainty about the parameters.
+
+# Lecture 10-11 Monte Carlo Methods
+
+| The entire job of Bayesians is just taking integrals.
+
+## Posterior Inference For Arbitrary Functions
+
+| Assume $Y\sim Bin(n, \theta)$ We are interested in the log odds:
+
+$$
+\gamma = \log \mathrm{odds} (\theta) = \log \left(\frac{\theta}{1-\theta} \right)
+$$
+
+| This shows up in logistic regression
+| 
+| We use a Beta prior, so that the posterior distribution for $\theta$ is also a Beta distribution. Our conjugate prior (our classic beta binomial model)
+| 
+| How do we estimate the posterior dist for the log odds?
+| 
+| We've been doing: instead of getting one interval we are getting an entire distribution
+| 
+| We know
+| $p(\theta | y) \sim Beta(  , \ )$
+| 
+| We want:
+| $p(\gamma | y) = ???$
+| 
+| **How:**
+| Method of transformations
+| 
+| 1. Find the inverse, $\theta = g^{-1}(\gamma) = \frac{e^\gamma}{1 + e^{\gamma}}$ (inverse of log odds, called softmax) Already there's implicit assumption of invertibility.
+| 
+| 2. Compute $\frac{dg^{-1}(\gamma)}{d\gamma}$
+| 
+| 3. Find $p_\gamma (\gamma | y_1, \ldots, y_n) = \overbrace{\big | \frac{d g^{-1} (\gamma)}{d \gamma} \big |}^{\text{ Correction Factor (Jacobian)}} \times \overbrace{p_\theta (g^{-1} (\gamma) | y_1, \ldots, y_n)}^{=\theta}$
+| 
+| We are warping the space in our transformation, so we correct it by using the correction factor (Jacobian). We make sure that all the numbers match up.
+| 
+| I have $p(\theta | y)$
+| I want $p(\gamma | y)$
+| 
+| But we don't need to use the method of transformations if we're computing expected values!
+| 
+| For any $\gamma = g(\theta)$ We have
+
+$$
+E[g(\theta) \ y] = \int g(\theta) p(\theta | y) d\theta
+$$
+
+-   $E[\gamma | y] = \int \log \left(\frac{\theta}{1-\theta} \right) p(\theta | y) d\theta$
+
+-   If we want to know what $\theta$ is in some region:
+    $Pr(\theta \in R | y) = E[ \mathbf{I}_{\theta \in R} | y]$
+
+    -   $E[\mathbf{I}_{\theta \in R} | y] = 1 \cdot P(\theta \in R | y) + 0 \cdot P(\theta \not \in R | y)$
+
+-   Var$(\theta | y) = E[\theta - E[\theta |y])^2 | y]$
+
+    -   Variance is just an expectation \| Law of the Unconscious
+        Statistician:
+        $\int g(\theta) p_\theta (\theta | y_1, \ldots, y_n) d\theta \ = \ \int \gamma p_\gamma (\gamma | y_1, \ldots, y_n) d\gamma$
+        \| So $E_\gamma [\gamma | y] = E[g(\theta) | y]$
+
+## Monte Carlo Method for Computing Integrals
+
+| Homage to proabilistic roots to gambling
+| 
+| Take a multitude of simulations and record all the times the scenario of interest occurs and take the average of that many times over the total number of simulations
+| 
+| 
+| We
+
+-   $\bar{\theta} = \sum_{s=1}^S \theta^{(s)} / S \to E[\theta | y_1, \ldots, y_n]$
+
+    -   If we take that $\theta$ from our distribution and sum and then
+        divide by the total number of trials. $\theta^{(s)}$ is the
+        random sample from $p(\theta |y)$ e.g., `rbeta()`
+    -   Law of Large Numbers
+
+-   $\sum_{s=1}^S (\theta^{(s)} - \bar{\theta})^2 / (S - 1) \to Var[\theta | y_1, \ldots, y_n]$
+
+-   \#$(\theta^{(s)} \le c) / S \to \overbrace{Pr(\theta \le c | y_1, \ldots, y_n)}^{\text{CDF evaluated at a particular quantity}}$
+
+    -   what percentage of $\theta$s are less than c. Add up the number
+        of successes divide by a number of trials
+
+-   If we are interested in the $\alpha$-percentile of
+    $\{\theta^{(1)} , \ldots, \theta^{(S)} \} \to \theta_\alpha$
+    (Quantiles)
+
+    -   Sample $\theta^{(s)}$ many samples
+    -   Sort them
+    -   Take the $\alpha^{th}$ value of the $\theta^{(S)}$
+    -   Monte Carlo method to simulate`qbeta()`
+    -   Almost an empirical way.
+
+| We're never actually integrating anything.
+| 
+
+| We are going to sample a lot and plug into the function and average it out
+| 
+
+## Monte Carlo Error
+
+| We are taking averages, and the average value is never the exact value. How much error in our approximation?
+| 
+| We want this expectation of theta / y. If we are generating ind random samples then we can compute the variance of $\bar{\theta}$
+
+-   Reminder: $\bar{\theta} \sum_{i=1}^S \theta^{(S)} / S$ and $S$ is
+    the number of samples.
+
+-   If posterior samples are ind then:
+
+$$
+Var(\bar{\theta}) = \frac{1}{S^2} \sum_{s=1}^S Var(\theta^{(s)}) = \frac{Var(\theta | y_1, \ldots, y_n)}{S}
+$$
+
+| The numerator tells us where we start, but the $\frac{1}{S}$ determines the long run
+| 
+| Similar to Var of $\bar{X}$ is $\sigma^2/n$
+
+-   In general, the Monte Carlo error decreases with $\frac{1}{S}$
+
+-   As $S \to \infty$, $Var(\theta) \to 0$
+
+-   Monte Carlo integration can be very powerful *if* you/we can sample
+    from the posterior!
+
+-   This is a *big* "if"
+
+| The overarching theme, the larger the sample: The smaller the variance and better the approximation. The more you generate, the better your model is.
+| 
+| EX:
+| $Z \sim N(0,1)$
+| $Pr(Z < 0) = 0.5$
+| 
+| $Pr(Z < 0) = \int \mathbf{I}_{[z < 0]} \underbrace{p(z)}_{\text{Norma density}} dz$
+| 
+| $\mathbf{I}_{[z^{(s)} < 0]} \sim Bern(0.5)$
+| 
+| Variance of a Bern: $p(1-p) \leftarrow$ largest for $p=1/2$
+| - As the number of samples increase we see it gets closer to the true value
+| 
+| Want to know: $Pr(Z < 2) \approx 97.5%$ (Think conf interval of 95%, 5% split either tail)
+| - Simulation gets to the true value faster since we start with small variance
+| 
+| 
+
+### Monte Carlo Approximations of a Distribution
+
+![MonteCarlo_Dist.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/MonteCarlo_Dist.png)
+
+## Posterior Inference for Arbitrary Functions
+
+| Assume we want to estimate the posterior mean $E[\gamma \ | y_1, \ldots, y_n]$
+| For example assume that $\gamma = \log \frac{\theta}{1-\theta}$
+| 
+| We are just add the number of successes and divide by trials
+| 
+| Compute $\frac{1}{S}\sum_{i}^S \gamma^{(i)}$ where $S$ is the number of Monte Carlo samples.
+| 
+| **Log-odds of Robert Covington Made**
+| Assume $P(\theta | y) = Beta(527,924)$, the posterior distribution for $\gamma$
+
+```{r, eval=FALSE}
+theta_samples <- rbeta(1000, 527, 924)
+gamma_samples <- log(theta_samples / (1 - theta_samples))
+```
+
+![RCDist.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/RCDist.png)
+
+## Posterior Predictive Model Checking
+
+-   Let $y_{obs}$ represent the observed data $y_1, \ldots, y_n$
+
+-   Let $\tilde{y}$ represent $n$ replicated (e.g. fake) observations
+    generated from the model
+
+-   $p(\tilde{y} | y_{obs}) = \int p(\tilde{y} | \theta) \ p(\theta | y_{obs}) \ d\theta$
+
+-   Generate test quantity from $t(\tilde{y})$
+
+-   Does the test quantity match with the observed data?
+
+    -   If so, good job
+    -   If not, we need to improve
+
+-   If the model fits the data, then fake data generated under the model
+    should look similar to the observed data
+
+-   Discrepancies can be due to model misfit or chance (or both!)
+
+    -   Could be because we're unlucky
+    -   Could be problem with model
+
+-   Monte Carlo Approach
+
+1.  sample
+    $\theta^{(S)} \tilde p(\tilde | \mathbf{Y} = \mathbf{y}_{obs})$ we
+    are drawing from the posterior and $\mathbf{y}$ is
+    $y_1,\ldots,y_{10}$
+
+2.  sample
+    $\tilde{y}^{(s)} = \left( \tilde{y}_1^{(s)}, \ldots, \tilde{y}_{10}^{(s)} \right) \sim i.i.d. \ p(y|\theta^{(s)})$,
+    plug in and draw from sampling model
+
+    -   $\tilde{y}$ has the same number of observations as $y_{obs}$.
+        This is telling me what I believe about the true values of
+        $\theta$.
+    -   What I believe and what the likelihood of $\theta$ is.
+
+3.  Compute $t^{(s)} = t(\tilde{\mathbf{y}}^{(s)})$. We are computing
+    the test statistic.
+
+| We are drawing from the posterior predictive distribution.
+
+### Predictive Checks: An example
+
+-   In the 1990’s there was a survey of 155 women, at least 40 years of
+    age
+
+-   Recorded number of children and educational attainment
+
+-   Bachelor’s degree or higher $(n_1 = 111)$
+
+-   Less than bachelor’s degree $(n_2 = 44)$
+
+| We believe that the number of children are distributed as:
+
+$$
+\begin{aligned}
+Y_{1,1}, \ldots, Y_{n_1,1} | \ \theta_1 &\sim i.i.d. \ Poisson(\theta_1)
+\\
+Y_{1,2}, \ldots, Y_{n_2, 2} | \ \theta_2 &\sim i.i.d. \ Poisson(\theta_2)
+\end{aligned}
+$$ \| Is this realistic? \| - $\theta$ is a positive number, even if a
+number is really high like $40$ kids then there is a non zero
+probability \| - We are assuming that women stop having children at age
+40. This is not really true especially as the medicine advances and we
+allow the ability to have children in later years in life safely. \| \|
+**PPCs Example**
+
+![PPCEx1.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/PPCEx1.png)
+
+| x-axis is the number of women
+| y-axis is the number of children
+| 
+| Left is Pois($\theta_1)$ and Right is Pois($\theta_2$)
+
+## A Bayesian Modeling Process (Overview)
+
+1.  Propose a sampling model or DGP, here $Y \sim Pois(\theta)$
+
+2.  Propose a prior distribution, here $\theta \sim Gamma(a,b)$
+
+    -   Let's say our prior mean is 1.5 children.
+
+3.  Compute the posterior distribution, here
+    $p(\theta \ | Y = y) \sim Gamma(a + y, b+ \nu)$
+
+4.  Simulate test statistics, $T(\tilde{y})^{(s)}$ from the posterior
+    predictive distribution
+
+    -   for s in 1 : num_fake_data
+
+    -   Sample $\theta^{(s)} \sim Gamma (a+y, b+\nu)$
+
+    -   Sample $\tilde{y}^{(s)} \sim i.i.d. \ Pois(\theta^{(s)})$ (same
+        sample size as $y_{obs}$)
+
+    -   Compute $T(\tilde{y}^{(s)})$
+
+5.  Compare the samples $T(\tilde{y}^{(s)})$ to $T(y_{obs})$ True vs.
+    Fake
+
+6.  Identify any model misfit, go back to step 1 and repeat.
+
+| **PPCs Example**
+
+-   Let's check the model fit for the "without Bachelor's" group first
+
+-   Do $S = 1000$ times
+
+    -   sample $n_2 = 44$ obs $\tilde{y}$ from the posterior predictive
+        distribution
+    -   We compute our test statistic each time
+
+-   Let $T(\tilde{y})$ be the fraction of women with no children
+
+```{r, eval=FALSE}
+S <- 1000
+t_s <- numeric(S)
+for(s in 1:S){
+  theta_s <- rgamma(1,a,b) # whatever a and b are for my poster:
+  ytilde_s <- rpois(n=44, theta = theta_s)
+  t_s[s] <- mean(ytilde_s == 0) # compute test stat (proportion of women with no kids)
+}
+
+## then visualize histogram of t_s
+```
+
+| `rgamma(1,a,b)` is our posterior
+| 
+| 
+
+![PPCsEx2.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/PPCsEx2.png)
+
+| As extreme or more extreme as the true fit? No
+| 
+| There are a multitude of reasons why women don't want to or can't have children.
+| 
+
+![PPCEx1.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/PPCEx1.png)
+
+| The gap between 0 and 1 in the left graph is a zero inflated Poisson. It is a misfit.
+| 
+| Instead we can create two groups of women: those who do want to have kids, and those who don't want to have kids.
+| - The former can be modeled with Poisson
+| -
+| 
+| Look at fit for two different test statistics
+|         - Fraction with no children
+|         - Fraction with one child
+
+![PPCEx3.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/PPCEx3.png)
+
+| How can we improve our model?
+
+# Lecture 12 Sampling Strategies
+
+## Example: Non-Conjugate Prior Distributions
+
+-   Conjugate prior distributions make the math/concepts easy, but no
+    reason they should reflect our true prior belief.
+
+-   In theory, we want to build the best model possible, not one that is
+    convenient
+
+-   If we choose a non-conjugate prior distribution, then the posterior
+    distribution may have a “complicated” density.
+
+    -   Need Monte Carlo to estimate posterior summaries
+
+## Estimating Robert Covington's Skill
+
+-   Binomial likelihood is
+    $p(y|\theta) \propto \theta^y (1-\theta)^{n-y}$
+
+-   Assume I use a mixture model normal prior is
+    $p(\theta) = 0.9 f_1(\theta) + 0.1f_2(\theta)$
+
+    -   $f_1$ is $N(\mu = 0.35, \sigma = 0.04)$ and
+    -   $f_2$ is $N(\mu = 0.5, \sigma = 0.8)$
+
+![ExShootingSkill.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/ExShootingSkill.png)
+
+## Sampling Strategies
+
+-   Monte Carlo methods assume that we have a method for easily
+    generating a pseudo random number
+
+-   If the **R** includes the appropriate random number generating
+    function, e.g., **rnorm**, then Monte Carlo is easy
+
+-   If now, we need to be more clever about how we generate samples.
+    There are two common approaches for sampling from a univariate
+    distribution:
+
+    -   Inversion Sampling
+    -   Rejection Sampling
+
+## Probability Integral Transform
+
+-   Suppose that a random variable,$Y$ has a continuous distribution
+    with CDF $F_Y$. e.g., $Y\sim N(0,1)$ $F_Y = \Phi$
+
+-   The the random variable $U = F_Y(Y)$ has a uniform distribution
+
+    -   This is known as the “probability integral transform (PIT)”
+    -   Allows us to get any distribution we want as long as we follow
+        these steps
+    -   When you plug the random variable into its own CDF we are
+        asking: what percentile is this value?
+        -   Percentiles are uniformly distributed between 0 and 1
+
+-   By taking the inverse of $F_Y(U)$ we have $F_Y^{-1}(U) = Y$
+
+## Inversion Sampling
+
+This method is used to generate random samples from any probability
+distribution, using only uniform random numbers.
+
+This inverse transform sampling method works as follows:
+
+1.  Generate a random number $u$ from $Unif(0,1)$
+
+2.  Find the inverse of the desired CDF, e.g., $F_Y^{-1}(u)$. e.g.,
+    $\Phi^{-1}(u)$
+
+3.  Compute $y = F_Y^{-1}(u)$. $y$ is now a sample from the desired
+    distribution.
+
+Essentially, we are taking the CDF $F_Y(y)$ and setting it equal to a
+random number $u$ which we will pick randomly based off of a Uniform
+distribution. Then, find the inverse: $F_Y^{-1}(u)$ and the output will
+be a sample from our desired distribution.
+
+However it may be hard to evaluate $F_Y^{-1}(u)$
+
+-   Inversion sampling can be a fast and simple way to sample from a
+    distribution
+
+-   Only effective if we know the inverse-CDF and can easily compute it
+
+-   This is a big challenge in practice. For example, even the normal
+    distribution has a CDF, $\phi$, which cannot be expressed
+    analytically
+
+    -   Shifts from one hard problem (sampling) to another (computing an
+        integral)
+
+| We can only do this if the equation is actually invertible
+
+## Rejection Sampling
+
+![GeneralOverview.png](C:/Classes/25-26/Winter26/PSTAt%20115/imgs/GeneralOverview.png)
+
+| We need to compute the maximum of the posterior divided by the proposal
+| 
+| We want our proposal distribution to envelop our target distribution
+| 
+| By lowering the proposal line, we are eliminating wasted space and making our algorithm more efficient
+
+### Rejection Sampling Algorithm
+
+1.  Choose a proposal density, $q(\theta)$ that we can easily sample
+    from (e.g., uniform or normal) such that:
+
+2.  Find $M = \max \frac{p(\theta | y)}{q(\theta)}$ Ratio of posterior
+    density to proposal density
+
+-   if $M = \infty$ then $q$ cannot be used as a proposal distribution
+-   if $M$ is finite, $M q(\theta)$ "envelopes" $p(\theta |y)$. It will
+    cover our target distribution
+
+3.  Draw a sample, $\theta^{(s)}$ from $q(\theta)$ Easy by choice
+
+4.  Draw a $u^{(s)} \sim Unif(0,1)$
+
+-   If $u^{(s)} < \frac{p(\theta^{(s)} | y)}{M q(\theta^{(s)})}$ then
+    accept $\theta^{(s)}$ as a sample
+-   Otherwise throw out $\theta^{(s)}$ and try again
+-   $u^{(s)}$ is the uniform distribution that covers the posterior
+    distribution, it is at least as small as the posterior.
+    -   We can scale the maximum with $Mq(\theta)^{(s)}$ while
+        truncating from the left and right using the indicator function
+        -   We can see that where $u \sim Unif(0,1)$ ,
+            $u^{(s)} < \frac{p(\theta^{(s)} | y)}{M q(\theta^{(s)})} \leftrightarrow$
+            $u \sim Unif(0, Mq(x)),$ $u^{(s)} < p(\theta^{(s)} | y)$
+-   The fraction is our proportion of the placement on the posterior to
+    the total distance to the proposal distribution (acting as an
+    upperbound or shell)
+-   If the sample we draw from the uniform is smaller, then it lies
+    within the posterior and we accept it. If it is bigger, it is
+    outside of the posterior and we reject it
+
+### The German Tank Problem
+
+-   US and allies wanted to estimate how many tanks were produced by the
+    Germans during WWII
+
+-   The used the serial numbers on captured or destroyed tanks to
+    estimate tank production
+
+-   Assuming serial numbers, $Z$, are ordered from 1 to $n$, where $n$
+    is the number of tanks produced
+
+-   How do we estimate $n$?
+
+| We have one serial number, estimate how many tanks they have.
+| 
+| Frequentist approach:
+| 
+| We guess that they are uniformly distributed where $Z$ is the distribution of tanks they have
+| $Z \sim Unif\{0,1, \ldots, n \}$
+| 
+| Parameter $n$
+| $L(n) \propto \ p(Z | n) = \frac{1}{n} \mathbf{I}_{[Z \le n]}$
+| We are conditioning on the fact that there cannot be more than $n$ tanks
+| 
+| Note that the likelihood is decreasing over $n$
+| This makes sense: The chance of there being $1000$ then that's far less likely than the chance of being $400$
+| 
+| Our mle: $\hat{n}_{\text{MLE}} = Z$
+| 
+| The method of moments:
+| $E[Z | n] = \frac{n}{2} = \hat{Z}$
+| 
+| 
+
+-   For Bayesian Inference what is a reasonable prior?
+
+$$
+\begin{aligned}
+L(n) \ \propto \frac{1}{n} \mathbf{I}_{[Z \le n]}
+\\
+p(n) \sim Pois(\lambda)
+\end{aligned}
+$$
+
+-   Assume $A$ is uniformly distributed between $1$ and $n$
+
+-   Specify a Poisson prior distribution
+
+    -   Assume a priori rate of $200$ tanks / month
+
+-   Use Monte Carlo (rejection sampler) to summarize the results
+
+| Has to be at least $z$ but no bigger than $n$
+
+$$
+\begin{aligned}
+L(n) \ \propto \frac{1}{n} \underbrace{\mathbf{I}_{[Z \le n]}}_{\text{Trancated at z}} (e^{-\lambda n}) / n!
+\\
+p(n) \sim Pois(\lambda) \quad \text{(proposal)}
+\\
+M = \max_n \frac{p(n | Z)}{q(n)}
+\\
+M = \max_n \frac{p(n | Z)}{\frac{e^{-\lambda n}}{n!}}
+\\
+= \max_n \frac{\mathbf{I}_{[Z \le n]}}{n} = \frac{1}{Z}
+\end{aligned}
+$$
+
+| Accept w.p $\frac{p(n | z)}{M q(n)} = \frac{Z}{n} \mathbf{I}_{[Z \le n]}$
+| 
+| What does it look like?
+
+![GermanTankProblemEx.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/GermanTankProblemEx.png)
+
+| We are decreasing past $200$ due to $1/n$
+| We are always rejecting left of $200$ and accepting with probability past $200$
+| 
+| $Z = 200$ means our observed serial number $200$
+| 
+| $\frac{Z}{n}\mathbf{I}_{[Z \le n]} = \frac{200}{n} \mathbf{I}_{[200 \le n]}$
+| 
+| We are already rejecting about half of our distribution.
+| Proposal density: $q(\theta) \sim Pois(200)$
+
+![GermanTank2.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/GermanTank2.png)
+
+| The expected value is $211$
+| 
+| What happens if we see tank number $150$?
+| 
+
+![GermanTank3.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/GermanTank3.png)
+
+| The acceptance rate is much higher since our truncated value is centered around 200
+| 
+
+![GermanTank4.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/GermanTank4.png)
+
+| We are no longer throwing our all the numbers left of 200
+| Rather, our acceptance probability lowers past 150 and is thus smaller around 200
+| 
+| What if we see serial number $250$? We still keep the proposal of $200$ like the last two examples
+
+![GermanTanks5.png](C:/Classes/25-26/Winter26/PSTAt%20115/imgs/GermanTanks5.png)
+
+| We now discard left of 250
+| Our acceptance rate is very small
+| 
+| With Monte Carlo we can simulate long enough to have numbers past 250, but
+| the chance of getting a sample is pretty low and even if we do we may not accept them
+| 
+| This model is not super useful and we should reassess our prior.
+
+## Summary
+
+-   Monte Carlo methods for computing integrals
+    -   We don't have to compute integrals
+    -   Posterior means and variances
+    -   Formulate into expectations
+-   Posterior Predictive Checking
+    -   Asks: is data simulated from the model consistent with what I
+        observe?
+    -   If not, revise and refine the model
+    -   Bachelors and pregnancy example
+
+# Lecture 13 Normal model
+
+## The Normal Model
+
+-   2- parameter model
+
+    -   $\mu$ (mean)
+    -   $\sigma^2$ (variance)
+
+- When we assume we know one of the parameters (usually $\sigma^2$) then we reduce it into a one parameter model
+
+-   Need $P(\mu, \sigma^2)$ prior
+
+-   Get $P(\mu, \sigma^2 | y)$ posterior
+
+-   Need $p(\mu, \sigma^2)$
+
+-   Central Limit Theorem:
+
+    -   If we have $n$ i.i.d observations, then the sample mean
+        converges to the normal distribution
+    -   $Y_1, \ldots, Y_n \sim i.i.d \to \bar{Y} = \frac{\sum Y_1}{n} \to normal$
+
+-   Separate parameters for the mean and the variance (intuitive)
+
+-   Symmetric with mode = median = mean = $\mu$
+
+-   Approximately $95%$ of the population lies within two standard
+    deviations of the mean
+
+-   Density:
+
+$$
+p(y | \mu, \sigma^2) = \frac{1}{\sqrt{2\pi \sigma^2}} e^{-\frac{1}{2}(\frac{y - \mu}{\sigma})^2}, -\infty < y < \infty
+$$
+
+-   $X \sim N(\mu_x, \sigma^2)$ and $Y \sim N(\mu_y, \sigma^2)$ with $X$
+    and $Y$ independent then
+
+$$
+aX + bY \sim N(a\mu_x  + b\mu_y, a^2\sigma^2_x + b^2 \sigma_y^2)
+$$
+
+-   In R: `dnorm, rnorm, pnorm, qnorm`
+    -   Warning: the argument to the norm functions in R is $\sigma$ not
+        $\sigma^2$
+
+### The Central Limit Theorem
+
+![CLT.png](C:/Classes/25-26/Winter26/PSTAT%20115/imgs/CLT.png)
+
+| As we go to $n = 45$ the distribution looks more and more normal. The mean is the same (the vertical line). The thing that changes is that as $n$ gets bigger our distribution gets more concentrated around the mean.
+
+## Bayesian Inference in the Normal Mode
+
+-   Assume $y_1, \ldots, y_n \sim N(\mu, \sigma^2)$ with $\sigma^2$ a
+    known constant
+
+-   Let's start with a non-informative prior: $p(\mu) \propto \ const$
+
+-   What is the posterior distribution
+    $p(\mu | y_1, \ldots, y_n, \sigma^2)$?
+
+  * Will be proper; i.e., will integrate to 1
+  * $p(\mu | y_1, \ldots, y_n, \sigma^2) \propto L(\mu) \times const.$
+  * $\mu$ is an unknown RV
+  * $\sigma^2$ is a known constant (by assumption for now)
+
+-   The Sampling distribution prior distribution and posterior
+    distribution are all normal
+
+-   Assume the prior is $p(\mu) \sim N(\mu_0, \tau^2)$ where $\mu_0$ is
+    our prior mean and $\tau^2$ is our prior variance
+    - If we are super sure, our $\tau^2$ will be small. If not then it will be bigger.
+
+- Parameterize: $\tau^2 = \frac{\sigma^2}{\kappa_0}$
+    - If we know $\tau^2$ and $\sigma^2$ then we can have derive our $\kappa_0$ which is our pior observations
+
+### Example: Normal w/ Single Observation
+
+$$
+\begin{aligned}
+P(y | \mu, \sigma^2) 
+&= \frac{1}{\sqrt{2 \pi \sigma^2}} e^{- \frac{(y - \mu)^2}{2\sigma^2}}
+\\
+L(\mu) \ 
+&\propto e^{- \frac{(y - \mu)^2}{2\sigma^2}}
+\\
+P(\mu|y, \sigma^2) 
+&\propto e^{- \frac{(y - \mu)^2}{2\sigma^2}} = e^{- \frac{(\mu - y)^2}{2\sigma^2}}
+\\
+P(\mu | y)
+&\propto e^{f(u) + g(\text{no } \mu)}
+\\
+&\propto e^{f(\mu)}e^{g()}
+\end{aligned}
+$$
+
+### Example: Normal w/ $n$ observations
+
+$$
+\begin{aligned}
+P(\mu | y_1, \ldots y_n, \sigma^2) 
+&= \left[ \prod_{i=1}^n \frac{1}{\sqrt{2 \pi \sigma^2}}  e^{- \frac{(y_i - \mu)^2}{2 \sigma^2}} \right] \times \text{const}
+\\
+&= \left( \frac{1}{\sqrt{2 \pi \sigma^2})} \right)^n e^{-\sum_{i=1}^n \frac{(y_i - \mu)^2}{2 \sigma^2}} \text{ (expand the square)}
+\\
+&\propto e^{-\frac{(\sum y_i^2 - 2 \mu \sum y_i + n \mu^2)}{2 \sigma^2}}
+\\
+&\propto e^{-\frac{\sum y_i^2}{2\sigma^2}} e^{\frac{2 \mu \sum y_i - n \mu^2}{2 \sigma^2}}
+\\
+&\propto e^{\frac{-n\mu^2 + 2 \mu \sum y_i}{2 \sigma^2}}
+\\
+&\propto e^{\frac{-n \left(\mu - \frac{2 \sum y_i}{2n} \right)}{2\sigma^2} - \frac{\frac{(2 \sum y_i)^2}{4n^2}}{2 \sigma^2}}
+\\
+&\propto  e^{\frac{-n (\mu - \bar{y})^2}{2\sigma^2} \frac{1/n}{1/n}} = e^{-\frac{(\mu - \bar{y})^2}{2\sigma^2 / n}}
+\\
+P(\mu | y_1, \ldots, y_n) 
+&\sim N(\bar{y}, \frac{\sigma^2}{n})
+\\
+E[\mu | y_1, \ldots, y_n]
+&= \bar{y} = \hat{\mu}_{\text{MLE}}
+\\
+Var[\mu | y_1, \ldots, y_n] 
+&= \frac{\sigma^2}{n} \ (\text{variance of } \hat{\mu}_{MLE})
+\end{aligned}
+$$
+
+| This matches the frequentist view
+|
+| $a =2n$
+| $b = 2 \sum y_i$
+| $x = \mu$
+| 
+
+$$
+\begin{aligned}
+E[\mu | y_1, \ldots, y_n = \bar{y}] = \bar{y} = \hat{\mu}_{\text{MLE}}
+\end{aligned}
+$$
+
+### Normal-Normal Parameters
+
+$$
+\begin{aligned}
+P(\mu | y_1, \ldots, y_n, \sigma^2) &\propto L(\mu) p(\mu)
+\\
+&\propto e^{-\frac{(\mu - \bar{y})^2}{2 \sigma^2 /n}} e^{- \frac{(\mu - \mu_0)^2}{2\tau^2}}
+\\ \text{We only need the stuff with } \mu
+\\
+&\propto \exp \left[ - \frac{(\mu^2 - 2 \mu \bar{y} + \bar{y}^2)}{2 \sigma^2/n} - \frac{(\mu^2 - 2 \mu \mu_0 + \mu_0^2)}{2 \tau^2} \right]
+\\
+&\propto \exp \left[ - \frac{1}{2} \left( \frac{n}{\sigma^2} \mu^2  + \frac{1}{\tau^2} \mu^2 - \frac{2n}{\sigma^2} \bar{y} \mu - \frac{2\mu_0}{\tau^2} \mu \right) \right]
+\\
+&\propto \exp \left[ - \frac{1}{2} \left[ (\frac{n}{\sigma^2}  + \frac{1}{\tau^2}) \mu^2 - 2(  \frac{n \bar{y}}{\sigma^2}  + \frac{\mu_0}{\tau^2} ) \mu \right ] \right]
+\\
+\text{let } a = \frac{n}{\sigma^2} + \frac{1}{\tau^2}, \quad b = \frac{n\bar{y}}{\sigma^2} + \frac{\mu_0}{\tau^2}
+\\
+&\propto \exp \left[ -\frac{1}{2} (a\mu^2 - 2b \mu)\right]
+\\
+& \propto \exp \left[ -\frac{a}{2} (\mu^2 - 2\frac{b}{a} + \frac{b^2}{a} - \frac{b^2}{a}) \right]
+\\
+& \propto \exp \left[ -\frac{a}{2} ( \mu - \frac{b}{a})^2 \right]
+\end{aligned}
+$$
+
+
+* Posterior Mean: $\mu_n = \frac{b}{a}=\frac{\frac{n \bar{y}}{\sigma^2}+ \frac{\mu_0}{\tau^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} = \frac{n\bar{y} + \kappa_0 \mu_0}{n + \kappa_0} = \frac{n \bar{y}}{n + \kappa_0}+\frac{\kappa_0 \mu+0}{n + \kappa_0} = w\bar{y} + (1-w)\mu_0$
+  * Also, $\mu_n= \frac{\frac{n}{\sigma^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} \bar{y} + \frac{\frac{1}{\tau^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2} \mu_0}$ 
+  * $w = \frac{n}{n + \kappa_0}$
+    * Or $\frac{\frac{n}{\sigma^2}}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}}$ is $w$ and the other term's coefficient is $(1-w)$
+  * So, $\mu_0 = w\hat{\mu}_{\text{MLE}}$
+ 
+
+* Posterior Variance: $\sigma^2_n = \frac{1}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} = \frac{\sigma^2}{n+\kappa_0}$
+  * and the reciprocal of the variance: $\frac{n}{\sigma^2} + \frac{1}{\tau^2}$ is the precision $(\frac{1}{\text{var}})$
+  * $\frac{n}{\sigma^2}$ is the precision of $\bar{y}$
+  * $\frac{1}{\tau^2}$ is prior precision
+
+$$
+P(\mu | y_1, \ldots, y_n, \sigma^2) \sim N(\mu_n, \sigma^2_n)
+$$
+
+## A conjugate Prior for the Normal Likelihood
+
+-   The normal distribution is conjugate for the normal likelihood
+    -   The normal-normal model
+-   $Y_i \sim N(\mu, \sigma^2)$ and $\mu \sim N(\mu_0, \tau^2)$ implies
+    that the posterior distribution $p(\mu | y)$ is also normally
+    distributed:
+
+$$
+\mu | y \sim N(\mu_n, \sigma^2_n)
+$$
+
+| where $\mu_n = \frac{\frac{1}{\tau^2} \mu_0 + \frac{n}{\sigma^2} \bar{y}}{\frac{1}{\tau^2} + \frac{n}{\sigma^2}}$ and $\sigma_n^2 = \frac{1}{\frac{1}{\tau^2} + \frac{n}{\sigma^2}}$
+
+## The Posterior Mean and Pseudo-Counts
+
+$$
+\begin{aligned}
+\mu_n &= \frac{\frac{1}{\tau^2} \mu_0 + \frac{n}{\sigma^2} \bar{y}}{\frac{1}{\tau^2} + \frac{n}{\sigma^2}}
+\\
+&= (1-w)\mu_0 + w\bar{y}
+\end{aligned}
+$$
+
+| We think about the normal prior parameters in terms of pseudo-counts
+
+$$
+\tau^2 = \frac{\sigma^2}{\kappa_0} \Rightarrow w = {\frac{n}{\sigma^2} + \frac{1}{\tau^2}}  \frac{n}{n + \kappa_0}
+$$
+
+| $\kappa$ is the number of pseudo observations
+| $n$ and $\kappa_0$ has to have the same units.
+
+-   let's reparametrize: $\tau^2 = \frac{\sigma^2}{\kappa_0}$
+
+-   Then the posterior variance is
+    $\frac{\sigma^2}{\kappa_0 + n} \to \frac{1}{\frac{n}{\sigma^2} + \frac{1}{\tau^2}} = \frac{1}{\frac{n}{\sigma^2} + \frac{\kappa_0 }{\sigma^2}} = \frac{\sigma^2}{\kappa_0 + n}$
+
+    -   $\kappa_0 + n$ means the pseudo observations + the real
+        observations
+
+| If $\tau^2$ is small, we can translate to $\frac{\sigma^2}{\kappa_0}$.
+| As $\tau^2 \to \infty$ (or equivalently as $\kappa_0 \to 0) \Rightarrow p(\mu) \propto \ const$
+| 
+| $\kappa_0$ are the prior counts and $\mu_0$ is the prior mean.
+|
+| $(1-w) = \frac{\kappa_0}{\kappa_0 + n}$
+|
+| $\kappa_0$ are the prior counts and $\mu_0$ is the prior sample average.
+
+# Lecture 14 Bayes Estimators
+
+| Estimators are derived from our Bayesian inference and procedures
+
+-   $Y_1, \ldots, Y_n \sim N(\mu, \sigma^2)$, where $\sigma^2$ is known
+    -   Assume we know the variance $\sigma^2$
+-   $\mu \sim N(\mu_0, \frac{\sigma^2}{\kappa_0})$
+    -   The larger $\kappa_0$ is the more prior observations we have, it is the prior variance
+    -   $\mu_0$ and $\kappa_0$ are our prior parameters
+-   Posterior:
+    -   $p(\mu | y_1, \ldots, y_n, \sigma^2) \sim N(\mu_n, \sigma^2_n)$
+    -   The posterior is also a normal distribution
+    -   $\mu_n = w \bar{y} +(1-w) \mu_0, \quad w = \frac{n}{n+\kappa_0}$
+        -   This is our weighted mean
+        - What proportion of the observations are pseudo? 
+    -   $\sigma_n^2 = \frac{\sigma^2}{n + \kappa_0} = w \frac{\sigma^2}{n}$
+        -   Our posterior variance is our known variance divided by the total observations (real and prior). We can rewrite it to be the weight times the real variance over the real observations.
+        - What proportion of the observations are pseudo? 
+        - If we are doing the most non-informative distribution then our variance will look like our MLE variance: $\frac{\sigma^2}{n}$
+
+## Frequentist Properties of the Posterior mean
+
+The estimate:
+
+$$
+E[\mu | y_1, \ldots, y_n, \sigma^2] = w \bar{y} + (1-w) \mu_0 
+$$
+
+| When we have capitals we are talking about estimators
+| What are the frequentist properties of $E[\mu | Y_1,\ldots, Y_n, \sigma^2]$
+| estimator $\to w\bar{Y} + (1 - w)\mu_0$ the only thing that is random is the $\bar{Y}$ since $w$ and $\mu_0$ depend on our prior or real observations
+| 
+| We will move towards Frequentist and Bayes unification
+
+## Estimators: Bayes / Frequentist Unification
+
+-   Bayesian inference provides a straightforward procedure for producing estimators given your prior beliefs
+    1.  Compute posterior distrbution
+    2.  Summarize the posterior distribution with a point estimator (e.g., post mean or posst mode [mode is the highest probable] and a probability interval)
+-   Frequentists provide tools for evaluating he sampling properties of an estimator
+    -   Bias, variance and MSE of an estimator
+    -   Well-calibrated prob intervals
+        -   We have method of moment, transformation, and MLE to find our estimator usually but we can honestly do whatever.
+        -   We use MLE most of the time
+-   Both are useful
+    -   Bayesian and Frequentist get along most of the time
+
+## The Bias-Variance Tradeoff
+
+Reminder an estimator is a random variable and an estimate is a constant
+
+-   Bias: systematic sampling error of the estimator
+
+-   Variance: variance of the estimator (from sampling & measurement of error)
+
+-   Often we evaluate an estimator in terms of mean square error:
+
+    -   $MSE(\hat{\theta}) = E_Y (\hat{\theta} - \theta)^2$
+
+-   The Bias-Variance tradeoff: $MSE(\hat{\theta}) = Var(\hat{\theta}) + Bias(\hat{\theta})^2$
+
+-   Variance of an estimator comes samping from a population
+
+    -   If you were to repeatedly draw new samples of the same size, how would your estimates vary?
+
+$$
+\begin{aligned}
+\hat{\mu}_{MLE} &= \bar{Y}
+\\
+\mathbb{E}[\bar{Y}]&=
+\mathbb{E}\left[\frac{1}{n} \sum_{i=1}^{n} Y_i \right]=
+\frac{1}{n} \sum_{i=1}^{n} \mathbb{E}[Y_i]=
+\frac{1}{n} (n\mu)
+\\
+E[\bar{Y}] &= \mu 
+\\
+Var(\bar{Y}) &= Var(\frac{1}{n} \sum Y_i) = \frac{1}{n^2} Var(\sum Y_i) = \frac{1}{n^2}(n\sigma^2) = \frac{\sigma^2}{n}
+\end{aligned}
+$$
+
+### Variance
+
+| How variable is the prediction about its mean
+
+$$
+E_Y[\hat{\theta}] = E[(\theta - E[\theta])^2] = E[\theta^2] -(E[\theta])^2
+$$
+
+### Bias and Variance
+
+$$
+MSE(\hat{\theta}) = Var(\hat{\theta}) + (E[\hat{\theta} - \theta])^2
+$$
+
+-   The prior dist usually makes your estimator biased
+
+-   But the prior dist also usually reduces the variance
+
+-   Example: compute the frequentist mean and var of the posterior mean.
+
+-   The more $\kappa_0$ we add the more our posterior will rely on these prior observations and will add bias. But are also lowering the variance, but is the information we are adding better than our uncertainty of the parameter?
+
+-   Ex: compute the frequentist mean and variance of the posterior mean
+
+$$
+E[\mu | Y_1, \ldots , Y_n, \sigma^2] = \hat{\mu}_{PM} = w\bar{Y} + (1-w) \mu_0
+$$
+
+| PM means our posterior MLE
+| $\mu_0$ is our prior mean and $w$ is our weight so $\bar{Y}$ is the only random thing
+| 
+| Bias:
+
+$$
+\begin{aligned}
+E[w\bar{Y} + (1-w)\mu_0 - \mu] = w E[\bar{Y}] + (1-w) E[\mu_0] - \mu
+\\
+w\mu + (1-w) \mu_0 - \mu = (1-w) (\mu_0 - \mu)
+\end{aligned}
+$$
+
+| $(1-w)$ is how much weight we are putting on the prior, that is us putting in our bias.
+| How much we are weighting the prior times the difference between our prior mean and the true mean.
+| 
+| Var:
+
+$$
+\begin{aligned}
+Var(E[\mu | Y_1, \ldots, Y_n, \sigma^2 ] ) = Var(w \bar{Y} + (1-w) \mu_0)
+\\
+=w^2 Var(\bar{Y}) + (1-w)^2 Var(\mu_0)
+\\
+\mu_0 = \text{constant} \to Var(\mu_0) = 0
+\\
+=w^2 Var(\bar{Y}) \le Var(\bar{Y}) = Var(\hat{\mu}_{MLE})
+\end{aligned}
+$$
+
+| $w$ is how much weight, and is the proportion between the true variance and
+|       - Will be between 0 and 1.
+|       - $w^2$ will be smaller than $w$
+| We have introduced bias
+
+### Example: IQ Scores
+
+-   Scoring on IQ tests (not actually good metrics for intelligence) is designed to yield a $N(\mu = 100, \sigma = 15)$ dist for the general population (\*note, that is standard deviation and not variance)
+
+-   We observe IQ scores for a sampe of $n$ individuals from a particular town and estimate $\mu$, the town-specific (Isla Vista?) IQ score
+
+-   If we lacked knowledged about the town, a natrual choice would be $\mu_0 = 100$
+
+-   Suppose the true parameters for this town are $\mu = 112$ and $\sigma = 13$
+
+    -   The town is smarter on average than the general population
+
+| How does $\bar{Y}$ compare?
+| 
+| What is the mean squared error of the MLE? MSE of the posterior mean?
+
+-   $MSE[\hat{\mu}_{MLE}] = Var(\hat{\mu}_{MLE}) = \frac{\sigma^2}{n} = \frac{13^2}{n} = \frac{169}{n}$
+
+-   $MSE[\hat{\mu}_{PM} | \theta_0] =  w^2 \frac{169}{n} + (1-w)^2 144$
+
+    -   Bias = $(1-w) ( 100 - 112)$
+    -   $\text{Bias}^2 = (1-w)^2 (-12)^2 = (1-w)^2 144$
+    
+-   Reminder: $w = \frac{n}{\kappa_0 + n}$. For what values of $n$ and $\kappa_0$ is the MSE smaller for the post mean est than the MLE
+
+$$
+\frac{169}{n} \stackrel{>}{<} w^2 \frac{169}{n} + (1-w)^2 144 
+$$
+
+![ExampleIQGraph.jpg](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ExampleIQGraph.jpg)
+
+| We see that having just one prior observation $\kappa_0 = 1$ reduces our MSE significantly, but being too overconfident (higher $\kappa_0$) makes it worse.
+## Why the POsterior Mean?
+
+-   Often times we need to make a "decision" by providing a single estimate
+  - best for a single value, retains the most information most of the time. Most of the time in real scenarios, we want to look for the mean. 
+
+-   The post provides a full dist over $\theta$ which can be summarized in infinitely many ways
+
+-   Specify a loss function which describes the cost of estimating $\hat{\theta}$ when the truth is $\theta$
+  - penalizes how much we get wrong when trying to estimate the true $\theta$
+  
+$$
+L(\hat{\theta}, \theta)
+$$
+
+## Bayes Estimators
+
+- There are an infinite amount of loss functions, we will focus on two of them:
+
+-   The loss function $L(\hat{\theta}, \theta)$ which penalize the difference between estimate & truth
+    -   Squared error: $L(\hat{\theta}, \theta) = (\hat{\theta} - \theta)^2$
+        -   Looks similar to variance
+    -   Absolute error: $L(\hat{\theta}, \theta) = |\hat{\theta} - \theta|$
+-   The **Bayes risk** is the post expected loss:
+
+
+$$
+E_{\theta | y} [L(\hat{\theta}, \theta)] = \int L(\hat{\theta}, \theta) p(\theta | y) d \theta
+$$
+
+| We want to choose a loss function that minimizes Bayes risk.
+|
+| We can find this expected loss by sampling from our posterior distribution or by doing rejection sampling:
+| $\int L(\hat{\theta}, \theta) p(\theta | y) d\theta$: Monte Carlo
+
+1. Sample $\theta^s$ from $P(\theta |y)$
+
+2. $L(\hat{\theta}, \theta^s)$
+
+| Average all loses
+
+* Choose an estimator of $\theta$ based on minimizing the Bayes risk
+
+* An estimator $\hat{\theta}$ is said to be a Bayes estimator if it minimizes the Bayes risk among all estimators
+  * We want to find this $\hat{\theta}$ and we are integrating w.r.t $\theta$
+
+### Squared Error Loss
+
+$$
+\min_{\hat{\theta}} E_{\theta | y} (\hat{\theta} - \theta)^2 = \min_{\hat{\theta}} \in (\hat{\theta} - \theta)^2 p(\theta | y) d \theta
+$$
+
+| Differentiate w.r.t $\hat{\theta}$ and set equal to zero:
+
+$$
+\begin{aligned}
+\frac{d}{d\hat{\theta}} \int (\hat{\theta} - \theta)^2 p(\theta |y) d \theta =
+\\
+&=\int \frac{d}{d \hat{\theta}} (\hat{\theta} - \theta)^2 p(\theta | y) d \theta
+\\
+&= \int 2(\hat{\theta} - \theta) p(\theta | y) d\theta =0
+\\
+\Rightarrow 2 \underbrace{\int \hat{\theta} p(\theta |y )}_{\text{Integrates to }1} d \theta 
+&= 2 \int \theta p(\theta | y) d \theta
+\\
+&= \hat{\theta} 
+\end{aligned}
+$$
+
+| We can pull $\frac{d}{d\hat{\theta}}$ inside the integral since we are integrating w.r.t $\theta$
+|
+| 
+| This: $\theta p(\theta | y) d \theta$ is the definition of our posterior expectation
+|       - This $\hat{\theta}$ is our **posterior mean** and our Bayes estimator
+
+### Absolute Loss
+
+$$
+\min_{\hat{\theta}} E_{\theta | y} | \hat{\theta} - \theta | = \min_{\hat{\theta}} \int |\hat{\theta} - \theta | p(\theta | y) d \theta
+$$
+
+| Differentiate w.r.t $\hat{\theta}$ and set equal to zero:
+
+
+$$
+\begin{aligned}
+\frac{d}{d\hat{\theta}} \int | \hat{\theta} - \theta| p(\theta | y) d \theta 
+&= \int \frac{d}{d\hat{\theta}} | \hat{\theta} - \theta | p(\theta | y) d \theta 
+\\
+&= \int \text{sign}(\hat{\theta} - \theta) p(\theta | y) d\theta
+\\
+&= \int_{\theta = - \infty}^{\theta = \hat{\theta}} + 1 p(\theta | y) d\theta + \int_{\theta = \hat{\theta}}^{\theta = + \infty} -p(\theta | y) d \theta
+\\
+&= P(\theta < \hat{\theta} | y) - (1 - P(\theta < \hat{\theta} | y)) = 0
+\\
+\Rightarrow 2P(\theta < \hat{\theta} | y) = 1
+\\
+\Rightarrow P(\theta < \hat{\theta} | y) = \frac{1}{2} 
+\end{aligned}
+$$
+
+| Depends on the sign of that difference
+|
+| If we are integrating from $-\infty$ to $\hat{\theta}$ then this: $\int_{\theta = - \infty}^{\theta = \hat{\theta}} + 1 p(\theta | y) d\theta$ will integrate to: $P(\theta < \hat{\theta} | y)$
+|
+| We have a $\hat{\theta}$ that minimizes the Bayes risk, 
+|       - and this $\hat{\theta}$ **is the posterior median**
+|       - Bayes Estimator for absolute loss
+
+### Loss Functions in Practice
+
+* In the real world we need to specify our prior and our loss function, we can't just reliably default to one loss function or another.
+
+* Squared error and absolute error are good default loss functions
+  * Motivated largely by mathematical considerations
+  
+* In practice we should define a loss function specific to our problem
+
+* Loss in dollars? Loss in “quality of life”?
+  * Are we optimizing our market share? 
+    * If so, if we become a monopoly then we don't have to really care about how much capital we invest or money we lose in the short term.
+  * These questions are important in deciding what loss function we are using
+
+### Decision Making: Flu Example
+
+| We need to produce flu vaccines since the flu keeps mutating so,
+| The CDC produces estimates of the expected prevalence and severity of flu during flu season
+|  
+| - Assume $\theta$ represents severity of the flu
+|     - e.g.,  $\theta$ is the Poisson rate
+|
+| - $p(\theta | y)$ is CDC posterior dist based on initial data about the upcoming flu season
+|
+| - $\hat{\theta}$ determines how much flu vaccine to make. How do we determine $L(\hat{\theta}, \theta)$?
+|     - $L(\hat{\theta}, \theta)$ must account for:
+|             - Shelf life of vaccine
+|             - Too little = death
+|             - Too much is wasted money
+|     - In reality don't be surprised when your loss function won't match the absolute loss or squared error loss (it won't have a nice analytical problem)
+|             - We can still solve for $\hat{\theta}$
+
+## Known Mean, Unknown Variance
+
+* Assume we have $n$ mean-$\mu$ normal obs with var $\sigma^2$
+
+* Define $d_i = (y_i - \mu)$ for notation convenience
+
+* What is $p(\sigma^2 | \mu, d_1, \ldots, d_n)$?
+  * $\tau = \frac{1}{\sigma^2}$
+
+$$
+\begin{aligned}
+Y \sim N(\mu, \frac{1}{\tau}), \quad \mu \text{ is known}
+\\
+L(\tau) \propto \prod_{i=1}^n p(y_i | \mu, \tau)
+\\
+= \prod_{i=1}^n \frac{1}{\sqrt{2\pi}} \sqrt{\tau} e^{-\tau \frac{d_i^2}{2}}
+\\
+\propto (\tau)^{n/2} e^{-\tau \frac{\sum_i d_i^2}{2}}
+\end{aligned}
+$$
+
+| This is really our normal density
+|
+| Recall $d_i$ is a constant
+|
+| **What about our improper prior**
+
+$$
+\begin{aligned}
+p(\tau) 
+&\propto \text{ const.    (improper prior)}
+\\
+p(\tau | y_1, \ldots, y_n, \mu) 
+&\propto L(\tau) p(\tau)
+\\
+&\propto \tau^{n/2} e^{-\tau \frac{\sum d_i^2}{2}} \times \text{ const.}
+\\
+&\propto (\tau)^{a - 1} e^{-b \tau}
+\\
+a = \frac{n}{2} + 1\\
+b = \frac{\sum d_i^2}{2}
+\\
+\tau &\propto \text{Gamma}(a,b)
+\end{aligned}
+$$
+
+| So the Gamma prior is conjugate for the precision w/ known $\mu$
+|
+| The problem is that we are still in the one parameter family since we are assuming $\mu$ is known.
+|
+| Next we will focus on Bayes inference with more than one parameters.
+
+# Lecture 15 Joint Model Inference
+
+## Joint Inference for Normal Parameters
+
+* In practice, both $\mu$ and $\sigma$ are unknown in the normal model
+
+* We've considered models where $\mu$ is unknown and $\sigma$ is known, or vice versa.
+  * In practice neither is known
+  
+* When neither are known we will need to specify a joint prior dist: $p(\mu, \sigma)$
+
+* This is our first look at multi-parameter models
+
+### ... For the Mean and Variance
+
+| In the normal model we typically factorize the prior dist
+
+$$
+p(\mu, \sigma) = p(\mu | \sigma) p(\sigma) = p(\sigma | \mu) p(\mu) \stackrel{?}{=} p(\mu)p(\sigma)
+$$
+
+| Specifically:
+
+$$
+\begin{aligned}
+\sigma 
+&\propto \frac{1}{\sigma^2}
+\\
+\mu | \sigma
+&\sim \text{normal}(\mu_0, \sigma^2 / \kappa_0)
+\\
+Y_1, \ldots, Y_n | \mu, \sigma
+&\sim i.i.d  \text{ normal}(\mu, \sigma^2)
+\end{aligned}
+$$
+
+### Example: Midge Wing Length
+
+* Modeling wing length of diff species of midge flies
+
+* From prior studies: mean wing length close to 1.9mm
+
+* Prior mean for $\mu$ is $\mu_0 = 1.9$ and non-informative prior for $\sigma$.
+  * Since we want to choose a non info prior for sigma we chose $\frac{1}{\sigma^2}$
+
+* Prior sample sizes: choose $\kappa_0 = 1$
+
+* $(\bar{y}, s^2) = (1.804, 0.0169)$ are the sufficient statistics
+
+$$
+\begin{aligned}
+P(\mu, \sigma) = p(\sigma) \cdot p(\mu | \sigma)
+\begin{cases}
+p(\sigma) \propto \frac{1}{\sigma^2}
+\\
+p(\mu | \sigma) \sim N(1.9, \sigma^2 / \kappa_0)
+\end{cases}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+p(\mu, \sigma | y_1, \ldots, y_n) 
+&\propto L(\mu, \sigma) p(\mu, \sigma)
+\\
+&\propto \left[ \prod_{i=1}^n \frac{1}{\sqrt{2\pi \sigma^2}} \exp \left( - \frac{(y_i - \mu)^2}{2 \sigma^2} \right)  \right] \cdot \frac{1}{\sqrt{2 \pi \frac{\sigma^2}{\kappa_0}}} \exp\left( - \frac{(\mu - 1.9)^2}{2 \frac{\sigma^2}{\kappa_0}}\right) \cdot \frac{1}{\sigma^2}
+\\
+&\propto \sigma^{-(n+3)} \exp \left[ \frac{1}{2\sigma^2}\sum_{i=1}^n \left( (y_i - \mu)^2 + \kappa_0(\mu - 1.9)^2 \right) \right]
+\end{aligned}
+$$
+
+| $L(\mu, \sigma) p(\mu, \sigma)$: likelihood times the joint prob
+
+
+## Working with the Log Posterior 
+
+* As always we will write down $p(\theta | y) \propto p(y | \theta) p(\theta)$
+
+* In code we always work with the **log-posterior** for numerical reasons
+  * Matematically it makes no difference, but computationally it is important
+  * $L(\theta) \propto \prod p(y_i | \theta)$ which is the product of a lot of smalle numbers and so it will approach 0. This is very small for a moderate sample size (underflow)
+  * $l(\theta) = \sum \log(p(y_i | \theta))$ is the sum of moderately sized negative numbers and so it is numerically stable. Let's say we have a 1/2, then applying log we get a moderately sized negative number.
+  
+* Monte Carlo methods only require that we can evaluate the log posterior.
+
+### Grid Approximation to Posterior Dist
+
+![GridApprox_Code.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GridApprox_Code.png)
+
+| Heatmap but think about like a contour map. With when its closer to the posterior mean $\mu$ will be where the warmest or brightest color:
+
+![GridApprox.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GridApprox.png)
+
+### Contour Plot (Standard Deviation)
+
+![ContourCode.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ContourCode.png)
+
+![ContourPlot.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ContourPlot.png)
+
+
+| Remember that our goal is to visualize a whole range of statistics of the distribution in a variety of ways
+|
+| If we want to find $E[\mu | y]$ then we measure from the $\mu$ axis and the hottest color is the mean.
+|
+| If we want to find $P(\sigma < 0.1 | y)$? (The standard deviation is less than 0.1) We look at the lower range of the graph below the $0.10$ line of the $\sigma$ axis.
+| - If there is low variance the contours would be more concentrated within the mean.
+| 
+|
+| Now, if we plot the precision (the inverse of the variance: $\frac{1}{var}$)
+
+![ContourPrecision.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ContourPrecision.png)
+
+| $\bar{Y} \sim N(\mu, \frac{\sigma^2}{n})$
+| $p(\mu, \frac{1}{\sigma^2} | \bar{y}$)
+| The precision: $\frac{1}{\sigma^2}$
+| - This makes sense since if we have a low precision given the data then I'm less certain of where thigns are
+| - If we are conditioning on $P(\mu | \frac{1}{\sigma^2} = 25 ,\bar{y})$, then we look at the bottom of the triangle contour shape ($\frac{1}{\sigma^2} = 25$), we see that the expectation is spread out. 
+| - If we look at $P(\mu | \frac{1}{\sigma^2} =140, \bar{y})$ (at the top of the shape) then we see that the mean or expectation is more narrowed.
+|
+| **When the precision is high, then the variance is low and we expect the data to be closer to the mean**
+| **When the precision is low, then the variance is high and the data is more diffuse around the mean**
+| 
+|
+| We can ask questions that condition on different parameters and see how the random variables interact with each other.
+|
+| If we don't already have a decent idea of where to look, we may run into issues and we would have to keep readjusting our plot to catch our information
+
+## Sampling From the Joint Posterior
+
+* Contour and raster plots allow us to visualize the posterior (in two dimensions)
+  * Need to know approximately where the high posterior density is (not easy)
+
+*  When we have more than 2 parameters, visualization isn’t feasible (if 4 dimensions it is not easy if we are not using time as the fourth)
+
+* How do we summarize the posterior?
+  * e.g. posterior means, posterior probabilities, intervals, etc.
+    * This can be expressed as integrals
+    * This means that we can do Monte Carlo instead of integrals to summarize high dimension posteriors.
+    
+* One approach: convert multi-parameter dist into the product of many one parameter distributions:
+
+$$
+\begin{aligned}
+\underbrace{p(\mu, \sigma^2 | y)}_{\text{2 param}} = \underbrace{p(\mu | \sigma^2, y)}_{\text{1 param}} \underbrace{p(\sigma^2 | y)}_{\text{1 param}}
+\\
+\underbrace{p(\theta_1, \theta_2,\ldots, \theta_p | y)}_{\text{p-dim}} = p(\theta_1| y) p(\theta_2 | \theta_1, y) \ldots p(\theta_p | \theta_{p-1}, \ldots, \theta_1, y)
+\end{aligned}
+$$
+
+
+| We may think we can get away from integration but we can't
+
+$$
+p(\sigma^2 | y) = \int p(\mu, \sigma^2 | y) d \mu
+$$
+
+| We still need to come up with this piece, and completing this integral is hard. 
+| In higher dimensinons, what is $p(\theta_1 | y)$?
+
+$$
+p(\theta_1 | y) = \int \int \ldots \int p(\theta_1, \theta_2, \ldots, \theta_p | y) d \theta_p d \theta_{p-1} \ldots d \theta_2
+$$
+
+| This will only be useful if we have easier lower dimensions and conjugate distributions
+| 
+| Instead we will do:
+
+# Lecture 16 Markov Chain Monte Carlo (MCMC)
+
+* Markove Monte Carlo
+  * A solution for sampling from high dimensional posteriors
+  
+* More effective approach to sampling from multi-parameter distributions
+
+* Samples in MCMC are **not** independent samples
+
+### MCMC Sampling with Stan
+
+| Stan is a platform for implementing MCMC algorithm
+| - state-of-the-art platform for statistical modeling and high-performance statistical computation
+| 
+| Having any experience or exposure to Stan is valuable to Resume and CV. LOOK INTO IT
+|
+| An alternative for Python is: **numpyro**
+
+* Stan is a "probabilistic programming language" with its own simple syntax
+
+* **R** interfaces with Stan via `rstan` package, but `cmdstan` is way way faster
+  * We will code up our model in `.stan` files
+  * The point is to draw a bunch of samples from our complicated posteriors with Monte Carlo
+
+
+* We want to visualize and summarize our posterior with log posterior density which we get from sampling from our complicated posteriors using Monte Carlo. The steps:
+
+
+1. Define parameters $\theta$ and datatypes $y$
+
+2. Provide sampling model $p(y | \theta)$ and prior $p(\theta)$
+
+3. Stan translates model syntax into the log posterior density $\log(p(\theta | y))$ and automatically generates samples from this density
+
+4. Visualize the parameters in `R`
+
+
+### Example Stan File
+
+| Midge Fly example:
+
+$$
+\begin{aligned}
+Y \sim N (\mu,\sigma^2)
+\\
+p(\mu , \sigma^2)
+\\
+p(\mu, \sigma^2 | y)
+\end{aligned}
+$$
+
+```{r, eval=FALSE}
+## 1
+# THe input data is a vector 'y' of length 'N'
+data {
+  int<lower=0> N; # num of flies
+  real<lower=0> k0; # prior param
+  vector[N] y; #wing lengths
+} 
+
+## 2
+# The parameters caccepted by the model our model 
+# accepts two parameters 'mu' and 'sigma
+parameters{
+  real mu;
+  real<lower=0> sigma;
+}
+
+## 3
+# The model to be estimated We model the output
+# 'y' to be normally distributed with mean 'mu'
+# and standard deviation 'sigma'
+
+model{
+  target += 2*log(sigma); # sigma prior 
+  mu ~ normal(1.9, sigma/sqrt(k0)); #mu prior 
+}
+Y ~ normal(mu, sigma); # likelihood
+```
+
+| Stan needs things in standard deviation
+|
+| `target += - 2*log(sigma)` Increments the log posterior by $-2\log(\sigma) = \log(\frac{1}{\sigma^2})$
+| - This is the log of our prior
+| - we bump the log by a little bit and plug in the values
+
+### The Stan File
+
+* A stan file ends in `.stan`
+
+* Three important program blocks in a stan file
+  * Data block
+  * Parameter block
+  * Model block
+  * Each block encapsulated in brackets, `{...}`
+
+* Stan needs data types:
+  * int: integer valued data
+  * real: continuous data or parameters
+
+* Need to end every line with a semi-colon!
+
+* Need to compile the Stan program before running.
+
+### Defining the Model Parameters in Stan
+
+```{r, eval=FALSE}
+# The model to be estimated We model the output
+# 'y' to be normally distributed with mean 'mu'
+# and standard deviation 'sigma'
+
+model{
+  target += 2*log(sigma); # sigma prior 
+  mu ~ normal(1.9, sigma/sqrt(k0)); #mu prior 
+}
+Y ~ normal(mu, sigma); # likelihood
+```
+
+
+### Running Stan in R
+
+```{r, eval=FALSE}
+## Load the rstan library
+library(rstan)
+
+# compile stan model. This may take a minute
+stan_model <- stan_model(file = "normal_model.stan") # this compiles the stan file and turns it into an R object sta_model
+
+## Data is a list, arguments must match
+
+# convert stan output to a list of MC samples
+samples <- extract(stan_fit)
+
+names(samples)
+##output: "mu" "sigma" "lp_"
+# mu and sigma are the list of posterior samples for each parameter
+# We wanted to approximate theta given the data. This is what we got
+# lp_ is the log posterior
+# Getting the samples makes our life easy
+
+mu_samples <- samples$mu
+sigma_samples <- samples$sigma
+
+## By default there will be 4000 samples
+length(mu_samples)
+
+# Information about MC samples
+summary(mu_samples)
+##Output: "Min." "1st Qu" "Median" "Mean" "3rd Qu" "Max"
+
+# We are given the posterior median and posterior mean of our mu
+
+summary(sigma_samples)
+
+# we also get mean of our standard deviatoin
+
+summary(1/sigma_samples^2)
+
+# we are given the mean of the precision as well
+
+```
+
+| Mean of precision: $E[\frac{1}{\sigma^2}| y]$
+
+
+### Visualizing Posterior Samples From Stan
+
+```{r, eval=FALSE}
+tibble(Mean = mu_samples, Precision=1/sigma_samples^2) %>%
+  ggplot() + 
+  geom_point(aes(x))
+```
+
+| High Precision, low posterior variability in $|mu$
+|
+| Low Precision, High Uncertainty about $\mu$
+|
+| We can find $P(\mu < 1.8, \frac{1}{\sigma^2} < 50 | y)$
+| - All we need to count the data points in this region (the region left of $\mu = 1.8$ and below $\frac{1}{\sigma^2} = 50$)
+
+## Markov Chain Monte Carlo Estimation
+
+| PSTA 160A!!! 
+
+* $\bar{\theta} \sum_{s=1}^S \theta^{(s)}/S \to E[\theta | y_1, \ldots, y_n] = \int \theta p(\theta | y) d\theta$
+
+* $\sum_{s=1}^S (\theta^{(s)} - \bar{\theta})^2 / (S - 1) \to \text{Var}[\theta | y_1, \ldots, y_n] = \int (\theta - E[\theta | y])^2 p (\theta | y) d \theta$
+
+* #$(\theta^{(s)} \le c)/S \to PR(\theta \le c| y_1,\ldots, y_n) = \int I_{[\theta \le c]} p(\theta | y) d \theta$
+
+* The $\alpha$-percentile of $\{\theta^{(1)}, \ldots, \theta^{(S)} \} \to \theta_\alpha$
+
+### Sampling from the Posterior Distributions
+
+* The Monte Carlo methods we discussed previously assumed we could easily get samples from the post, e.g., with `rnorm`
+
+* In general, sampling from a general prob dist is hard
+
+* We want to call `rcomplicatedDistribution()` but we don't have it
+  * Inversion and rejection can work well for low dimensional posteriors
+  
+* In high dimensions, these approaches aren't sufficient
+  * Near impossible to find good proposal distributions that envelope the target
+  * Or rejection rate is extremely high
+  
+### Markov Chain Monte Carlo
+
+* We want independent random samples, $\theta^{(s)}$ from $p(\theta | y_1, \ldots y_n)$
+
+* But there is no good way to get independent samples
+
+* Alternative: create a sequence of correlated samples with the correct limiting distribution
+  * It is a way to get a time series of samples to get our parameter of interest
+
+* Markov Chain Monte Carlo gives us a way to generate correlated samples from a distribution
+
+$$
+\theta^{(s)} \sim MCMC \text{(correlated samples)}
+E[\frac{1}{n} \sum \theta^{(s)}] \stackrel{\lim}{\to} E[\theta |y] \text{(linearity of epxectation)}
+\\
+\boxed{\text{Correlation doesn't hurt us in this particular regard}}
+$$
+
+| As long $E[\theta^{(S)}] = E[\frac{1}{n} \sum \theta^{(s)}]$
+
+### Monte Carlo Error
+
+
+* Reminder $\bar{\theta} = \sum_{s=1}^S \theta^{(s)}/S$ and $S$ is the number of samples
+
+* If the sampes are independent,
+  * Var$(\bar{\theta)}) = \frac{1}{S^2} \sum_{s=1}^S Var(\theta^{(s)}) = \frac{Var(\theta|y_1,\ldots, y_n)}{S}$ which scales as: $= O(\frac{1}{S})$
+  
+* If the samples are positively correlated
+  * Var$(\bar{\theta}) = \frac{1}{S^2} \sum_{s,t} Cov(\theta^{(s)}, \theta^{(t)}) > \frac{Var(\theta | y_1, \ldots, y_n}{S}$
+  $\frac{1}{S^2} \sum_{s,t} Cov(\theta^{(s)}, \theta^{(t)}) =\frac{1}{S^2} \left( \sum_{s=1}^S \text{Var}(\theta^s) + \sum_{i \ne j} Cov( \theta^i, \theta^j) \right)$
+
+## Basics of Markov Chain
+
+* For standard Monte Carlo, we make use of the law of large numbers to approx post quantities
+
+* The law of large numbers can still apply to random variables that are not independent
+
+* We have a sequence of random variables indexed in time, $\theta_t$
+
+* We'll be using a *discrete-time* Markov Chain: $t \in 0,1,\ldots, T$
+
+* The observations $\theta^{(t)}$ can be discrete or continuous ("discrete-state" or "continuous-state" Markove Chain)
+
+### Discrete-state Markov Chains
+
+* Let $\theta^{(t)} \in 1,2,\ldots, M$ be the state space for the Markov CHain
+
+* A sequence is called a Markov chain if
+
+$$
+Pr(\theta^{(t+1)} | \theta^{(t)} , \theta^{(t-1)}, \ldots, \theta^{(1)}) = Pr(\theta^{(t + 1)} | \theta%{(t)})
+$$
+
+for all $t \ge 0$
+
+* The **Markov Property**: Given the entire past history, $\theta^{(1)}, \ldots, \theta^{(t)}$ the most recent $\theta_{(t+1)}$ depends only on the immediate past, $\theta^(t)$
+  * Only has memory of 1 time period
+  
+### The Transition Matrix
+
+* Define $q_{ij} = Pr(\theta^{(t+1)} | \theta^{(t)})$ is the transition probability from state $i$ to state $j$
+
+* The $M \times M$ matrix $Q = (q_{ij})$ is called the *transition matrix* of the markov chain
+
+$$
+Q =
+\begin{bmatrix}
+q_{11} & q_{12} & q_{13}
+\\
+q_{21} & q_{22} & q_{23}
+\\
+q_{31} & q_{32} & q_{33}
+\end{bmatrix}
+$$
+  
+| Recall from PSTAT 160, the rows are the present and the columns are the future. From $\times$ to
+  
+### The Limiting Distribution
+
+* A regular, irreducible Markov chain has a **limiting probability distribution**
+
+* Describes the long-run fraction of time the Markov chain spends in each state (in the long-run)
+  * Does not depend on where the chain starts
+
+* Let $\pi = (\pi_,\ldots,\pi_{M})$ be a row vector of probabilities associated with each state, s.t $\sum_{i=1}^M \pi_i = 1$
+  * The limiting distribution converges to $\pi$, which is said to be **stationary** because $\pi \mathbf{Q}^\top = \pi$
+  * If you sample from the limiting distribution and then transition, the result is still distributed according to the limiting distribution.
+  * e.g. $\pi = (1/4, 1/4, 1/2)$
+  * The long term proportion of being in state $j$
+  * We want this to be the posterior, that is the thing we want to limit to.
+    * If it the simulations go long enough it will look like the stationary distribution
+
+### Markov Chain Example
+
+* Sociologists often study social mobility using a Markov Chain
+
+* In this example, the state space is {low income, middle income, and high income} of families
+
+* Let $\mathbf{Q}$ the parent be the transition matrix from parent's income to childdren's income. The Row are parents the columns are the child
+
+$$
+\mathbf{Q} = 
+\begin{array}{c|c|c|c}
+& \text{lower} & \text{middle} & \text{upper} \\ \hline 
+\text{lower}& 0.40 & 0.50 & 0.10 \\
+\text{middle} & 0.05 & 0.70 & 0.25\\
+\text{upper} & 0.05 & 0.50 & 0.45
+\end{array}
+$$
+  
+| We can find the stationary probability by using eigen vectors (taking $\infty$ steps:)
+  
+$$
+\mathbf{Q}^\infty = \mathbf{1} \pi =
+\begin{bmatrix}
+\pi_1 & \pi_2 & \pi_3 
+\\
+\pi_1 & \pi_2 & \pi_3 
+\\
+\pi_1 & \pi_2 & \pi_3
+\end{bmatrix}
+$$
+  
+```{r, eval=FALSE}
+Q <- matrix(c( 0.4, 0.05, 0.05,
+               0.5, 0.7, 0.5,
+               0.1, 0.25, 0.45),
+            ncol=3)
+
+p <- eigen(t(Q))$vectors[,1]
+stationary_probs <- p/sum(p)
+stationary_probs
+```
+
+| Or we can take install a package to do matrix mult for us:
+
+```{r, eval=FALSE}
+stationary_probs %*% Q
+```
+
+
+# Lecture 17 Markov Chain Monte Carlo Pt. 2
+
+* Create a Markov Chain with the desired limiting distribution
+  * Want the limiting distribution to be the posterior 
+
+* We will mostly work with infinite state space
+  
+* Instead of a transition matrix we have a transition kernel which is a conditional probability, $p(\theta^{(t + 1)} | \theta^{(t)})$
+
+* Want $p(\theta^{(t + 1)} | \theta^{(t)})$ to have limiting distribution $p(\theta | y)$
+  * If we run the Random Walk for long enough, $\theta^{(t)}$ will be dist approx according to $p(\theta|y)$
+  
+* The Metropolis algorithm tells us how to construct such a transition kernel
+
+## Generalizing the Rejection Sampler
+
+* Make a small tweak to the rejection sampler
+  * If it falls under my posterior dist, keep it, if not throw it away and try again
+  
+* Sample from a proposal, $q(\theta)$, doesn't have to envelope $p(\theta | y)$!
+
+* We need the same support: if $p(\theta | y) > 0$ the n we need $q(\theta) > 0$
+  * If we sample from a greater support  (e.g., a truncated Poisson which can go from 0 to $\infty$ but we truncated to a finite limit to  make it make sense)
+  * If the target needs to be positive then the proposal must also be positive
+  
+* Unlike the rejection sampler, we never "throw out" samples
+
+* Instead, at each iteration we have a choice
+  * Accept the new proposed sample
+  * Or **repeat** the previous sample again
+    * We are not drawing again to replace the rejected, we are keeping the previous sample for our current and then try a new sample for the next one. 
+    * Instead of throwing out the sample and draw a new sample, we just keep the previous sample and then move on
+  
+1. Initialize $\theta_0$ to be the starting point for your Markov Chain
+
+2. Choose a *proposal distribution*, $J(\theta^*)$
+  * Propose a candidate value for the next sample
+  * Best performance if density is very similar to target
+    * In other words, if our proposal is similar to our target it is better.
+
+3. Generate the candidate $\theta^*$ from the proposal distribution, $J$
+
+4. Compute $r = \min \left( 1 , \frac{p(\theta^* | y)}{p(\theta_t | y)} \right)$
+  * This $r$ is our acceptance probability, so we accept 100% of the time when the sample is better
+  
+5. Set $\theta_{t+1} \leftarrow \theta^*$ with prob $r$
+  * We we will accept the new sample with probability $r$
+  * Generate a uniform random number $u \sim Unif(0,1)$
+  * If $u < r$ we accept $\theta^*$ as our next sample
+  * Else $\theta_{t+1} \leftarrow \theta_t$ (we do not update the sample this time)
+  * Very similar to rejection sampling
+  
+### Intuition
+
+* If $p(\theta^* | y) > p(\theta_t | y)$ accept with prob 1
+  * The proposed sample has higher posterior density than the previous sample
+  * Always accept if we increase the posterior prob density
+  
+* If $p(\theta^* | y) < p(\theta_t | y)$ accept with prob $r < 1$
+  * Accept with prob less than $1$ if prob density would decrease
+  * Relative frequency of $\theta^*$ vs $\theta_t$ in our samples should be $\frac{p(\theta^* | y)}{p(\theta_t | y)}$
+  
+## Independence Sampler
+
+
+* The previous algorithm is known as an "Independence Sampler"
+  * The samples ARE NOT INDEPENDENT
+  
+* Let $p(\theta | y)$ be a Beta($5,10$) posterior distribution
+
+* Propose from a distribution $J(\theta^*) \sim N(0.5,1)$
+
+* Our Beta has support from $0,1$
+
+![IndSampler.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/IndSampler.png)
+
+$$
+\frac{p(\theta^* | y)}{\theta_0 | y}
+$$
+
+
+
+![SampleOverTime.png](C:/Classes/25-26/Winter26/PSTAt 115/imgs/SampleOverTime.png)
+
+
+| We want our Markov chain to explore the entire thing/space
+| - so the flat parts show that we're staying in a state or being stuck
+
+![IndSamplerLogPost.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/IndSamplerLogPost.png)
+
+
+| The values below show that we are staying only 10 or so iterations, not very long
+| The top right are spending more time, they are there more often , so they are more probable.
+|
+| **Comparing the true distribution**
+
+![SmoothingCurve.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmoothingCurve.png)
+
+
+## The Metropolis Algorithm
+
+* The Metro Alg generalizes the ind sampler
+
+* Allow the proposal dist to depend on the most recent sample
+  * Ind: $J*\theta^* | \theta_t)$, e.g. $\theta^* \sim N(0.5, 1)$
+    * Our proposal dist is always coming from normal: $N(0.5,1)$ and does not depend on $\theta_t$
+  * Metropolis: $J(\theta^* | \theta_t)$, e.g. $\theta^* \sim N(\theta_t, 1)$
+    * We are allowing the algorithm depend on $\theta_t$ and moves the proposal desity based on time
+    
+* Independence sampler: “Independence” refers to the proposal being fixed (not independent samples!!!)
+
+*  Metropolis sampler: a “moving” proposal distribution Proposal density changes in time
+
+1. Initialize $\theta_0$ to be the starting point for your Markov Chain
+
+2. Choose a proposal distribution, $J(\theta^* | \theta_t)$
+  * Propose a candidate value for the next sample
+  * Must have symmetry: $J(\theta^*  | \theta_t) = J(\theta_t | \theta^*)$
+    * The prob of the density of $\theta^* | \theta_t$ must equal the density of $\theta_t | \theta^*$ so this limits us by what we can choose
+
+3. Generate the candidate $\theta^*$ from the proposal, $J$
+
+4. Compute $r = \min \left( 1, \frac{p(\theta^* | y)}{p(\theta_t | y)} \right)$
+
+5. Set $\theta_{t+1} \leftarrow \theta^*$ with prob $r$
+  * Generate a random uniform value $u \sim Unif(0,1)$
+  
+  
+* Let $P(\theta | y)$ be a $Beta(5,10)$ posterior dist
+
+* 1-d sampling: Let's try sampling from the Beta using the Metroplis Algorithm
+
+|
+|
+
+
+* Initialize $\theta_0$ to $0.9$
+  * Note: The prob of drawing a value larger than $0.9$ from a $Beta(5,10)$ is smaller than $1e - 8$
+  * Our initial value is far from the high posterior desity
+  * In the long run, this won’t matter
+  * Define the transition kernel: $J(\theta_{t+1} | \theta_t)$ as $\theta^* \sim N(\theta_t, \tau^2)$
+    * How does choice of $\tau^2$ effect performance of MC sampler?
+    * $\tau^2$ will effect how well it works, how much variance is there? How sure our guess are we?
+
+### Demo
+
+```{r, eval=FALSE}
+# 3. The Metro-Hastings step
+metropolis_hastings_step <- function(current_x, target, proposal, proposal_sd){
+  samples <- numeric(n_iterations)
+  current_x <- initial_x
+  
+  # running for n iterations
+  
+  for (i in 1: n_iterations){
+    # print(i) # this was to check it was performing correctly
+    current_x <- metropolis_hastings_step(current_x, target, proposal, proposal_sd)
+    samples[i] <- current_x
+  }
+}
+
+# 5. Run the Algorithm
+n_iterations
+}
+```
+
+## Autocorrelation of the Markov Chain
+
+![AutoCorrelMC.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/AutoCorrelMC.png)
+
+| Small $\tau^2$ means that the next proposal should be close to the current
+| - We don't want things to be correlated if we can help it
+|
+| There seems to be correlation as time goes on
+|
+
+### Small $\tau^2$
+
+![SmallJumps.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmallJumps.png)
+
+| It takes a lot of steps to explore the entire area
+| It is very erratic when plotted
+|
+| 
+
+
+
+![SmallTau2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmallTau2.png)
+
+
+| We want the plot to fall off quickly since it shows that the posterior mean is near smaller values of $\tau$ and the chain rarely samples extremely large $\tau$.
+|   - Quick fall-over $\to$ posterior is concentrated $\to$ stable inference.
+| - the sample size of 1000 is equivalent to 99.47 independent samples
+| - the rejection rate is 0.20
+| 
+| We want to keep the samples that look close to our target distribution
+|
+| Too small leads to autocorrelation. 
+| - leads to small rejection rate.
+| - leads to small effective sample size.
+|
+| In the MCMC and traceplot:
+| - (MCMC) Chain moves slowly
+| - (traceplot) looks jumpy
+
+### Large $\tau^2$
+
+\newpage
+
+![LargeTau.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/LargeTau.png)
+
+| If variance is large we will be sampling all over the place
+| 
+| Big steps, we are taking too big of a step
+|
+| We are sampling farther away
+|
+| It is still exlporing the entirety of all the states, but it is getting stuck since it is taking large steps and can't get to other states in reasonable steps
+
+\newpage
+
+![Largetau2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/Largetau2.png)
+
+| The effective sample size is so big because there is so much correlation.
+| The rejection rate is large since we keep overstepping
+| - Since we are "rejecting" so much we are keeping the same previous sample so much which causes high correlation
+
+\newpage
+
+
+### Medium $\tau^2$
+
+![MedTau.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MedTau.png)
+
+| The algorithm gets less stuck but we see it still gets all over the parameters
+
+![MedTau2.png](C:/Classes/25-26/Winter26/PSTAt 115/imgs/MedTau2.png)
+
+| We have a larger effective sample size
+| A moderate rejection rate
+|
+| We can still tune the variance to be better
+
+\newpage
+
+### Small, Moderate, and Large Proposal Variance
+
+| BE FAMILIAR WITH TRACE PLOTS:
+
+![SmallMedLargeVar.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmallMedLargeVar.png)
+
+| In the middle left graph it means that it'll take a lot of samples (to the right side of the graph) to start accepting samples for our target distribution
+|
+| 
+
+- Very small: Narrow peak $\to$ chain moves slowly, may look jumpy, high autocorrelation
+
+- Moderate:	Posterior concentrated, good mixing, trace plots smooth
+
+- Very large:	Posterior spread out $\to$ chain explores widely, can mix slowly if extreme values, traceplots are wide and blocky
+
+## MCMC Diagnositcs
+
+* Diagnose the chain performance by examining:
+  * Rejection Rate 
+    * Not too high, not too low
+  * Autocorrelation
+    * Want low $\to$ closer to independence
+    * High correlation slows down convergence
+      * Leads to high rejection rate and small effective sample
+  * Effective sample size
+    * How many independent samples is your MCMC equivalent to.
+  * Want as high as possible
+  * low MC error
+
+* **Rejection rate**: if rejection rate is high, the proposal density is proposing “too far away” from the current sample
+
+*  Means we are often keeping the previous sample
+
+*  Sample is “sticky”. Traceplots look like cityscapes.
+
+* If too high: 
+  * Big $\tau$, Markov Chain gets stuck in states, big steps, retains the same state a lot.
+    * Also has small effective sample size, high correlation.
+* If too low:
+  * Small $\tau$, Markov Chain moves slowly, small steps, accepts a lot of new samples.
+    * Also has small effective sample size, high correlation.
+
+
+* **Effective sample size**: correlated chain of samples is equivalent to this number of independent samples.
+  * High rejection rate implies a lot of duplicate samples so effective size is smaller than number of iterations
+  * High aotocorrelation means neighboring samples are very similar (even if not exactly the same)
+  * In STAN,
+  * $\hat{N}_{eff} = \frac{N}{1 + \sum_{t=1}^\infty \rho_t}$, where $\rho_t$ is the autocorrelation at lag $t \ge 0$.
+  
+* Autocorrelation: if samples are highly correlated, the proposal density is proposing “too close” to the current sample
+  * Highly correlated implies Markov chain is mixing slowly
+
+* **Autocorrelation**: if samples are highly correlated, the proposal density is proposing "too close" to the current sample
+  * Highly correlated implies Markov chain is mixing slowly
+  * The mixing time of a Markov chain is the time until the Markov chain is“close” to its limiting distribution.
+  * If the autocorrelation is too high it'll take a long time to mix
+
+## Metropolis Hastings
+
+1. The Metropolis-Hasting algorithm allows us to use non-symmetric proposals
+
+2. The Hastings correction is needed when $J(\theta^* | \theta_t) \ne J(\theta_t | \theta^*)$
+
+$$
+r = \min( 1, \frac{p(\theta^* | y) j(\theta_t | \theta^*)}{p(\theta_t | y) j(\theta^* | \theta_t)})
+$$
+
+3. If it is symmetric then it becomes 1
+
+## Multiple Chains in Stan
+
+* How do we know when a sampler has converged to the limiting distribution?
+  *  Hard to know for sure.
+
+* Idea: run multiple chains at very different initial locations
+  * If the chains are very far apart we haven’t converged
+    * If they are far apart we should probably want to run our model for a longer time (higher iteration, + 1000 times maybe)
+  * If the chains end up in the same place, we have confidence that it has reached
+convergence
+
+### Plotting Stan Draws
+
+![PlottingSanSamples.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/PlottingSanSamples.png)
+
+
+### MCMC Diagnositcs: Traceplots
+
+![MCMCDiagnosticsTracePlots.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MCMCDiagnosticsTracePlots.png)
+
+| There's some decen variability
+
+![MCMCDiagTrace2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MCMCDiagTrace2.png)
+
+| We see that Chain 1 and Chain 2 are close to each other
+
+![MCMCDiagnosis.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MCMCDiagnosis.png)
+
+
+## R-Hat
+
+![R-Hat.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/R-Hat.png)
+
+| For C we see that it is not very well mixed, and they are not in the same place
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+  
+  
+  
+  
+  
+
+
+
+

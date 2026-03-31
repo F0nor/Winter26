@@ -1,0 +1,1230 @@
+---
+title: "PSTAT 134 Textbook notes"
+author: "Felix Ngo"
+date: "2026-01-26"
+output:
+  pdf_document: default
+  html_document: default
+header-includes:
+  - \usepackage{amsmath}
+  - \usepackage{booktabs}
+  - \usepackage{hyperref}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+\newcommand{\invisibleeqref}[2]{
+  \phantomsection
+  \hyperref[#1]{(#2)}
+}
+
+# Chapter 1
+
+## Vectors
+
+### Subspaces
+
+| **Definition: Subspace**
+| a nonempty subset $\emptyset \ne V \subseteq \mathbb{R}^n$ that satisfies
+| (a) for every $\mathbf{v}, \mathbf{w} \in V$, the sum $\mathbf{v} + \mathbf{w} \in V$
+| (b) for every $\mathbf{v} \in V$ and every $c \in \mathbb{R}$, the scalar product $c \mathbf{v} \in V$.
+| 
+| - the subspace must contain the zero vector $\mathbf{0} \in V$
+| 
+| It is convenient to combine the two closure conditions to check:
+| Thus to prove $V$ is a subspace it suffices to check that $c\mathbf{v} + d\mathbf{w} \in V, \ \forall \mathbf{v},\mathbf{w} \in V$ and $c,d \in V$
+
+## Span and Linear Independence
+
+| The definition of the span of a collection of vectors generalizes, in a natural fashion, the geometric notion of two vectors spanning a plane in $\mathbb{R}^3$
+
+$$
+\mathbf{x} = c_1\mathbf{v}_1 + \ldots + c_k\mathbf{v}_k = \sum_{i=1}^kc_i\mathbf{v}_i
+$$
+
+| With the coefficients $c_1,\ldots, c_k \in \mathbb{R}$ are any scalars, this set of vectors are linearly dependent.
+| 
+| **Definition 1.5: The span**
+| The span of a finite collection of vectors in $\mathbb{R}$ is the subset $V = \text{span} \{\mathbf{v}_1, \ldots, \mathbf{v}_k \} \subset \mathbb{R}^n$ consisting of all possible linear combinations of scalars.
+| 
+| **The span always forms a subspace**
+| 
+| *warning*: It is entirely possible for different sets of vectors to span the same subspace.
+| 
+| Often all of the vectors used to form a span are essential; we cannot use fewer than two vectors to span a plane in $\mathbb{R}^3$ since the span of a single vector is at most a line.
+| 
+| Sometimes spanning vectors may be redundant: for example if the two vectors are parallel then their span is a line but only one of the vectors is really needed to prescribe the line.
+| 
+| The elimination of such redundant spanning vectors is encapsulated in this definition:
+| 
+| **Definition 1.9: Linear independence**
+| The vectors $\mathbf{v}_1, \ldots , \mathbf{v}_k \in \mathbb{R}^n$ are called linearly dependent if there exists scalar coefficients in $\mathbb{R}$ that are not all zero such that:
+
+$$
+c_1 \mathbf{v}_1 + \ldots c_k \mathbf{v}_k = \mathbf{0}
+$$
+
+| Vectors that are not linearly dependent are called linearly independent
+| 
+| The restriction that not all coefficients are 0 is essential. If they were, then the linear combination is automatically zero.
+| 
+| Thus to check independence one needs to show that the *only* linear combination that produces the zero vector is this trivial one: $c_1 = \ldots = c_k = 0$ and is the one and only solution to the vector equation. (We must solve the linear system of vectors s.t in order to get the zero vector, all coefficients must = 0. Otherwise it is linearly dep)
+| 
+| The vectors that are linearly independent, then any subset of them is also linearly independent e.g., $\mathbf{v}_1 , \ldots , \mathbf{v}_k$ is linearly ind then $\mathbf{v}_1, \ldots , \mathbf{v}_j$ for $j < k$.
+| 
+| This is not valid for linear dependence: $\mathbf{v}_1, \mathbf{v}_2$ might be linearly dependent, but if $\mathbf{v}_1 \ne 0$, on its own it forms a linearly independent set.
+| 
+| In general, any collection $\mathbf{v}_1, \ldots, \mathbf{v}_k$ that includes the zero vector, say $\mathbf{v}_1 = \mathbf{0}$ is automatically linear dependent since $1 \cdot \mathbf{0} + 0 \mathbf{v}_2 + \ldots + 0 \mathbf{v}_k = \mathbf{0}$ is a nontrivial linear combination that adds up to $\mathbf{0}$
+| 
+| Two vectors $\mathbf{v}, \mathbf{w} \in V$ are linearly dep iff they are parallel: one is a scalar multiple of the other.
+| 
+| **Lmema 1.11**
+| Let $\mathbf{v}_1, \ldots, \mathbf{v}_k$ be linearly ind. If $\mathbf{v}_{k+1} \not \in \text{span} \{\mathbf{v}_1, \ldots , \mathbf{v}_k\}$, then $\mathbf{v}_1, \ldots , \mathbf{v}_{k+1}$ are also linearly ind.
+
+## Basis and Dimension
+
+| In order to span a subspace we must employ a sufficient number of distinct vectors. The optimal spanning sets are those that are also linearly ind. By combining the prop of span and linear ind we arrive at the concept of a basis:
+| 
+| **Definition 1.12 Basis**
+| A basis of a subspace $V \subseteq \mathbb{R}^n$ is a finite set of vectors $\mathbf{v}_1, \ldots , \mathbf{v}_k \in V$ that
+| (a) spans $V$
+| (b) is linearly independent
+| 
+| **Ex 1.13**:
+| The standard basis of $\mathbb{R}^n$ consists of $n$ vectors.
+| Since we can write any vector
+
+$$
+\mathbf{x} = (x_1, x_2, \ldots, x_n)^T = x_1e_1 + x_2e_2 + \ldots + x_ne_n
+$$
+
+| as a linear combination whose coefficients are its entries. The only linear comb that yields zero vector is the trivial one.
+| 
+| This is but one of many possible bases for $\mathbb{R}^n$
+
+\newpage
+
+# Chapter 2 Inner prod, orth, norm
+
+## Inequalities
+
+### Cauchy-Schwarz Inequality
+
+$$
+\mathbf{v \cdot w} = \| \mathbf{v} \| \ \| \mathbf{w} \| \cos \theta
+$$
+
+| $\theta$ measures the angle between the two vectors. The dot product of the two vectorsi s bounded by the product fo their lengths
+
+### Triangle Inequality
+
+$$
+\| \mathbf{v} + \mathbf{w} \| \le \| \mathbf{v} \| + \|\mathbf{w} \| \text{ for all  } \mathbf{v} , \mathbf{w} \in \mathbb{R}^n
+$$
+
+| equality holds iff the vectors are parallel and point in the same direction.
+
+## Orthogonal Vectors and Orthogonal Bases
+
+| **Def Orthogonal:** if two vectors' inner products vanishes to 0.
+| 
+| **Def Orthonormal:** when a basis is both orthogonal and each vector is of length one.
+| 
+| Since a basis cannot contain the zero vector then the easy way to convert an orthogonal basis to an orthonormal basis is to replace each basis vector by the unit vector pointing in the same direction. The normalized vectors of an orthogonal basis is an orthonormal basis.
+| - every orthogonal collection of nonzero vectors is automatically linearly independent.
+| - Orthonormal bases are easy to compute with.
+| 
+| **Theorem 2.19:** Let $\mathbf{u}_1, \ldots, \mathbf{u}_k$ be an orthonormal basis for a k-dim subspace $V \subseteq \mathbb{R}^n$. Then one can write any vector $\mathbf{v} \in V$ as a linear combination.
+| 
+
+$$
+\mathbf{v} = c_1 \mathbf{u}_1 + \ldots + c_k \mathbf{u}_k,
+\tag{2.33}
+$$
+
+| in which its coordinates
+
+$$
+c_i = \langle \mathbf{u}_i, \mathbf{v} \rangle, \quad \qquad i = 1, \ldots, k, 
+\tag{2.34}
+$$
+
+are explicitly given as inner products. Moreover, its norm is given by the Pythagorean formula
+
+$$
+\| \mathbf{v} \| = \sqrt{c_1^2 + \ldots + c_k^2} = \sqrt{\sum_{i=1}^k \langle \mathbf{u}_i, \mathbf{v} \rangle^2}
+\tag{2.35}
+$$
+
+### Gram-Schmidt Process
+
+| how to explicitly construct orthonormal bases of subspaces with respect to a prescribed inner product.
+| 
+| Important: The vector projection of $\mathbf{v}$ on a nonzero vector $\mathbf{u}$ is
+
+$$
+\text{proj}_{\mathbf{u}}(\mathbf{v})= \frac{\langle \mathbf{v}, \mathbf{u} \rangle}{\langle \mathbf{u, u} \rangle} \mathbf{u}
+$$
+
+| 
+| The process:
+| We are trying to compute the orthogonal vectors $\mathbf{u}_1, \ldots, \mathbf{u}_k$ from the nonzero linearly independent vectors $\mathbf{v}_1, \ldots , \mathbf{v}_k$
+
+$$
+\begin{aligned}
+\mathbf{u}_1 &= \mathbf{v}_1, \ && e_1 = \frac{\mathbf{u}_1}{\| \mathbf{u}_1 \| }
+\\
+\mathbf{u}_2 &= \mathbf{v}_2 - \text{proj}_{\mathbf{u}_1} (\mathbf{v}_2), \ && e_2 = \frac{\mathbf{u}_2}{\| \mathbf{u}_2 \| }
+\\
+\mathbf{u}_3 &= \mathbf{v}_3 - \text{proj}_{\mathbf{u}_1} (\mathbf{v}_3) - \text{proj}_{\mathbf{u}_2} (\mathbf{v}_3), \ && e_3 = \frac{\mathbf{u}_3}{\| \mathbf{u}_3 \| }
+\\
+\mathbf{u}_4 &= \mathbf{v}_4 - \text{proj}_{\mathbf{u}_1} (\mathbf{v}_4) - \text{proj}_{\mathbf{u}_2} (\mathbf{v}_4) - \text{proj}_{\mathbf{u}_3} (\mathbf{v}_4), \ && e_4 = \frac{\mathbf{u}_4}{\| \mathbf{u}_4 \| }
+\\
+\vdots
+\\
+\mathbf{u}_k &= \mathbf{v}_k - \sum_{j=1}^{k-1} \text{proj}_{\mathbf{u}_j}(\mathbf{v}_k), \ && e_k = \frac{\mathbf{u}_k}{\| \mathbf{u}_k \| }
+\end{aligned}
+$$
+
+| $e_k$ is the orthonormal set, we divide the orthogonal vector set by their size, and now we have transformed the nonzero linearly ind vectors into an orthonormal set.
+| 
+
+## Orthogonal Subspaces and Complements
+
+| Extending orthogonality to subspaces
+| 
+| **Definition Orthogonal Complement of a vector:**
+| Orthogonal Complement of a vector $\mathbf{v} \in \mathbb{R}^n$ is the subspace
+
+$$
+\mathbf{v}^\perp = \{\mathbf{q} \in \mathbb{R}^n | \langle \mathbf{v} , \mathbf{q} \rangle = 0\}
+$$
+
+| Prove that $\mathbf{v}^\perp$ is a subspace:
+| Given $\mathbf{x,y} \in \mathbf{v}^\perp$ and $c,d \in \mathbb{R}$ then
+
+$$
+\langle \mathbf{v} , (c\mathbf{x} + d \mathbf{y}) \rangle = c \langle \mathbf{v} , \mathbf{x} \rangle + d \langle \mathbf{v} , \mathbf{y} \rangle = 0
+$$
+
+| Hence $c\mathbf{x} + d\mathbf{y} \in \mathbf{v}^\perp$ which proves $\mathbf{v}^\perp \subset \mathbb{R}^n$ is a subspace.
+| 
+| 
+| **Definition The Orthogonal Complement of a subspace:**
+| of a subspace $V \subset \mathbb{R}^n$ is defined as the set of all vectors that are orthogonal to $V$:
+
+$$
+V^\perp = \{\mathbf{x} \in \mathbb{R}^n | \langle \mathbf{v,x} \rangle = 0 \text{    for all } \mathbf{v} \in V \}
+$$
+
+| So the only vector that $V$ and $V^\perp$ shares is the zero vector.
+| 
+
+\phantomsection
+
+\label{eq:Thm2.32}
+
+| **Theorem 2.32 orthogonal complement dim:**
+|     The orthogonal complement of $V$ is $V^\perp$ and $V = (V^\perp)^\perp$
+|     Also, dim $V$ + dim $V^\perp = n$
+| 
+|     Every vector $\mathbf{b} \in \mathbb{R}^n$ can be uniquely decomposed into
+
+$$
+\mathbf{b}= \mathbf{p} + \mathbf{q}
+$$
+
+|     Where $\mathbf{p} \in V$ is the orthogonal projection of $\mathbf{b}$ onto $V$ and $\mathbf{q} \in V^\perp$ is the orthogonal projection of $\mathbf{b}$ onto $V^\perp$. Moreover,
+| 
+
+$$
+\| \mathbf{b} \|^2 = \| \mathbf{p} \|^2 + \|\mathbf{q}\|^2
+$$
+
+## Norms
+
+| **Definition General Norm:**
+| 
+| Properties that do not directly rely on the inner product structure
+| 
+| (i) Positivity: $\| \mathbf{v} \| \ge 0$
+| 
+| (ii) Homogeneity: $\| c \mathbf{v} \| = |c| \ \| \mathbf{v} \|$
+| 
+| (iii) Triangle Inequality: $\| \mathbf{v} + \mathbf{w} \| \le \| \mathbf{v} \| + \| \mathbf{w} \|$
+| 
+| The max of a norm is equivalent to saying $\infty$ norm, and is the maximum entry of the vector.
+
+### Spheres and Balls
+
+| Unit sphere for a given norm is defined as the set of all unit vectors
+
+$$
+S_1 = \{\| \mathbf{u} \| = 1\} \subset \mathbb{R}^n
+$$
+
+| While the unit ball
+
+$$
+B_1 = \{ \| \mathbf{v} \| \le 1\} \subset \mathbb{R}^n
+$$
+
+| consists of all vectors of norm less than or equal to 1, and has the unit sphere as its boundary. Note that $\mathbf{0} \ in B_1$ but $\mathbf{0} \not \in S_1$
+| 
+| In general:
+
+$$
+S_1 = \{\| \mathbf{u} \| = r\} \subset \mathbb{R}^n \ \ \ \ \ 
+B_1 = \{ \| \mathbf{v} \| \le r\} \subset \mathbb{R}^n
+$$
+
+### Equivalence of Norms
+
+| “Equivalence” does not mean that they assume the same values, but rather that they are, in a certain sense, always relatively close to one another, and so, for many analytical purposes, may be used interchangeably.
+| 
+| **Theorem 2.36** Let $\| \cdot \|_a$ and $\| \cdot \|_b$ be any two norms on $\mathbb{R}^n$. Then there exist positive constants $0 < r^* \le R^*$ such that
+
+$$
+r^* \| \mathbf{v}\|_b \le R^* \| \mathbf{v} \|_a \text{  for every  } \mathbf{v} \in\mathbb{R}^n
+$$
+
+| One consequence of theorem 2.36 is that all norms on $\mathbb{R}^n$ induce the same topology - convergence of sequences notions of open and closed sets, and so on.
+| 
+| Typically, optimization that involves norms coming from inner products can be solved by linear algebra, whereas optimization involving other types of norms requires calculus and other analytical methods.
+
+### Metrics and Distance
+
+| **Definition 2.38 Metric Space:**
+| A set $S$ is called a *metric space* if there is a real-valued *distance function* dist : $S \times S \to \mathbb{R}^+$, satisfying the following axioms for all $x,y,z \in S$:
+| 
+| (a) Symmetry: dist$(x,y) =$ dist$(y,x)$
+| (b) Positivity: dist$(x,y) \ge 0$ and dist$(x,y)=0$ iff $x=y$
+| (c) Triangle Inequality: dist$(x,z) \le$ dist$(x,y)$ + dist$(y,z)$
+| 
+| The fundamental example is Euclidean space: Every norm on $\mathbb{R}^n$ defines a distance between vectors namely
+
+$$
+\text{dist}(\mathbf{v}, \mathbf{w}) = \| \mathbf{v} - \mathbf{w} \|, \quad \mathbf{v}, \mathbf{w} \in \mathbb{R}^n
+\tag{2.75}
+$$
+
+\newpage
+
+# Chapter 3
+
+## 3.1 Matrices and Matrix Arithmetic
+
+| We defined matrix multiplication as:
+
+$$
+\mathbf{v}^\top\mathbf{w} = (v_1, v_2, \ldots, v_n) 
+\begin{pmatrix}
+w_1
+\\
+w_2
+\\
+\ldots
+\\
+w_n
+\end{pmatrix}
+= v_1w_1 + v_2w_2 + \ldots + v_nw_n +\sum_{i=1}^n v_i w_i
+\tag{3.3}
+$$
+
+| Note that the matrix prod of a row and col vector is the same as the dot prod between the corresponding col vectors:
+
+$$
+\mathbf{v} \cdot \mathbf{w} = \mathbf{v}^\top \mathbf{w} = \mathbf{w}^\top \mathbf{v} = \mathbf{w} \cdot \mathbf{v}
+\tag{3.4}
+$$ 
+
+\begin{equation}
+\phantom{\mathbf{v} \cdot \mathbf{w} = \mathbf{v}^\top \mathbf{w} = \mathbf{w}^\top \mathbf{v} = \mathbf{w} \cdot \mathbf{v}} \notag
+\label{eq:3.4}
+\end{equation}
+
+## Matrix operative Properties
+
+| For a matrix mult $A B$
+| The number of col in $A$ must be equal to the num of rows in $B$
+| 
+| Matrix mult is **Associative** so
+
+$$
+A(BC) = (AB)C 
+\tag{3.6}
+$$
+
+| Matrix Mult is also **Distributive**
+
+$$
+A(B + C) = AB + AC, \quad (A+B)C = AC + BC
+\tag{3.7}
+$$
+
+```{=latex}
+\begin{table}[h]
+\centering
+\caption{Basic Matrix Arithmetic}
+\begin{tabular}{lll} 
+\toprule
+Operation & Property & Equation \\ 
+\midrule
+\textbf{Matrix Addition:} & Commutativity & $A + B = B + A$ \\
+ & Associativity & $(A + B) + C = A + (B + C)$ \\
+ & Zero Matrix & $A + O = A = O + A$ \\
+ & Additive Inverse & $A + (-A) = O, \quad -A = (-1)A$ \\
+\textbf{Scalar Multiplication:} & Associativity & $c(dA) = (cd)A$ \\
+ & Distributivity & $c(A + B) = cA + cB$ \\
+ &  & $(c + d)A = cA + dA$ \\
+ & Unit Scalar & $1A = A$ \\
+ & Zero Scalar & $0A = O$ \\
+\textbf{Matrix Multiplication:} & Associativity & $(AB)C = A(BC)$ \\
+ & Distributivity & $A(B + C) = AB + AC$ \\
+ &  & $(A + B)C = AC + BC$ \\
+ & Compatibility & $c(AB) = (cA)B = A(cB)$ \\
+ & Identity Matrix & $AI = A = IA$ \\
+ & Zero Matrix & $AO = O, \quad OA = O$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+```
+
+## 3.2 Transposes and Symmetric Matrices
+
+| Transposing is compatible with matrix addition and scalar mult
+
+$$
+(A + B)^\top = A^\top + B^\top, \quad (cA)^\top = cA^\top \tag{3.14}
+$$
+
+| Transposing reverses matrix mult order
+
+$$
+(AB)^\top = B^\top A^\top \tag{3.15}
+$$
+
+| An important special case is the product of a row vector $\mathbf{v}^\top$ and a col vector $\mathbf{w}$ with the same number of entries. In this case,
+
+$$
+\mathbf{v}^\top \mathbf{w} = (\mathbf{v}^\top \mathbf{w})^\top = \mathbf{w}^\top \mathbf{v}, \quad \mathbf{v}, \mathbf{w} \in \mathbb{R}^n 
+\tag{3.17}
+$$
+
+| **Definition 3.1** A matrix $S$ is called *symmetric* if it equals its own transpose: $S = S^\top$
+| 
+| A symmetric matrix must be square. Thus $S$ is symmetric iff is square and its entries satisfy $s_{ji} = s_{ij}$ for all $i, j$
+| 
+| **Lemma 3.2** An $n \times n$ matrix $S$ is symmetric iff
+
+$$
+\mathbf{x} \cdot (S \mathbf{y}) = (S \mathbf{x}) \cdot \mathbf{y} \quad \forall \mathbf{x}, \mathbf{y} \in \mathbb{R}^n 
+\tag{3.18}
+$$
+
+\phantomsection
+
+\label{eq:3.18}
+
+## 3.3 Linear Systems and Vectors
+
+| **Theorem 3.4** Let $\mathbf{v}_1, \ldots, \mathbf{v}_n \in \mathbb{R}^m$ and let $A = (\mathbf{v}_1 \ldots \mathbf{v}_n)$ be the corresponding $m \times n$ matrix
+| 
+| (a) The vectors are linearly dep iff there is a nonzero solution $\mathbf{x} \ne \mathbf{0}$ to the homogeneous linear system $A\mathbf{x} = \mathbf{0}$
+| (b) The vectors are linearly ind iff the only solution to the homogeneous system $A\mathbf{x} = \mathbf{0}$ is the trivial one, $\mathbf{x} = \mathbf{0}$
+| (c) A vector $\mathbf{b}$ lies in the span of $\mathbf{v}_1, \ldots, \mathbf{v}_n$ iff the linear system $A\mathbf{x} = \mathbf{b}$ has a solution
+| 
+| The formula for any linear combination of the vectors in terms of matrix multiplication:
+
+$$
+A\mathbf{x} = x_1\mathbf{v}_1 + x_2\mathbf{v}_2 + \ldots + x_n\mathbf{v}_n, \qquad \text{where} \qquad \mathbf{x} = 
+\begin{pmatrix}
+x_1
+\\
+x_2
+\\
+\ldots
+\\
+x_n
+\end{pmatrix},
+\tag{3.21}
+$$
+
+\phantomsection
+
+\label{eq:MatrixMultForm}
+
+## 3.4 Image, Kernel, Rank, Nullity
+
+### The image
+
+| Let $A = (\mathbf{v}_1 \ldots \mathbf{v}_n)$ be an $m \times n$ matrix, whose columns $\mathbf{v}_1, \ldots, \mathbf{v}_n$ form a set of $n$ vectors in $\mathbb{R}^m$. The subspace spanned by its column vectors is known as the $\text{image}^2$ of $A$, and denoted
+
+$$
+\text{img}A = \text{ span } \{\mathbf{v}_1,\ldots,\mathbf{v}_n \} \subset \mathbb{R}^m
+\tag{3.25}
+$$
+
+| Alt names include *column* space and *range*.
+|         By definition, a vector $\mathbf{b} \in \mathbb{R}^m$ belongs to img $A$ if can be written as a linear combination,
+
+$$
+\mathbf{b} = x_1 \mathbf{v}_1 + \ldots + x_n \mathbf{v}_n
+$$
+
+| of the columns. Basically, each column has a set of vectors that span the number of rows in the matrix.
+| 
+| By our matrix mult formula 
+    \phantomsection
+    \hyperref[eq:MatrixMultForm]{(3.21)}, the right-hand side of this equation equals the product $A\mathbf{x}$ of the matrix $A$ with the col vector $\mathbf{x} = (x_1, \ldots, x_n)^\top$ and hence $\mathbf{b} = A\mathbf{x}$ for some $\mathbf{x} \in \mathbb{R}^n$. Thus,
+
+$$
+\text{img} A = \{A\mathbf{x} | \mathbf{x} \in \mathbb{R}^n \} \subset \mathbb{R}^m
+\tag{3.26}
+$$
+
+| We conclude that a vector $\mathbf{b}$ lies in the image of $A$ iff the linear system $A\mathbf{x} = \mathbf{b}$ has a solution
+| 
+| The dimension of the image subspace provides an important numerical quantity associated with any matrix
+| 
+| **Definition 3.6** The *rank* of a matrix $A$ is the dimension of its image:
+
+$$
+\text{rank} A = \text{dim img} A
+\tag{3.27}
+$$
+
+| Note that since img $A \subset \mathbb{R}^n$, we have $0 \le \text{ rank } A \le n$. The only matrix of rank $0$ is the zero matrix: rank $\mathrm{O} = \mathbf{0}$ with img $\mathrm{O} = \{ \mathbf{0} \}$.
+| 
+| **Proposition 3.7** An $m \times n$ matrix $A$ has rank $A = 1$ iff there are nonzero vectors $\mathbf{0} \ne \mathbf{v} \in \mathbb{R}^n$, such that $A = \mathbf{vw}^\top$. More generally, we have rank $A = r > 0$ iff there exist linearly independent vectors $\mathbf{v}_1 ,\ldots, \mathbf{v}_r \in \mathbb{R}^m$, $\mathbf{w}_1, \ldots, \mathbf{w}_r \in \mathbb{R}^n$ such that $A$ can be expressed as a sum of $r$ rank one matrices,
+
+$$
+A = \mathbf{v}_1\mathbf{w}_1^\top + \ldots + \mathbf{v}_r\mathbf{w}_r^\top = VW^\top
+\tag{3.28}
+$$
+
+| where the matrices $V = (\mathbf{v}_1, \ldots \mathbf{v}_r)^\top \in \mathcal{M}_{m \times r}, W = (\mathbf{w}_1 ,\ldots, \mathbf{w}_r)^\top \in \mathcal{M}_{n\times r}$ with the indicated columns both have rank $r$. Moreover, the vectors $\mathbf{v}_1, \ldots, \mathbf{v}_r$ form a basis for img $A =$ img $V$.
+| 
+| Basically saying that rank $r >0$ iff there are linearly independent vectors that can express $A$ as a sum of them,
+| 
+
+### The kernel
+
+| A second important subspace consists of all vectors in $\mathbb{R}^n$ that are annihilated, i.e., sent to zero, when multiplied by $A$. It is known as the kernel or, alternatively, *null space* of $A$ and denoted by
+
+$$
+\text{ker} A = \{ \mathbf{z} \in \mathbb{R}^n | A \mathbf{z} = \mathbf{0} \} \subset \mathbb{R}^n
+$$
+
+| The kernel is the set of solutions $\mathbf{z}$ to the homogeneous linear system $A\mathbf{z} = \mathbf{0}$.
+| 
+| The proof that ker $A$ is a subspace requires us to verify the usual closure conditions: Suppose that $\mathbf{z}, \mathbf{w} \in \text{ker } A$, so that $A\mathbf{z} = \mathbf{0} =A\mathbf{w}$. Then, by the compatibility of scalar and matrix mult, $A(c\mathbf{z} + d\mathbf{w}) = cA\mathbf{z} + dA\mathbf{w} = \mathbf{0}$ for any scalars $c,d$ which implies that $c\mathbf{z} + d\mathbf{w} \in \text{ker }A$.
+| 
+
+### Nullity
+
+| **Definition 3.8** The *nullity* of a matrix $A$ is the dimension of its kernel:
+
+$$
+\text{nullity} A = \text{dim ker}A 
+\tag{3.31}
+$$
+
+| The rank and nullity are directly related by the following important formula.
+| 
+
+\phantomsection
+
+\label{eq:Theorem3.9}
+
+**Theorem 3.9** Let $A$ be an $m \times n$ matrix. Then
+
+$$
+\text{rank } A + \text{nullity } A = n
+\tag{3.32}
+$$
+
+| The most important subcase is that of a square matrix. Then $A$ is said to be nonsingular if its rank is maximal, namely rank $A = n$
+| 
+| The result is an immediate consequence of (3.32) and the preceding constructions
+| 
+| **Theorem 3.12** Let $A$ be a $n \times n$ matrix. Then the following are equivalent:
+| (a) $A$ is non singular
+| (b) rank $A=n$
+| (c) nullity $A=0$
+| (d) img $A = \mathbb{R}^n$
+| (e) ker $A= \{\mathbf{0}\}$
+| 
+| IF $A,B$ are matrices, of respective sizes $m \times n$ and $n \times k$, so that the matrix product $AB$ is defined, then
+
+$$
+\text{img} (AB) \subseteq \text{img} A, \quad \text{ker}(AB) \supseteq \text{ker}B
+\tag{3.34}
+$$
+
+| We deduce from Proposition 1.21
+
+$$
+\text{rank}(AB) \le \text{rank }A, \quad \text{nullity}(AB) \ge \text{nullity } B
+\tag{3.35}
+$$
+
+| A fundamental result is that a matrix and its transpose have the same rank
+| 
+| The fact that the subspaces, that the rank$A$ spans in its columns and $A^\top$ spans the transposes of rows of $A$, which if $m\ne n$ are not even in the same Euclidean space, have the same dimension is far from obvious
+| 
+| **Theorem 3.13** Let $A$ be a matrix. Then
+
+$$
+\text{rank }A = \text{rank }A^\top
+\tag{3.36}
+$$
+
+| We obtain the more precise rank inequality
+
+$$
+0 \le \text{rank } A \le \min\{m,n\}
+\tag{3.37}
+$$
+
+| for an $m \times n$ matrix $A$.
+| 
+
+\phantomsection
+
+\label{eq:Corol3.15}
+
+| **Corollary 3.15** If $A$ is a nonsingular square matrix, so is $A^\top$
+| 
+| Indeed, if $A$ is nonsingular, then rank $A = n = \text{ rank A}^\top$ which implies $A^\top$ is also nonsingular
+
+## 3.5 Superposition Principles for Linear Systems
+
+| For homogeneous systems, superposition allows one to generate new solutions by combining known solutions. For inhomogeneous systems, one form of superposition rests on combining the solution to the corresponding homogeneous system with a particular solution.
+| 
+| Superposition is the reason why linear systems are so much easier to solve, since one only needs to find relatively few solutions in order to construct the general solution.
+| 
+| The system is said to be compatible if it has at least one solution. For example, the homogeneous system $A \mathbf{x} = \mathbf{0}$ is always compatible since $\mathbf{x} = \mathbf{0}$ is a solution.
+| 
+| Let us start with the fact that the kernel of $A$ forms a subspace, which can be re-expressed as a superposition principle for solutions to a homogeneous system of linear equations.
+| 
+| **Theorem 3.16** If $\mathbf{z}_1, \ldots, \mathbf{z}_k$ are individual solutions to the same homogeneous linear system $A\mathbf{z} = \mathbf{0}$, then so is every linear combination $c_1 \mathbf{z}_1 + \ldots + c_k \mathbf{z}_k$
+| 
+| In particular if $\mathbf{z}_1, \ldots, \mathbf{z}_{n-r}$ form a basis for ker $A$ which according to Theorem 
+    \phantomsection
+    \hyperref[eq:Theorem3.9]{(3.9)} has dimension $n-r$, then the general solution to the homogeneous linear system $A\mathbf{z} = \mathbf{0}$ is a linear combination or superposition of the individual basis solutions:
+
+$$
+\mathbf{z} = c_1 \mathbf{z}_1 + \ldots + c_{n-r} \mathbf{z}_{n-r} \quad \text{for arbitrary} \quad c_1, \ldots, c_{n-r} \in \mathbb{R} \tag{3.38}
+$$
+
+| **Theorem 3.17** Let $A$ be an $m \times n$ matrix. Then the linear system $A \mathbf{x} = \mathbf{b}$ for $\mathbf{b} \in \mathbb{R}^m$ is compatible, and so has a solution $\mathbf{x}^* \in \mathbb{R}^n$ iff $\mathbf{b} \in \text{ img } A$. Moreover, the general solution to the system is given by $\mathbf{x} = \mathbf{x}^* + \mathbf{z}$ where $\mathbf{z} \in \text{ker } A$ is an arbitrary element of the kernel of the coefficient matrix.
+| 
+| Recall that the image of $A$ is the set of vectors you can reach by multiplying $A$ by something. If $\mathbf{b} = A \mathbf{x}$ then $\mathbf{b}$ must be something that $A$ can produce so $\mathbf{b} \in$ img $A$. So if $\mathbf{b} \in \text{img } A$ then $\exists \mathbf{x}^*$ s.t $A \mathbf{x}^* = \mathbf{b}$
+| 
+| $\mathbf{z}$ is in the kernel of $A$ so: $A \mathbf{z} = \mathbf{0}$. Then,
+| $A(\mathbf{x}^* + \mathbf{z}) = A\mathbf{x}^* + A\mathbf{z} = \mathbf{b} + 0$. So adding any kernel vector preserves the equation, explains $\mathbf{x} = \mathbf{x}^* + \mathbf{z}$
+| 
+| Suppose $\mathbf{x}$ is any solution: $A\mathbf{x} = \mathbf{b}$
+| Then subtract the known solution: $A(\mathbf{x} - \mathbf{x}^*) =\mathbf{0}$ So, $\mathbf{x} - \mathbf{x}^* \in \text{ker } A$
+| Hence, $\mathbf{x} = \mathbf{x}^* + \mathbf{z}$ for some $\mathbf{z} \in \text{ker }A$
+| 
+| The solution $\mathbf{x}^*$ is often referred to as a particular solution
+| We can write the general solution in the form
+
+$$
+\mathbf{x} = \mathbf{x}^* + c_1\mathbf{z}_1 + \ldots + c_{n-r} \mathbf{z}_{n-r}, \tag{3.39}
+$$
+
+| Note that any of the vectors that appear on the right hand side could equally well serve as the particular solution. Thus the solution to a linear system, when it exists, depends on $n-r =$ nullity $A$ arbitrary constants.
+| The solution to the system is unique iff nullity $A = 0$, or, equivalently, rank $A = n$. We have therefore proved the following result characterizing the possible number of solutions to a linear system:
+| 
+| **Theorem 3.18** A system $A \mathbf{x} = \mathbf{b}$ has either
+| (a) exactly one solution, when $\mathbf{b} \in$ img $A$ and nullity $A = 0$, or
+| (b) infinitely many solutions, when $\mathbf{b} \in$ img $A$ and nullity $A > 0$, or
+| (c) no solutions when $\mathbf{b} \not \in$ img $A$
+| 
+| Thus, a linear system can never have a finite number --- other than $0$ or $1$ --- of solutions.As a consequence, any linear system that admits two or more solutions automatically has infinitely many!
+| 
+| The general superposition principle for inhomogeneous linear systems.
+| 
+| **Theorem 3.20** Suppose that $\mathbf{x}_1^*, \ldots, \mathbf{x}_k^*$ are particular solutions to each of the inhomogeneous linear systems
+
+$$
+A\mathbf{x} = \mathbf{b}_1, \quad A\mathbf{x} = \mathbf{b}_2, \quad \ldots \quad A\mathbf{x} = \mathbf{b}_k, \tag{3.40}
+$$
+
+| All having the same coefficient matrix, and where $\mathbf{b}_1, \ldots , \mathbf{b}_k \in$ img $A$. Then, for any choice of scalars $c_1, \ldots, c_k$, a particular solution to the combined system
+
+$$
+A \mathbf{x} = c_1 \mathbf{b}_1 + \ldots + c_k \mathbf{b}_k \tag{3.41}
+$$
+
+| is the corresponding superposition
+
+$$
+\mathbf{x}^* = c_1 \mathbf{x}_1^* + \ldots + c_k \mathbf{x}_k^* \tag{3.42}
+$$
+
+| of individual solutions. The general solution to (3.41) is
+
+$$
+\mathbf{x} = \mathbf{x}^* + \mathbf{z} = c_1 \mathbf{x}_1^* + \ldots + c_k \mathbf{x}_k^* + \mathbf{z}, \tag{3.43}
+$$
+
+| where $\mathbf{z} \in$ ker $A$ is the general solution to the homogeneous system $A \mathbf{z} = \mathbf{0}$
+
+## 3.6 Matrix Inverses
+
+| There are uniquely defined vectors $\mathbf{x}_1, \ldots, \mathbf{x}_n$ that satisfy the linear systems
+
+$$
+A \mathbf{x}_1 = \mathbf{e}_1 , \quad \ldots \quad A \mathbf{x}_n = \mathbf{e}_n \tag{3.46}
+$$
+
+| Writing $\mathbf{b} = b_1 \mathbf{e}_1 + \ldots + b_n \mathbf{e}_n$, according to the remakrs at the end of the preceding section, the solution to $A \mathbf{x} = \mathbf{b}$ is given by
+
+$$
+\mathbf{x} = b_1 \mathbf{x}_1 + \ldots + b_n \mathbf{x}_n \tag{3.47}
+$$
+
+| We assemble the solution vectors into an $n \times n$ matrix $X$ and the right han dsides form the identity matrix $I = (\mathbf{e}_1, \ldots, \mathbf{e}_n)$
+
+$$
+AX = I \tag{3.48}
+$$
+
+| The resulting matrix $X$ is known as the (right) inverse of the matrix $A$, and commonly denoted by $X = A^{-1}$. Thus using 
+    \phantomsection
+    \hyperref[eq:MatrixMultForm]{(3.21)}
+| 
+| **Theorem 3.22** If $A$ is square and nonsingular, then the linear system $A\mathbf{x} = \mathbf{b}$ has a unique solution given by $\mathbf{x} = A^{-1} \mathbf{b}$
+
+| For this reason, the term "invertible" is often used as a synonym for "nonsingular". The computation of the inverse matrix is usually too difficult and time-consuming once its size $n$ is even moderately large.
+| 
+| **Theorem 3.23** An $n \times n$ matrix has an inverse iff it is nonsingular or, equivalently, rank $A = n$ or, equivalently, nullity $A = 0$.
+| 
+| This means that there are no vectors that go to zero, and the rank is the max size of the matrix.
+| 
+| **Proposition 3.26** If $A$ and $B$ are nonsingular matrices of the same size, then their product, $AB$, is also nonsingular, and
+
+$$
+(AB)^{-1} = B^{-1}A^{-1} \tag{3.51}
+$$
+
+| Note that, as with transposes, the order of the vectors is reversed under inversion.
+| 
+| Similarly, according to 
+    \phantomsection
+    \hyperref[eq:Corol3.15]{(3.15)}, if $A$ is nonsingular, its transpose $A^\top$ is also nonsingular, and hence we can construct an $n\times n$ matrix $Y = (A^\top)^{-1}$ satisfying
+
+$$
+A^\top Y = I
+$$
+
+| Let us take the transpose of the latter equation:
+
+$$
+(A^\top Y)^\top = Y^\top A= I, \quad \text{hence} \quad Y^\top = Y^\top I = Y^\top A A^{-1} = I A^{-1} = A^{-1} \tag{3.52}
+$$
+
+| Thus, we have proved that transposing a matrix and then inverting yields the same result as first inverting and then transposing.
+| 
+| **Proposition 3.27** If $A$ is a nonsingular matrix, so is $A^\top$, and its inverse is denoted by
+
+$$
+A^{-\top} = (A^\top)^{-1} = (A^{-1})^\top \tag{3.53}
+$$
+
+| Replacing $Y^\top = A^{-1}$ in the first equation in (3.52) implies that
+
+$$
+A^{-1} A = I = AA^{-1} \tag{3.54}
+$$
+
+\|In other words, for square matrices, a right inverse is also a left inverse. \| \| \| **Proposition 3.28** If $A$ is nonsingular, then $A^{-1}$ is nonsingular and $(A^{-1})^{-1} = A$
+
+## 3.7 Linear and Affine Functions
+
+| The simplest among the functions of one ore more variables are the linear and affine functions.
+| 
+| Every linear function on Euclidean space can be characterized by multiplication by a matrix, and thereby reinterpret a matrix as the coordinate representation of a linear function. We then define an affine function by supplementing a linear functionby the addition of a fixed vector.
+
+### 3.7.1 Linear Functions
+
+| A function between Euclidean spaces is said to be linear if it respects the operations of vector addition and scalar multiplication
+| 
+| **Definition 3.29** A function $L : \mathbb{R}^n \to \mathbb{R}^m$ is called *linear* if it satisfies
+
+$$
+L[\mathbf{v} + \mathbf{w}] = L[\mathbf{v}] + L[\mathbf{w}], \quad L[c\mathbf{v}] = cL[\mathbf{v}] \tag{3.55}
+$$
+
+| for all $\mathbf{v}, \mathbf{w} \in \mathbb{R}^n$ and all scalars $c \in \mathbb{R}$
+| 
+| Note, setting $c=0$ always implies that a linear function always maps the zero vector $\mathbf{0} \in \mathbb{R}^n$ to the zero vector $\mathbf{0} \in \mathbb{R}^m$
+| 
+| **Theorem 3.33** Every linear function $L: \mathbb{R}^n \to \mathbb{R}^m$ is given by matrix multiplication: $L[\mathbf{v}] = A\mathbf{v}$, where $A$ is an $m \times n$ matrix.
+| 
+| **Proposition 3.34** If $L: \mathbb{R}^n \to \mathbb{R}^m$ and $M : \mathbb{R}^m \to \mathbb{R}^k$ are linear functions, then the composite function $M \circ L : \mathbb{R}^n \to \mathbb{R}^k$, defined by $(M \circ L) [\mathbf{v}] = M[L[\mathbf{v}]]$, is also linear.
+| 
+| **Proposition 3.35** If the function $L: \mathbb{R}^n \to \mathbb{R}^n$ is linear and invertible, then its inverse $L^{-1} : \mathbb{R}^n \to \mathbb{R}^n$ is also a linear function
+
+### 3.7.2 Affine Functions
+
+| Translation: whereby all the points in $\mathbb{R}^m$ are moved in the same direction by a common distance. The function $T : \mathbb{R}^m \to \mathbb{R}^m$ that accomplishes this is
+
+$$
+T[\mathbf{x}] = \mathbf{x} + \mathbf{b}, \quad \mathbf{x} \in \mathbb{R}^m, \tag{3.62}
+$$
+
+| 
+| **Definition 3.36** A function $F: \mathbb{R}^n \to \mathbb{R}^m$ of the form
+
+$$
+F[\mathbf{x} = A\mathbf{x} + \mathbf{b}], \tag{3.63}
+$$
+
+| where $A$ is an $m \times n$ matrix and $\mathbf{b} \in \mathbb{R}^m$, is called an affine function
+
+\newpage
+
+# Chapter 4 How Matrices Interact With Iner Products and Norms
+
+| - symmetric positive definite matrix
+| - Gram matrix construction
+
+## 4.1 Symmetric Positive Definte Matrices
+
+| We can write the inner product on $\mathbb{R}^n$:
+
+\phantomsection
+
+\label{eq:4.1}
+
+$$
+\langle \mathbf{v}, \mathbf{w} \rangle = \sum_{i,j=1}^n c_{ij} v_i w_j = \mathbf{v}^\top C \mathbf{w} \tag{4.1}
+$$
+
+| Here $C$ is the $n \times n$ matrix whose entries are the coefficients $c_{ij} = \langle \mathbf{e}_i , \mathbf{e}_j \rangle$ that prescribe the inner product.
+| 
+| **Definition 4.1** A symmetric $n \times n$ matrix $C$ is called positive definite if it defines an inner product via the formula
+| 
+| For all symmetric matrices $C$, automatically satisfies the bilinearity and symmetry conditions of the Definition 2.1 of an inner product. Thus we deduce that $C$ is positive definite iff
+
+$$
+\mathbf{x}^\top C \mathbf{x} > 0 \quad \text{for all} \quad \mathbf{0} \ne \mathbf{x} \in \mathbb{R}^n \tag{4.2}
+$$
+
+| We will sometimes write $C >0$ to mean that the symmetric matrix $C$ is positive definite.
+| 
+| Does not mean that all the entries of $C$ are positive. There are many positive definite matrices that have some negative entries. Conversely, many symmetric matrices with all positive entries are not positive definite
+| 
+| **Theorem 4.3** Every inner product on $\mathbb{R}^n$ is given by
+
+$$
+\langle \mathbf{x}, \mathbf{y} \rangle = \mathbf{x}^\top C \mathbf{y} \quad \text{for} \quad \mathbf{x} , \mathbf{y} \in \mathbb{R}^n, \tag{4.3}
+$$
+
+| where $C$ is a symmetric, positive definite $n \times n$ matrix.
+| 
+| **Remark** When there is a need to explicitly indicate which inner product is being used, we will add a subscript, and so write $\langle \mathbf{x}, \mathbf{y} \rangle_C = \mathbf{x}^\top C \mathbf{y}$; similarly for the associated norm $\| \mathbf{x} \|_C = \sqrt{\langle \mathbf{x} , \mathbf{x} \rangle_C} = \sqrt{\mathbf{x}^\top C \mathbf{x}}$.
+| 
+| In particular, if $C = \mathrm{I}$ is the identity matrix, the inner product reduces to the dot product and the norm is the Euclidean norm.
+| 
+| Recall that $C$ defines an inner product iff the quadratic form can be written as a sum of squares:
+
+$$
+\mathbf{x}^\top C \mathbf{x} = y_1^2 + y_2^2 + \ldots + y_n^2, \quad \text{where} \quad y_i = \sum_{j=1}^n b_{ij} x_j
+$$
+
+| This can be reformulated in purely matrix form as follows. Let $B = (b_{ij})$ be the $n \times n$ matrix of coefficients so the preceding equation can be written in matrix form
+
+$$
+\mathbf{x}^\top C \mathbf{x} = \mathbf{y}^\top \mathbf{y} = \| \mathbf{y} \|_2^2, \quad \text{where} \quad \mathbf{y} = B\mathbf{x} \tag{4.4}
+$$
+
+| Thus,
+
+$$
+\mathbf{x}^\top C\mathbf{x} = (B\mathbf{x})^\top (B\mathbf{x}) = \mathbf{x}^\top (B^\top B)\mathbf{x}
+$$
+
+| Since both $C$ and $B^\top B$ are symmetric, and this holds for all $\mathbf{x}$ we deduce the matrix factorization
+
+$$
+C = B^\top B \tag{4.5}
+$$
+
+| The matrix $B$ is positive upper triangular, meaning that all its entries below the diagonal are zero, so $b_{ij} = 0$ for $i >j$ while its diagonal entries are positive $b_{ii} > 0$, while $B^\top$ is similarly positive lower triangle.
+| 
+| Eq (4.5) is known as the Cholesky factorization
+| 
+| **Theorem 4.4** A symmetric matrix $C$ is positive definite iff has a Cholesky factorization $C = B^\top B$ where $B$ is positive upper triangular.
+| 
+| A quadratic form and its associated symmetric coefficient matrix are called positive semidefinite if
+
+$$
+q(\mathbf{x}) = \mathbf{x}^\top C \mathbf{x} \ge 0 \quad \text{for all} \quad \mathbf{x} \in \mathbb{R}^n \tag{4.8}
+$$
+
+| we write $C \ge 0$. A positive semidefinite matrix that is not positive definite will have null directions, meaning nonzero vectors $\mathbf{z} \ne \mathbf{0}$ s.t $q(\mathbf{z}) = \mathbf{z}^\top C \mathbf{z} = \mathbf{0}$
+| 
+| Conversely, a positive definite matrix is not allowed to have null directions, and so ker $C = \{ \mathbf{0} \}$.
+| Recalling Prop 3.12 we deduce that all positive definite matrices are nonsingular
+| 
+| **Proposition 4.6** If a matrix is positive definite, then it is nonsingular
+| 
+| The converse, however, is certainly not valid; many symmetric, non singular matrices fail to be positive definte.
+| 
+| **Theorem 4.8** An $n \times n$ matrix $C$ is symmetric, positive semidefinite iff there exist linearly independent vectors $\mathbf{v}_1, \ldots , \mathbf{v}_r \in \mathbb{R}^n$ s.t
+
+$$
+C = \mathbf{v}_1 \mathbf{v}_1^\top + \ldots + \mathbf{v}_r \mathbf{v}_r^\top = VV^\top, \tag{4.9}
+$$
+
+| where $V = (\mathbf{v}_1 \ldots \mathbf{v}_r)^\top$ has the indicated columns. Moreover, rank $C = r$, and $\mathbf{v}_1 , \ldots, \mathbf{v}_r$ form a basis for img $C =$ img $V$. Finally, $C$ is positive definite iff $r = n$.
+| 
+| **Corollary 4.9** If $C$ is symmetric, positive semidefinite, then $\mathbf{z}$ is a null direction, and so $\mathbf{z}^\top C \mathbf{z} = 0$, iff $\mathbf{z} \in$ ker $C$. In particular, $C$ is positive definite iff ker $C = \{\mathbf{0} \}$.
+| 
+| **Remark** Only positive definite matrices define bona fide inner products.
+
+## 4.2 Gram Matrices
+
+| **Definition 4.10** Let $\mathbf{v}_1 ,\ldots, \mathbf{v}_k \in \mathbb{R}^n$. THe associated Gram matrix
+
+$$
+G =
+\begin{pmatrix}
+\langle \mathbf{v}_1 , \mathbf{v}_1 \rangle & \langle \mathbf{v}_1 , \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_1 , \mathbf{v}_k \rangle
+\\
+\langle \mathbf{v}_2 , \mathbf{v}_1 \rangle & \langle \mathbf{v}_2 , \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_2 , \mathbf{v}_k \rangle
+\\
+\vdots & \vdots & \ddots & \vdots
+\\
+\langle \mathbf{v}_k , \mathbf{v}_1 \rangle & \langle \mathbf{v}_k , \mathbf{v}_2 \rangle & \ldots & \langle \mathbf{v}_k , \mathbf{v}_k \rangle
+\end{pmatrix}
+\tag{4.11}
+$$
+
+| is the $k \times k$ matrix whose entries are the inner products between the selected vectors.
+| 
+| Symmetry of the inner product implies symmetry of the Gram matrix:
+
+$$
+g_{ij} = \langle \mathbf{v}_i , \mathbf{v}_j \rangle = \langle \mathbf{v}_j , \mathbf{v}_i \rangle = g_{ji} , \quad \text{and hence} \quad G^\top = G 
+\tag{4.12}
+$$
+
+| One example of a Gram matrix is the positive definite matrix $C$ in the inner product formula 
+    \phantomsection
+    \hyperref[eq:4.1]{(4.1)}, whose entries are given by the inner products of the standard basis vectors.
+| 
+| **Theorem 4.12** All Gram matrices are positive semidefinite. The Gram matrix (4.11) is positive definite iff $\mathbf{v}_1, \ldots, \mathbf{v}_k$ are linearly independent
+| 
+| In the case of the Euclidean dot product, the Gram matrix $G$ can be implemented as:
+| 
+| Given column vectors $\mathbf{v}_1, \ldots, \mathbf{v}_k \in \mathbb{R}^n$, let us form the $n \times k$ matrix $A = (\mathbf{v}_1 \ldots \mathbf{v}_k)$.
+
+$$
+g_{ij} = \mathbf{v}_i \cdot \mathbf{v}_j = \mathbf{v}_i^\top \mathbf{v}_j
+$$
+
+| of the $i$-th row of the transpose $A^\top$ and the $j$-th column of $A$. In other words,
+| The Gram matrix can be evaluated as a matrix product:
+
+\phantomsection
+
+\label{eq:4.15}
+
+$$
+G = A^\top A 
+\tag{4.15}
+$$
+
+| 
+| **Theorem 4.13** Suppose $A$ is an $N \times k$ matrix. If $k$ is any positive definite $n \times n$ matrix, then the Gram matrix $G = A^\top KA$ is a positive semidefinite $k \times k$ matrix, and is positive definite iff rank $A = k$. In general, ker $G =$ ker $A$, and hence rank $G$ = rank $A$
+
+## 4.4 The Fundamental Matrix Subspaces
+
+| Recall that the image and kernel of an $m \times n$ matrix $A$ are subspaces of, respectively, $\mathbb{R}^m$ and $\mathbb{R}^n$. The other two subspaces rely on introducing inner products on $\mathbb{R}^m$ and $\mathbb{R}^n$ which serve to specify the adjoint $A^*$, of size $n \times m$. The image of $A^*$ is called the *coimage* of $A$, and so
+
+$$
+\text{coimg} \ A = \text{img } A^* \subset \mathbb{R}^n 
+\tag{4.28}
+$$
+
+| Similarly, the kernel of $A^*$ is called the *cokernel* of $A$:
+
+$$
+\text{coker } A = \text{ker } A^* \subset \mathbb{R}^m 
+\tag{4.29}
+$$
+
+| These four,
+
+$$
+\text{img } A, \text{coker } A \subset \mathbb{R}^m, \quad \text{coimg } A, \text{ ker } A \subset \mathbb{R}^n 
+\tag{4.30}
+$$
+
+| are known as the *fundamental subspaces* associated with a matrix or, equivalently, the associated linear function between inner product spaces.
+| 
+| If we use the dot pord on both $\mathbb{R}^n$ and $\mathbb{R}^m$, then the coimage and cokernel become the image and kernel of the transpose matrix $A^\top$.
+| 
+| In this case, the coimage is also known as the *row space* of $A$
+| 
+| The relevant pairs of subspaces are orthogonal complements under the imposed inner products on $\mathbb{R}^m$ and $\mathbb{R}^n$. Moreover, their dimensions are prescribed by the common rank of $A$ and its adjoint.
+| This important result is known as the
+| *Fundamental Theorem of Linear Algebra*
+| 
+
+\phantomsection
+
+\label{eq:FundThm-LA}
+
+| **Theorem 4.24** Let $A$ be an $m \times n$ matrix. Let $\langle ., . \rangle_C \text{ and } \langle ., . \rangle_K$ be inner products on $\mathbb{R}^n$ and $\mathbb{R}^m$, respectively. Then the kernel and coimage of $A$ are orthogonal complementary subspaces of $\mathbb{R}^n$, while its cokernel and image are orthogonal complementary subspaces of $\mathbb{R}^m$:
+
+$$
+\text{img } A = (\text{coker } A)^\perp \subset \mathbb{R}^m, \qquad \text{coimg } A = (\text{ker } A)^\perp \subset \mathbb{R}^n
+\tag{4.31}
+$$
+
+| The dimensions of these subspaces are
+
+$$
+\text{img } A = \text{dim coimg }A = r, \quad \text{dim ker } A = n-r, \quad \text{dim coker } A = m-r, 
+\tag{4.32}
+$$
+
+| where
+
+$$
+r = \text{rank } A = \text{rank } A^*
+\tag{4.33}
+$$
+
+### 4.4.1 Applications to Self-Adjoint Matrices
+
+| One method for producing positive definite and semidefinite self-adjoint matrices is modeled on the Gram Matrix construction 
+    \phantomsection
+    \hyperref[eq:4.15]{(4.15)}. The Fundamental Theorem 
+    \phantomsection
+    \hyperref[eq:FundThm-LA]{(4.24)} enables us to determine their ranks and fundamental subspaces
+| 
+| **Theorem 4.25** Let $A$ be an $m \times n$ matrix with adjoint $A^*$ relative to inner products on $\mathbb{R}^m$ and $\mathbb{R}^n$. Then the $n \times n$ matrix $H = A^* A$ is self-adjoint with respect to the inner product on $\mathbb{R}^n$, while the $m \times m$ matrix $J = AA^*$ is self-adjoint with respect to the inner product on $\mathbb{R}^m$. Both $H$ and $J$ are positive semidefinite and have the same rank $r =$ rank $A$l furthermore,
+
+$$
+\text{ker } H = \text{ker } A, \quad \text{img }H = \text{coimg } A, \quad \text{ker } J = \text{coker }A, \quad \text{img }J = \text{img } A
+\tag{4.34}
+$$
+
+| Moreover, $H$ is positive definite iff rank $A =n$, while $J$ is positive definite iff rank $A=m$.
+
+### 4.4.2 Applications to Linear Systems
+
+| One important consequence of the Fundamental Theorem 
+    \phantomsection
+    \hyperref[eq:FundThm-LA]{(4.24)} is the following characterization of compatible linear systems.
+| 
+| - When the coefficient matrix has positive nullity, the solution to a compatible linear system is not unique
+| - can single out particular solution by the property of its belonging to the coimage of the coefficient matrix; moreover, this solution is distinguished as having minimal norm among all solutions
+| 
+| **Theorem 4.27** A linear system $A \mathbf{x} = \mathbf{b}$ has a solution iff $\mathbf{b}$ is orthogonal to the cokernel of $A$, so $\mathbf{b} \in$ img $A = (\text{coker }A)^\perp$.
+| - In this case, the system has a unique solution $\mathbf{p} \in \text{coimg }A = (\text{ker }A)^\perp$ satisfying $A \mathbf{p} = \mathbf{b}$
+| - The general solution is $\mathbf{x} = \mathbf{p} + \mathbf{q}$, where $\mathbf{q} \in$ ker $A$, and thus $\mathbf{p}$ is the common orthogonal projection of all the solutions $\mathbf{x}$ onto the coimage of the coefficient matrix.
+| - Moreover, the particular solution $\mathbf{p} \in$ coimg $A$ has the smallest norm of all possible solutions: $\| \mathbf{p} \| \le \| \mathbf{x} \|$ whenever $A \mathbf{x} = \mathbf{b}$
+| 
+| 
+| The system has a solution iff the right-hand saide belongs to the image of the coefficient matrix $\mathbf{b} \in$ img $A$ which requires that $\mathbf{b}$ be orthogonal to its cokernel
+| 
+| The compatibility conditions for the linear system $A \mathbf{x} = \mathbf{b}$ can be expressed:
+
+$$
+\langle \mathbf{y}, \mathbf{b} \rangle_K = 0 \quad \text{ for ever } \mathbf{y} \quad \text{satisfying} \quad A^*\mathbf{y} = \mathbf{0} 
+\tag{4.36}
+$$
+
+| One only needs to check orthogonality of $\mathbf{b}$ w.r.t a basis $\mathbf{y}_1, \ldots, \mathbf{y}_{m-r}$ of the cokernel, leading to a system of $m-r$ compatibility constraints
+
+$$
+\langle \mathbf{y}_i, \mathbf{b} \rangle_K = 0, \quad i = 1, \ldots, m-r 
+\tag{4.37}
+$$
+
+| which ensures the orthogonality of $\mathbf{b}$ to the entire cokernel of $A$. These conditions are known as Fredholm alternative
+| 
+| 
+| The linear system $A\mathbf{x} = \mathbf{b}$ has a solution iff $\mathbf{b} \in$ img $A$, or, equivalently, is orthogonal to every vector $\mathbf{y} \in$ coker $A$. If the Fredholm compatibility conditions hold, then the system has a unique solution $p \in$ coimg $A$, which is the solution of minimal norm.
+| 
+| The general solution to the system is $\mathbf{x} = \mathbf{p} + \mathbf{z}$, where $\mathbf{p}$ is the particular solution belonging to the coimage, while $\mathbf{z} \in$ ker $A$ is an arbitrary element of the kernel.
+| - Given any solution $\mathbf{x}$ to the system, to find the solution $\mathbf{p} \in$ coimg $A$ of minimal norm, we can either use the orthogonal projection formula onto the coimage:
+
+$$
+\mathbf{p} = \sum_{i=1}^r \langle \mathbf{u}_i, \mathbf{x} \rangle \mathbf{u}_i, \quad \text{where } \mathbf{u}_1, \ldots, \mathbf{u}_r \ \text{ form an orthonormal basis of coimg } A, 
+\tag{4.38}
+$$
+
+| or, if we know the general solution, we can characterize $\mathbf{p}$ by requiring that it be orthogonal to the kernel:
+
+$$
+\langle \mathbf{p} , \mathbf{z}_j \rangle = 0, \quad j =1,\ldots, n-r, \quad \text{where } \mathbf{z}_1, \ldots, \mathbf{z}_{n-r} \text{ form a basis of ker } A 
+\tag{4.39}
+$$
+
+| The orthonormal basis of coimg $A$ can be constructed by applying the Gram-Schmidt process to the columns of $A^*$
+| 
+| 
+| Since the kernel and coimage of $A$ are orthogonal complements in the domain space $\mathbb{R}^n$, Theorem 
+    \phantomsection
+    \hyperref[eq:Thm2.32]{(2.32)} tells us that we can uniquely decompose $\mathbf{x} = \mathbf{p} + \mathbf{z}$, where $\mathbf{p} \in$ coimg $A$, while $\mathbf{z} \in$ ker $A$. Since $A\mathbf{z} = \mathbf{0}$, we have
+
+$$
+\mathbf{b} = A\mathbf{x} = A(\mathbf{p} + \mathbf{z}) = A\mathbf{p}
+$$
+
+| Therefore, we can regard multiplication by $A$ as a combination of two operations:
+| (i) The first is an orthogonal projection onto the coimage of $A$ taking $\mathbf{x}$ to $\mathbf{p}$
+| (ii) The second maps a vector in coimg $A \subset \mathbb{R}^n$ to a vector in img $A \subset \mathbb{R}^m$, taking the orthogonal projection $\mathbf{p}$ to the image vector $\mathbf{b} = A \mathbf{p} = A \mathbf{x}$
+|
+| If $A$ has rank $r$, then both img $A$ and coimg $A$ are $r$-dimensional subspaces, albeit of different vector spaces. Each vector $\mathbf{b} \in$ img $A$ corresponds to a unique vector $\mathbf{p} \in$ coimg $A$. 
+|
+| **Corollary 4.29** Multiplication by an $m \times n$ matrix $A$ of rank $r$ defines a one-to-one correspondence between the $r$-dimensional subspaces coimg $A \subset \mathbb{R}^n$ and img $A \subset \mathbb{R}^m$. Moreover, if $\mathbf{v}_1, \ldots, \mathbf{v}_r$ forms a basis of coimg $A$ then their images $A \mathbf{v}_1, \ldots , A\mathbf{v}_r$ form a basis for img $A$.
+|
+| The preceding enables us to bound the rank of the product of two matrices
+|
+| **Proposition 4.30** Suppose $A \in \mathcal{M}_{m \times n}, B \in \mathcal{M}_{n \times p},$ and rank $A = r$, rank $B = s$. Then the rank of the product matrix $AB \in \mathcal{M}_{m \times p}$ can be bounded by the Sylvester inequalities
+
+$$
+\max \{r + s - n, 0 \} \le \text{ rank}(AB) \le \min \{r, s \} 
+\tag{4.42}
+$$
+
+| Multiplication by $A$ defines 1-1 map from cimg $A$ to img $A$. Thus,
+
+$$
+\text{rank}(AB) = \text{dim img}(AB) = \text{dim}(\text{coimg } A \ \cap \ B)
+$$
+
+## 4.5 Orthogonal and Norm-Preserving Matrices
+
+| **Definition 4.31** An $m \times n$ matrix $Q$ is called norm-preserving if it satisfies
+
+$$
+\|Q \mathbf{x} \|_K = \|\mathbf{x}\|_C \quad \text{for all} \quad \mathbf{x} \in \mathbb{R}^n 
+\tag{4.43}
+$$
+
+| We restrict to norms defined by inner products because for most other norms there are very few norm-preserving matrices.
+|
+| **Theorem 4.32** A matrix $Q$ is norm-preserving iff
+
+$$
+Q^* Q = \mathbf{I}, \tag{4.44}
+$$
+
+| i.e., its adjoint with respect to the inner products forms a left inverse
+|
+| **Corollary 4.33** There are no norm-preserving matrices of size $m \times n$ if $m < n$
+|
+| Viewing mult by $Q$ as defining a linear map $\mathbf{x} \to Q\mathbf{x}$ from $\mathbb{R}^n$ to $\mathbb{R}^m$, the corollary tells us that it is not possible to preserve the norms of all vectors when mapping to a lower dimensional space.
+| 
+| The norm-preserving condition (4.44) is explicitly
+
+
+
+$$
+Q^\top KQ = C \tag{4.45}
+$$
+
+\phantomsection
+
+\label{eq:4.45}
+
+| The $n$ columns of $Q$ have the same inner products as the standard basis vectors of $\mathbb{R}^n$. We deduce
+|
+| **Proposition 4.34** Suppose we set $C = \mathbf{I}$, so that $\mathbb{R}^n$ has the Euclidean norm. Then the $m \times n$ matrix $Q$ is norm-preserving, meaning $\| Q \mathbf{x} \|_K = \|\mathbf{x}\|_2$ for all $\mathbf{x} \in \mathbb{R}^n$, iff its columns are orthonormal. In this case $Q^* = Q^\top K$ and (4.44) reduces to
+
+$$
+Q^* Q = Q^\top KQ = \mathbf{I} \tag{4.47}
+$$
+
+| The norm-preserving condition \invisibleeqref{eq:4.45}{4.45} becomes
+
+$$
+Q^\top Q = \mathbf{I}, \qquad \text{and hence} \qquad Q^{-1} = Q^\top, \quad \text{so} \quad QQ^\top = \mathbf{I} 
+\tag{4.48}
+$$
+
+| The set of $n \times n$ orthogonal matrices can be split into rotations and reflections.
+|
+| **Proposition 4.37** The inverse and the transpose of an orthogonal matrix are both orthogonal matrices. The product of two orthogonal matrices is also orthogonal
+|
+| **Proposition 4.38** Let $\mathbf{u}_1, \ldots, \mathbf{u}_n$ and $\mathbf{v}_1, \ldots, \mathbf{v}_n$ be orthonormal bases of $\mathbb{R}^n$. Then tehre exists an $n\times n$ orthogonal matrix $Q$ such that $\mathbf{v}_i = Q \mathbf{u}_i$ for $i = 1,\ldots, n$
+
+### 4.5.1 Rigid Motions
+
+| **Definitoin 4.39** A function $F: \mathbb{R}^n \to \mathbb{R}^n$ is called an isometry if it preserves distance, meaning
+
+$$
+d(F[\mathbf{v}], F[\mathbf{w}]) = d(\mathbf{v}, \mathbf{w}) \qquad \text{for all} \qquad \mathbf{v}, \mathbf{w} \in \mathbb{R}^n
+\tag{4.52}
+$$
+
+| **Proposition 4.40** An affine function $L[\mathbf{x}] = Q\mathbf{x} + \mathbf{b}$ defines a Euclidean isometry of $\mathbb{R}^n$ iff $Q$ is an orthogonal matrix
+
+## 4.6 Projection Matrices
+
+
+### Orthogonal decomposition of identity / projection decomposition
+
+| Let $Q$ be $n \times r$ with orthonormal columns ($Q^\top Q = I_r$)
+|       - Col space of $Q$: all linear combinations of $\mathbf{q}_1, \ldots, \mathbf{q}_r$
+|       - Orthogonal complement: the set of all vectors orthogonal to every $q_k$
+| Let $Q_\perp$ be $n \times (n -r)$ with orthonormal col spanning the orthonormal complement:
+
+$$
+Q_\perp^\top Q_\perp = I_{n-r}, \quad Q_\perp^\top Q=0
+$$
+
+| So $Q$ and $Q_\perp$ together form a full orthonormal basis of $\mathbb{R}^n$
+| 
+| Any finite-dim vector space $\mathbb{R}^n$ can be written as a direct sum of a subspace $V$ and its orthogonal complement $V^\top$
+
+$$
+\mathbb{R}^n = V \oplus V^\perp
+$$
+
+| Where $V = \mathrm{col} (Q), V^\perp = \mathrm{col} (Q_\perp)$
+| 
+| Projection decomposition of the identity:
+|         - The identity operator can be written as the sum of projections and its orthogonal complements:
+
+$$
+I_n = QQ^\top I + Q_\perp Q_\perp^\top I
+$$
+
+| Orthogonal projectors: $QQ^\top$ and $Q_\perp Q_\perp^\top$ are orthogonal projection matrices
+| Spectral decomposition (in the case of symmetric matrices): writing a matrix as a sum of projections along eigenvectors
+| 
+| So $QQ^\top \mathbf{v}$ generalizes the single vector projection, $(\mathbf{q}^\top \mathbf{v})\mathbf{q}$, to multiple orthonormal vectors. For a generic $\mathbf{v}$ vector
+| - it projects $\mathbf{v}$ onto the column space of $Q$
+
+$$
+QQ^\top \mathbf{v} = \sum_k (q_k^\top)q_k
+$$
+
+
+
+
+
+
+
+
+
+
+
+
+

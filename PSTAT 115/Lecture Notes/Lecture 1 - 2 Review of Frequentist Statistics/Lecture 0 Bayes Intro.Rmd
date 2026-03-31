@@ -1,0 +1,38 @@
+---
+title: "Lecture 0 PSTAT 115 Intro"
+author: "Felix Ngo"
+date: "2026-01-05"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+| * No makeups for quizzes
+| * Collaboration on Homework is allowed
+| * go to section as it is counted for grade
+| * go to OH because it must be useful and I should focus on getting help from professors/TAs
+|
+| Topics:
+| - Review of frequentist inference
+| - One parameter models
+| - Monte Carlo computation
+| - The normal model
+| - Markov Chain Monte Carlo
+| - Hierarchical models
+|
+| Final will ask to write psuedo code!
+|
+
+
+
+
+
+
+
+
+
+
+
+

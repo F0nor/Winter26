@@ -1,0 +1,340 @@
+---
+title: "Lecture 2 PSTAT 134 Histograms and Resampling"
+author: "Felix Ngo"
+date: "2026-01-08"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Population Vs. Sample
+
+| Let $\mathcal{U} = \{U_1, U_2, \ldots, U_N\}$ be all individuals in the population.
+| $N$ can be finite or infinite
+| - Small $N$: e.g. average age of last years Nobel laureates.
+| - Large $N$: e.g. average height of all adults in the US.
+| - Infinite $N$: e.g. dice rolls, physical experiments, simulations.
+|
+| If $N$ is small, we can measure all units
+| If $N$ is large or infinite, we take a sample of size $n$ from the population
+| If we can measure all units, we can compute statistical properties exactly. If not, we can only estimate them from the sample
+
+## Data: Random Sample
+
+| - Denote $n$ integers between $1$ and $N$ with equal probability as
+
+$$
+j_1, j_2, \ldots, j_n
+$$
+
+| - Then, random sampling is defined as:
+
+$$
+u_1 = U_{j1}, u_2 = U_{j2}, \ldots, u_n = U_{jn}
+$$
+
+| We can have repeats in the probabilities and repeats in the sampling.
+| So we assume random sampling is with replacement for simplicity.
+
+## Data: Measurements from a Random Sample
+
+| - Let $x_i$ be the value of the variable of interest for unit $u_i$
+|         $u_i$ is a characteristic of that variable
+|
+| - Population - census measurements (from unique individuals)
+
+$$
+\mathcal{X} = (X_1, X_2, \ldots, X_N)
+$$
+
+| - Observed data - measurements can have repeats
+
+$$
+x = (x_1, x_2, \ldots, x_n)
+$$
+
+## Data are Distributions
+
+| - We put a hat on variables if we're estimating it:
+| - Population distribution $F$ vs. empirical distribution $\hat{F}$
+| - Sample statistic estimates a population parameter. e.g., $\bar{x}$ estimates $\mu$
+| - We can show if $\mu = E_F(X)$, then
+
+$$
+\mu_{\hat{F}} = E_{\hat{F}}(X) = \bar{x}
+$$
+
+## Histogram as Probability Functions
+
+
+| Taking the Histogram density:
+
+
+### Properties of Histograms
+
+| - `counts` is a scaled discrete distribution (pmf)
+
+$$
+\sum_{b=1}^B \textrm{counts}_b = n \Rightarrow \sum_{b=1}^B \hat{p}(x_b) = 1
+$$
+
+| where $\hat{p}(x_b) =$ counts$_b/n$
+|
+| - `fhat` is a piecewise constant continuous distribution (pdf)
+
+$$
+\int_{-\infty}^\infty \hat{f}(y) dy = 1 \Rightarrow \sum_{b=1}^B \hat{f}(x_b) \cdot \Delta x_b = 1
+$$
+
+
+## Estimating Probability Distributions
+
+| We can estimate a continuous pdf with a discrete approximation:
+| - pdf: $f(x)$
+| - approx pdf: $\hat{f}(x)$
+We can then create a pmf:
+| - pmf: $f(x) \cdot \Delta$
+| - approx pmf: $\hat{p}$
+
+
+## CDF of a continuous distribution
+
+| Empirical CDF: $\hat{F}(x)$
+| Theoretical CDF of F: $F \sim N(3,1)$
+|
+| We cannot use the inverse function to find the x value where the empirical CDF and theoretical CDF do not intersect.
+| - The Empirical CDF is discrete so we are limited by the x
+| - The Empirical CDF is continuous is smooth so we can pull any x
+
+# Cumulative Distribution Function (CDF)
+
+| - Histograms depended on bin width and bin edges we define
+| - CDF does not depend on binning
+| - For discrete distributions (pmf):
+
+$$
+F(x) = P(X \le x) = \sum_{x_i \le x} p(x_i)
+$$
+
+| - For continuous distributions (pdf):
+
+$$
+F(x) = P(X \le x) = \int_{-\infty}^x f(z) dz
+$$
+
+| - CDF is a non-decreasing function $[0,1]$ as $x$ goes from $-\infty$ to $\infty$ and related to pdf/pmf as 
+|         - Discrete: $p(x) = F(x) - F(x^-)$
+|         - Continuous: $f(x) = \frac{d}{dx}F(x)$
+|
+| Ordered statistics:
+| If we take the minimum of $x_1, x_2, \ldots, x_n$:
+| $X_{(1)} = \min(x_1, \ldots, x_n)$
+| $\vdots$
+| $X_{(n)} = \max(x_1, \ldots, x_n)$
+
+## Emprical CDF of a discrete distribution
+
+| - Recall our data $x_i$, where $i = 1,2, \ldots n$ and order statistic, $x_{(i)}$
+| - We can approximate $F(x)$ with $\hat{F}(x)$ at discrete points $x_{(i)}$ as:
+
+$$
+\begin{aligned}
+F(x) = P(X \le x) = \int_{-\infty}^x f(z) dz \\
+\hat{P}(X < x_{(1))}) = 0\\
+\hat{F}(x_{(1)}) = \hat{P}(X \le x_{(1)}) = 1/n \\
+\hat{F}(x_{(2)}) = \hat{P}(X \le x_{(2)}) = 2/n \\
+\vdots \\
+\hat{F}(x_{(n)}) = \hat{P}(X \le x_{(n)}) = n/n = 1
+\end{aligned}
+$$
+
+| If we take this approach and draw a graph, that is our empirical CDF.
+
+
+## Histogram with $n$ nonzero bins
+
+| **Emprical Distribution Function, $\hat{F}$**
+|
+| Having observed a random sample of size $n$ from a probability distribution $F$,
+
+$$
+F \to (x_1, x_2, \ldots, x_n)
+$$
+
+| the empirical distribution $\hat{F}$ is defined to be the distribution that puts probability $1/n$ on each value $x_i, i = 1,2, \ldots, n$. In other words, $\hat{F}$ assigns to a set $A$ in the sample space of $x$ its empirical probability
+
+$$
+\widehat{\textrm{Prob}} \{A\} = \# \{x_i \in A \} / n
+$$
+
+| the proportion of the observed sample $\mathbb{x} = (x_1, x_2, \ldots , x_n)$ occurring in $A$. We will also write Prob$_{\hat{F}} \{A\}$ to indicate $\widehat{\textrm{Prob}} \{A\}$. The hat symbol always indicates quantities calculated from the observed data.
+|
+|
+| Say for example we have 2 observations in our data = 1:
+| $y_1, y_2, \ldots, y_n$
+| and $y_1= y_2 = 1$
+| 
+| So $P(y \le y_{(1)}) = 2/n$
+
+
+## Parameter vs. Statistic
+
+| - A parameter is a numerical characteristic of the population or true distribution, e.g., mean, variance, quantiles, etc.
+| - A statistic is a numerical characteristic of a sample, e.g., sample mean, sample variance
+| - A statistic is used to estimate a parameter
+|
+
+### Example: Sample Mean
+
+| For a discrete approx $\hat{F}(x) = \hat{p}(x_i) = 1/n$ of a continuous distribution $F$,
+| - $\mu_F = E_F(X)$ is a parameter
+| - $\hat{\mu}_{\hat{F}} = E_{\hat{F}}(X)$ is called a plug-in estimator
+
+$$
+\begin{aligned}
+\hat{\mu}_{\hat{F}}
+= E_{\hat{F}}(X)
+= \underbrace{\sum_{i=1}^n x_i \, \hat{p}(x_i)}_{\text{Plugin Estimator}}
+= \underbrace{\frac{1}{n} \sum_{i=1}^n x_i}_{\text{Sample Statistic}}
+= \bar{x}
+\end{aligned}
+$$
+
+| Note the $E_{\hat{F}}$ is expectation under discrete distribution with pmf $\hat{p}(x_i) = 1/n$
+
+### Example: Sample Variance
+
+| - $\sigma^2_F = \text{Var}_F(X) = E_F[(X - \mu_F)^2] \text{ is a parameter}$
+| - $\hat{\sigma}^2_{\hat{F}} = \text{Var}_{\hat{F}}(X) = E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2]$ is called a plug-in estimator
+
+$$
+\begin{aligned}
+\hat{\sigma}^2_\hat{F} 
+&= 
+\overbrace{
+\displaystyle 
+E_{\hat{F}}[(X - \hat{\mu}_{\hat{F}})^2] = \sum_{i=1}^n (x_i - \hat{\mu}_{\hat{F}})^2 \cdot \hat{p}(x_i)
+}^{\text{Plugin Estimator}}
+\\
+&= \underbrace{\frac{1}{n} \sum_{i=1}^n (x_i - \bar{x})^2 = s^2}_{\text{Sample Statistic}}
+\end{aligned}
+$$
+
+| Note that $\hat{\sigma}^2_\hat{F}$ is using a plugin estimator for mean, $\hat{\mu}_\hat{F}$
+| 
+
+## Uncertainty Qualification
+
+| - If we know the population distribution $F$, repeatedly sample from it and compute the statistic of interest. We are doing this with an assumed distribution.
+| - This would give us the sampling distribution of the statistic.
+|
+| We don't have the luxury of continuously sampling i.i.d samples from the true distribution.
+| We can't have the same population do the exact same thing/replicate the data to form the same distribution in the real world.
+|
+| Think of the data as a distribution and sample from it, sampling from the data.
+| 
+| Can we quantify uncertainty of a statistic from one dataset?
+| - However, typically $F$ is unknown
+| - We sample from the empirical distribution $\hat{F}$ in place of $F$
+| 
+| This is the idea of bootstrap
+|
+| Each time we draw from the theoretical CDF, the empirical varies a little bit and when we aggregate it all together in a graph it sort of bends or follows the theoretical distribution. 
+| If we keep sampling a lot it will resemble a continuous function.
+|
+
+## Real world vs bootstrap world
+
+| Real world:
+$\overbrace{F}^{\text{Unknown prob dist}} \to \overbrace{x}^{\text{Observed Random Sample}} = (x_1, x_2, \ldots x_n) \to  \underbrace{\hat{\theta}}_{\text{Stat of Interest}} = s(x)$
+|
+| Bootstrap world:
+| $\overbrace{\hat{F}}^{\text{Empirical dist}} \to \overbrace{x^*}^{\text{Bootstrap Sample}} = (x_1^*, x_2^*, \ldots x_n^*) \to  \underbrace{\hat{\theta}^*}_{\text{Bootstrap replication}} = s(x^*)$
+
+## Inverse Transform Sampling
+
+| Given $U \sim \text{Uniform}(0,1)$ and a CDF $F$ of some dist,
+| What transformation $g(U) = X$ yields $X \sim F$?
+|
+| We are trying to find out what the $g$.
+| $g$ is supposed to be the inverse of the distribution imposed on $X$.
+| 
+| Assume $F$ is invertible and non-decreasing
+| $X = g(U) = F^{-1}(U)$ gives $X \sim F$
+
+### Inverse Transform Sampling: Empirical Distribution
+
+| Similarly $X = \hat{F}^{-1}(U)$ yields $X \sim \hat{F}$ with $\hat{p}(x_i) = 1/n$
+| equivalently sampling observations from $x_1, \ldots, x_n$ at random with replacement yields $X \sim \hat{F}$
+
+## Bootstrap Algorithm
+
+| Given dataset $D$ with $n$ observations
+|
+| **Inverse Transform Sampling**
+| 1. For $i=1,2,\ldots,n$
+|         a. Sample $u_i$ from Uniform$(0,1)$
+|         b. $y_i^* = \hat{F}^{-1} (u_i)$
+| 2. Return $D^* = y_1^*, y_2^*, \ldots, y_n^*$
+|
+| Almost like reshuffling?
+| We have $x_1, x_2,\ldots, x_n$
+| Then we could have $x_1^*, x_2^*, \ldots x_n^* \\ \parallel \ \ \parallel \\ x_n \ \ x_2 \ldots$
+|
+| Generate samples from a distribution when only knowing the CDF
+|
+| **Sampling with Replacement** 
+| 1. For $i=1,2,\ldots,n$
+|         a. Sample a random integer $i\in[1,n]$
+|         b. $y_i^* = y_{(i)}$
+| 2. Return $D^* = y_1^*, y_2^*, \ldots, y_n^*$
+| 
+| Basically taking the original dataset and picking an observation at random. 
+|
+|
+| Resampling from Empirical Data distribution 
+| - with less observations we have bigger steps but the band width is similar to resampling from population distribution
+|
+
+### Repeated Estimation from Resampled Data
+
+| - Imagine if you had non-representative data
+| - You can use bootstrap to quantify uncertainty of your estimate
+| - Bootstrap doesn't work well with small sample sizes
+| - It may not capture the true variability of the population
+|
+| In practice: AI model training
+| - resampling is widely used in AI model training
+| - We are generating data based on other data
+| - In context of image vision, taking an image and manipulating it and taking it as another image
+| - It helps in creating diversity in training sets, but it has limits
+| - In some ways it doesn't add a whole lot of information, compared to a whole new image.
+
+## AI model collapse
+
+| AI models collapse when trained on recursively generated data.
+|
+| LLM and other image generative data create data, and compared to the data generated from humans, the data is faster but results in a degenerative process if trained on. 
+| The data generative models create is polluted data and causes mis-perception of reality.
+|
+| Early model collapse 
+| - The model begins losing information about the tails of the distribution
+| - If we create a model and train on data and the data it outputs won't measure the true distribution. The data that is observed is usually areas of concentrated observations, so the generative data will not produce observations based on the tails of the dataset, biasing the empirical distribution heavily after generations.
+|
+| Late model collapse
+| - The model converges to a distribution that carries little resemblance to the original one, often with substantially reduced variance.
+| - The model will be limited by the data and will not resemble the original distribution.
+
+
+
+
+
+
+
+
+
+

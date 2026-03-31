@@ -1,0 +1,320 @@
+---
+title: "PSTAt 134 Lecture 7-8 Movie Recommender System"
+author: "Felix Ngo"
+date: "2026-02-03"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Recommender Systems and Alternating Least  Squares (ALS)
+
+| Represnt ratings as a matrix factorization
+
+$$
+R \approx VY^\top \Rightarrow R = VU^\top + E
+$$
+
+* Ratings matrix $R$ size $M \times I$ (movies $\times$ users)
+
+* Movie factors $V$: size $M \times K$ (movie latent characteristics) 
+
+* User factors $U$: size $I \times K$ (user preferences)
+
+* Latent factors $K$: unobserved characteristics
+
+## Matrix Factorization Model
+
+| Solve for $U$ and $V$ by min squared error
+
+$$
+\underset{U,V}{\min} \| R - VU^\top \|_F^2
+$$
+
+|
+| Prediction: rating of movie $m$ by user $i$
+
+$$
+\begin{aligned}
+\hat{r}_{mi} = v_my_i^\top = \sum_{k=1}^K v_{mk} u_{ik} 
+\\
+\hat{R} = VU^\top
+\end{aligned}
+$$
+
+| F means frobenius norm
+| Say if you have a matrix $\| A \|_F^2 = \sum_{ij} a_{ij}^2$
+| Sum of all the rows and columns
+
+## Handling Missing Data 
+
+| Modified objective (only observed ratings):
+
+$$
+\underset{U,V}{\min} \sum_{m=1}^M \sum_{i=1}^I I_{mi}(r_{mi} - v_mu_i^\top)^2
+$$
+
+| Where $I_{mi} = 1$ if rating $r_{mi}$ is observed, else $0$
+
+| $W_i$  the set of movies rated by use r$i$
+| C
+|
+| $M$ is the total number of movies
+
+## Alternating Missing Data
+
+| Problem is quadratic in $V$ and $U$ separately
+
+1. Fix $V$, update $U$ for each user $i$ solve least squares
+
+$$
+u_i = \arg \min_u \sum_{m \in W_i} (r_{mi} - v_mu^\top)^2
+$$
+
+2. Fix $U$, update $V$: For each movie $m$ solve least squares
+
+$$
+v_m  =\arg \min_v \sum_{i \in W_m}(r_{mi} - vu_{i}^\top)^2
+$$
+
+
+### What inner dim $K$ to Choose?
+
+|
+| Suppose $R$ has rank $r =$ rank$(R)$. Recall
+
+$$
+0 \le r \le \min(M,I)
+$$
+
+| $V^\top$ must have rank $r$
+|
+| Then $\text{rank}(R) = \text{rank}(VU^\top)$
+| - rank of $V$ and rank of $U^\top$ is greater than the rank of the product $VU^\top$
+|
+| $M$ is movies and $I$ is individuals
+
+### Rank of Matrix Product
+
+| If $A, B$ are matrices of respective sizes $m \times n$ and $n \times k$, so that the matrix product $AB$ is defined, then
+|
+| img(AB) $\subseteq$ img $A$, and ker$(AB) \supseteq$ ker $B$
+|
+| This is saying that the resulting matrix has a smaller subspace. It can be as big as matrix $A$ but it cannot be bigger
+|
+| The kernel space of matrix $AB$ is bigger than kernel $B$
+|
+| Every vector $\mathbf{w} = AB\mathbf{x} \in \text{img}(AB)$ satisfies $\mathbf{w} = A\mathbf{v}$ for $\mathbf{v} = B\mathbf{x}$ and hence $\mathbf{w} \in \text{img} A$
+|
+| Similarly if $\mathbf{z} \in \text{ker}B$ then $B\mathbf{z} = \mathbf{0}$ so $AB\mathbf{z} = \mathbf{0}$ and so $\mathbf{z}$ is also in the kernel of $AB$
+
+
+$$
+\text{rank} (AB) \le \text{rank} A, \ \text{ nullity } (AB) \ge \text{ nullity } B
+$$
+
+| We can choose $r$
+|
+| For example rank$(U) \le \min(I,K)$
+| If columns of $U$ is linearly independent then
+| $r = \text{rank} (U) = \min(I, K)$
+| $K$ is the latent characteristics
+| 
+| Then we need at least $r$ columns in $U$ to achieve
+| We don't know the rank of $r$, if we have a lot of missing values it is hard to estimate. If all is filled it is doable
+
+
+### Rank of Ratings Matrix
+
+| If we assume rank $(R) \le \min(M,I)$ is high then that means:
+| - User preferences are complex and diverse
+| - User behavior is complicated
+| - Even if we assume this, the upper bound of $K$ is the number of observations of matrix $R$
+|
+| If rank $(R)$ is much smaller than $\min(M,I)$
+| - we can use 
+| - Can a handful of users explain all behavior?
+| 
+| The column of $K$ will be rank of $r$ We are deciding how many latent factors $(K)$ are needed to explain
+| 
+| In practice, we often choose $K$ much smaller than $\min(M,I)$ to co capture main patterns while avoiding overfitting
+|
+| Similar to when polynomial fit is overparameterized, overly large $K$ can lead to high variance and poor generalization.
+|
+| Elements of $U$ and $V$ will get very large positive or negative if we pick an overly large $K$
+|
+| The limit of $K$ is limited by rank of $r$
+
+
+
+## Regularized Matrix Factorization
+
+| If we want to use large $K$
+| Then we regularize 
+
+$$
+\min_{U,V}  \left \{\sum_{m=1}^M \sum_{i=1}^I I_{mi} (r_{mi} - v_mu_i^\top)^2 + \lambda_V \sum_{m=1}^M \| v_m \|_2^2 + \lambda_U \sum_{i=1}^I \| u_i \|_2^2 \right \}
+$$
+
+* $\lambda_V > 0$: Regularization parameter for movie factors
+
+* $\lambda_U > 0$: Regularization parameter for user factors
+
+| Penalizes large values in $U$ and $V$
+|
+| When the values in $V$ gets big, the term $\|v_m \|_2^2$ will get big and the solution will guard against that
+|
+| We are not adding subtracting from $U$ or $V$ but we are fixing $K$ and minimizing to find the best trade off
+| 
+| We force constraints to force the solution to be a certain size
+|
+
+### Benefits of Regularization
+
+* Helps prevent overfitting
+
+* Cross-validation can be used to select $\lambda_U, \lambda_V$
+  * We choose a $\lambda$ to regularize $U$ and $V$. 
+  * We decide on a grid what $\lambda_U$ and $\lambda_V$ can take on
+    * For every combination we compute the ridge regression solution and our solutions will be as many as grid points. We then compare them which does the best
+
+* Complexity of $U$ and $V$ is controlled separately from $K$
+  * By choosing large values for $\lambda_U, \lambda_U$ we are forcing smaller values in $U$ and $V$, tend to $0$ as $\lambda$s get bigger
+
+* Continuous regularization parameters allow smooth control over model complexity (effective degrees of freedom)
+
+* Computationally more stable updates in ALS
+
+* Enables use of larger $K$ without overfitting
+  * allows for more complex models
+
+## Regularized ALS: Update Rules
+
+| **Update for user** $i$ (fixing $V$)
+| We are considering $u$ as the coefficient and is of form
+|
+
+$$
+u_i = (V^\top_{W_i}V_{W_i} + \lambda_UI_K)^{-1} V_{W_i}^\top r_{W_i}
+$$
+
+| Just like plain ridge regression
+|
+| **Update for movie** $m$ (fixing $U$)
+
+$$
+v_m = (U_{W_m}^\top U_{W_m} + \lambda_V I_K)^{-1}U_{W_m}^\top r_{W_m}
+$$
+
+| Where $r_{W_m}$ contains ratings of movie $m$ by users in $W_m$
+
+## Connection to Ridge Regression
+
+| Standard ridge regression:
+
+$$
+\hat{\beta}= (X^\top X + \lambda I)^{-1}X^\top y
+$$
+
+| Regularized ALS updates have identical form
+
+## Choosing Regularization Parameters
+
+| **Cross-validation approach**
+
+1. split data into training and validation sets
+
+2. Grid search over $(\lambda_U, \lambda_V)$
+
+3. Run ALS on training set for each $\lambda$
+
+4. Evaluate RMSE on validation set
+
+5. Choose $(\lambda_U, \lambda_V)$ with lowest validation RMSE
+
+
+## Analyzing the Latent Factors
+
+* Movie factors $V$: Each  row $v_m$ is movie is a $K$ dimensional vector
+
+* User factors $U$: Each row $u_i$ is a $K$-dimensional vector
+
+
+| Answers:
+| - which movies are similar
+| - which users have similar preferences
+| - Can we find groups/clusters of movies or users
+
+### Measuring Similarity
+
+| We are taking the Euclidean norm
+| Distance between users $i$ and $j$:
+
+$$
+d(u_i, u_j) = \| u_i - u_j \|_2 \sqrt{\sum_{k=1}^K(u_{ik} - u_{jk})^2}
+$$
+
+| Cosine similarity between users $i$ and $j$:
+
+$$
+\text{sim}(u_i, u_j) = \frac{u_i \cdot u_j}{\|u_i \| \ \|u_j\|}
+$$
+
+
+### Clustering Movies or Users
+
+| Rows of $V$ (movies) or $U$ (users) can be clustered using standard clustering algorithms.
+
+* Identify groups of similar movies based on latent factors.
+
+* Identify groups of users with similar preferences.
+
+* Cluster centers can be interpreted as “prototypical” movies/users.
+
+* Cluster meta-data (e.g., genres or user demographics) can be analyzed for insights.
+
+* New movies/users can be assigned to clusters based on meta-data.
+  * Based on other information from clusters of other users or movies we can use that info to recommend to new users that we have not recorded yet
+
+* Identifying highest $V_{u_i}^\top$ for every user can be computationally expensive. Replace $V$ with movie cluster centers and choose one at random from the selected cluster.
+  * One way we can do this not using each movie but use "prototypical" movies/users. We can recommend using cluster level instead of individual recommendations
+  
+### How many Clusters?
+
+* Choosing number of clusters is a model selection problem
+
+* Could be chosen based on domain knowledge (e.g., known genres)
+  * We could trial and error to test what number of clusters are best. But there may be too many clusters.
+
+* Could be chosen according to business needs (e.g., number of user segments)
+
+### Output Ratings between 1 and 5
+
+* Although ratings are between 1 and 5, our model can predict values outside this range.
+
+* In practice, we can clip predictions to be within valid range:
+
+$$
+\hat{r}_{mi}^{\text{clipped}} = \min(\max(\hat{r}_{mi}, 1), 5)
+$$
+
+|         This ensures that the negative values will be clipped to one. And values that go above 5 gets bounded by 5
+
+* Alternatively, we can map predictions to valid range (element-wise): $h(x) = \frac{1}{1+e^{-x}}$
+
+$$
+\min_{U,V} \| R-h (VU^\top) \|_F^2 = \sum_{m,i}I_{mi}(r_{mi} - h(v_m u_i^\top))^2
+$$
+
+|         The $\hat{r}_{mi}$ will get mapped between 0 and 1 because of $h(x)$
+
+
+
+
+
+
+

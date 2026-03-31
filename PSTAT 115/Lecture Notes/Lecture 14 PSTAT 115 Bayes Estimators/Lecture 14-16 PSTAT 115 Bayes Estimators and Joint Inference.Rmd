@@ -1,0 +1,1235 @@
+---
+title: "Lecture 14-15 PSTAT 115 Bayes Estimators and Joint Inference"
+author: "Felix Ngo"
+date: "2026-03-02"
+output:
+  pdf_document: default
+  html_document: default
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Lecture 14 Bayes Estimators
+
+| Estimators are derived from our Bayesian inference and procedures
+
+-   $Y_1, \ldots, Y_n \sim N(\mu, \sigma^2)$, where $\sigma^2$ is known
+    -   Assume we know the variance $\sigma^2$
+-   $\mu \sim N(\mu_0, \frac{\sigma^2}{\kappa_0})$
+    -   The larger $\kappa_0$ is the more prior observations we have, it is the prior variance
+    -   $\mu_0$ and $\kappa_0$ are our prior parameters
+-   Posterior:
+    -   $p(\mu | y_1, \ldots, y_n, \sigma^2) \sim N(\mu_n, \sigma^2_n)$
+    -   The posterior is also a normal distribution
+    -   $\mu_n = w \bar{y} +(1-w) \mu_0, \quad w = \frac{n}{n+\kappa_0}$
+        -   This is our weighted mean
+        - What proportion of the observations are pseudo? 
+    -   $\sigma_n^2 = \frac{\sigma^2}{n + \kappa_0} = w \frac{\sigma^2}{n}$
+        -   Our posterior variance is our known variance divided by the total observations (real and prior). We can rewrite it to be the weight times the real variance over the real observations.
+        - What proportion of the observations are pseudo? 
+        - If we are doing the most non-informative distribution then our variance will look like our MLE variance: $\frac{\sigma^2}{n}$
+
+## Frequentist Properties of the Posterior mean
+
+The estimate:
+
+$$
+E[\mu | y_1, \ldots, y_n, \sigma^2] = w \bar{y} + (1-w) \mu_0 
+$$
+
+| When we have capitals we are talking about estimators
+| What are the frequentist properties of $E[\mu | Y_1,\ldots, Y_n, \sigma^2]$
+| estimator $\to w\bar{Y} + (1 - w)\mu_0$ the only thing that is random is the $\bar{Y}$ since $w$ and $\mu_0$ depend on our prior or real observations
+| 
+| We will move towards Frequentist and Bayes unification
+
+## Estimators: Bayes / Frequentist Unification
+
+-   Bayesian inference provides a straightforward procedure for producing estimators given your prior beliefs
+    1.  Compute posterior distrbution
+    2.  Summarize the posterior distribution with a point estimator (e.g., post mean or posst mode [mode is the highest probable] and a probability interval)
+-   Frequentists provide tools for evaluating he sampling properties of an estimator
+    -   Bias, variance and MSE of an estimator
+    -   Well-calibrated prob intervals
+        -   We have method of moment, transformation, and MLE to find our estimator usually but we can honestly do whatever.
+        -   We use MLE most of the time
+-   Both are useful
+    -   Bayesian and Frequentist get along most of the time
+
+## The Bias-Variance Tradeoff
+
+Reminder an estimator is a random variable and an estimate is a constant
+
+-   Bias: systematic sampling error of the estimator
+
+-   Variance: variance of the estimator (from sampling & measurement of error)
+
+-   Often we evaluate an estimator in terms of mean square error:
+
+    -   $MSE(\hat{\theta}) = E_Y (\hat{\theta} - \theta)^2$
+
+-   The Bias-Variance tradeoff: $MSE(\hat{\theta}) = Var(\hat{\theta}) + Bias(\hat{\theta})^2$
+
+-   Variance of an estimator comes samping from a population
+
+    -   If you were to repeatedly draw new samples of the same size, how would your estimates vary?
+
+$$
+\begin{aligned}
+\hat{\mu}_{MLE} &= \bar{Y}
+\\
+\mathbb{E}[\bar{Y}]&=
+\mathbb{E}\left[\frac{1}{n} \sum_{i=1}^{n} Y_i \right]=
+\frac{1}{n} \sum_{i=1}^{n} \mathbb{E}[Y_i]=
+\frac{1}{n} (n\mu)
+\\
+E[\bar{Y}] &= \mu 
+\\
+Var(\bar{Y}) &= Var(\frac{1}{n} \sum Y_i) = \frac{1}{n^2} Var(\sum Y_i) = \frac{1}{n^2}(n\sigma^2) = \frac{\sigma^2}{n}
+\end{aligned}
+$$
+
+### Variance
+
+| How variable is the prediction about its mean
+
+$$
+E_Y[\hat{\theta}] = E[(\theta - E[\theta])^2] = E[\theta^2] -(E[\theta])^2
+$$
+
+### Bias and Variance
+
+$$
+MSE(\hat{\theta}) = Var(\hat{\theta}) + (E[\hat{\theta} - \theta])^2
+$$
+
+-   The prior dist usually makes your estimator biased
+
+-   But the prior dist also usually reduces the variance
+
+-   Example: compute the frequentist mean and var of the posterior mean.
+
+-   The more $\kappa_0$ we add the more our posterior will rely on these prior observations and will add bias. But are also lowering the variance, but is the information we are adding better than our uncertainty of the parameter?
+
+-   Ex: compute the frequentist mean and variance of the posterior mean
+
+$$
+E[\mu | Y_1, \ldots , Y_n, \sigma^2] = \hat{\mu}_{PM} = w\bar{Y} + (1-w) \mu_0
+$$
+
+| PM means our posterior MLE
+| $\mu_0$ is our prior mean and $w$ is our weight so $\bar{Y}$ is the only random thing
+| 
+| Bias:
+
+$$
+\begin{aligned}
+E[w\bar{Y} + (1-w)\mu_0 - \mu] = w E[\bar{Y}] + (1-w) E[\mu_0] - \mu
+\\
+w\mu + (1-w) \mu_0 - \mu = (1-w) (\mu_0) - \mu
+\end{aligned}
+$$
+
+| $(1-w)$ is how much weight we are putting on the prior, that is us putting in our bias.
+| How much we are weighting the prior times the difference between our prior mean and the true mean.
+| 
+| Var:
+
+$$
+\begin{aligned}
+Var(E[\mu | Y_1, \ldots, Y_n, \sigma^2 ] ) = Var(w \bar{Y} + (1-w) \mu_0)
+\\
+=w^2 Var(\bar{Y}) + (1-w)^2 Var(\mu_0)
+\\
+=w^2 Var(\bar{Y}) \le Var(\bar{Y}) = Var(\hat{\mu}_{MLE})
+\end{aligned}
+$$
+
+| $w$ is how much weight, and is the proportion between the true variance and
+|       - Will be between 0 and 1.
+|       - $w^2$ will be smaller than $w$
+| We have introduced bias
+
+### Example: IQ Scores
+
+-   Scoring on IQ tests (not actually good metrics for intelligence) is designed to yield a $N(\mu = 100, \sigma = 15)$ dist for the general population (\*note, that is standard deviation and not variance)
+
+-   We observe IQ scores for a sampe of $n$ individuals from a particular town and estimate $\mu$, the town-specific (Isla Vista?) IQ score
+
+-   If we lacked knowledged about the town, a natrual choice would be $\mu_0 = 100$
+
+-   Suppose the true parameters for this town are $\mu = 112$ and $\sigma = 13$
+
+    -   The town is smarter on average than the general population
+
+| How does $\bar{Y}$ compare?
+| 
+| What is the mean squaed error of the MLE? MSE of the posterior mean?
+
+-   $MSE[\hat{\mu}_{MLE}] = Var(\hat{\mu}_{MLE}) = \frac{\sigma^2}{n} = \frac{13^2}{n} = \frac{169}{n}$
+
+-   $MSE[\hat{\mu}_{PM} | \theta_0] w^2 \frac{169}{n} + (1-w^2) 144$
+
+    -   Bias = $(1-w) ( 100 - 112)$
+
+-   Reminder: $w = \frac{n}{\kappa_0 + n}$. For what values of $n$ and $\kappa_0$ is the MSE smaller for the post mean est than the MLE
+
+$$
+\frac{169}{n} \stackrel{>}{<} w^2 \frac{169}{n} + (1-w)^2 144 
+$$
+
+![ExampleIQGraph.jpg](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ExampleIQGraph.jpg)
+
+| We see that having just one prior observation $\kappa_0 = 1$ reduces our MSE significantly, but being too overconfident (higher $\kappa_0$) makes it worse.
+## Why the POsterior Mean?
+
+-   Often times we need to make a "decision" by providing a single estimate
+  - best for a single value, retains the most information most of the time. Most of the time in real scenarios, we want to look for the mean. 
+
+-   The post provides a full dist over $\theta$ which can be summarized in infinitely many ways
+
+-   Specify a loss function which describes the cost of estimating $\hat{\theta}$ when the truth is $\theta$
+  - penalizes how much we get wrong when trying to estimate the true $\theta$
+  
+$$
+L(\hat{\theta}, \theta)
+$$
+
+## Bayes Estimators
+
+- There are an infinite amount of loss functions, we will focus on two of them:
+
+-   The loss function $L(\hat{\theta}, \theta)$ which penalize the difference between estimate & truth
+    -   Squared error: $L(\hat{\theta}, \theta) = (\hat{\theta} - \theta)^2$
+        -   Looks similar to variance
+    -   Absolute error: $L(\hat{\theta}, \theta) = |\hat{\theta} - \theta|$
+-   The **Bayes risk** is the post expected loss:
+
+
+$$
+E_{\theta | y} [L(\hat{\theta}, \theta)] = \int L(\hat{\theta}, \theta) p(\theta | y) d \theta
+$$
+
+| We want to choose a loss function that minimizes Bayes risk.
+|
+| We can find this expected loss by sampling from our posterior distribution or by doing rejection sampling:
+| $\int L(\hat{\theta}, \theta) p(\theta | y) d\theta$: Monte Carlo
+
+1. Sample $\theta^s$ from $P(\theta |y)$
+
+2. $L(\hat{\theta}, \theta^s)$
+
+| Average all loses
+
+* Choose an estimator of $\theta$ based on minimizing the Bayes risk
+
+* An estimator $\hat{\theta}$ is said to be a Bayes estimator if it minimizes the Bayes risk among all estimators
+  * We want to find this $\hat{\theta}$ and we are integrating w.r.t $\theta$
+
+### Squared Error Loss
+
+$$
+\min_{\hat{\theta}} E_{\theta | y} (\hat{\theta} - \theta)^2 = \min_{\hat{\theta}} \in (\hat{\theta} - \theta)^2 p(\theta | y) d \theta
+$$
+
+| Differentiate w.r.t $\hat{\theta}$ and set equal to zero:
+
+$$
+\begin{aligned}
+\frac{d}{d\hat{\theta}} \int (\hat{\theta} - \theta)^2 p(\theta |y) d \theta =
+\\
+&=\int \frac{d}{d \hat{\theta}} (\hat{\theta} - \theta)^2 p(\theta | y) d \theta
+\\
+&= \int 2(\hat{\theta} - \theta) p(\theta | y) d\theta =0
+\\
+\Rightarrow 2 \underbrace{\int \hat{\theta} p(\theta |y )}_{\text{Integrates to }1} d \theta 
+&= 2 \int \theta p(\theta | y) d \theta
+\\
+&= \hat{\theta} 
+\end{aligned}
+$$
+
+| We can pull $\frac{d}{d\hat{\theta}}$ inside the integral since we are integrating w.r.t $\theta$
+|
+| 
+| This: $\theta p(\theta | y) d \theta$ is the definition of our posterior expectation
+|       - This $\hat{\theta}$ is our **posterior mean** and our Bayes estimator
+
+### Absolute Loss
+
+$$
+\min_{\hat{\theta}} E_{\theta | y} | \hat{\theta} - \theta | = \min_{\hat{\theta}} \int |\hat{\theta} - \theta | p(\theta | y) d \theta
+$$
+
+| Differentiate w.r.t $\hat{\theta}$ and set equal to zero:
+
+
+$$
+\begin{aligned}
+\frac{d}{d\hat{\theta}} \int | \hat{\theta} - \theta| p(\theta | y) d \theta 
+&= \int \frac{d}{d\hat{\theta}} | \hat{\theta} - \theta | p(\theta | y) d \theta 
+\\
+&= \int \text{sign}(\hat{\theta} - \theta) p(\theta | y) d\theta
+\\
+&= \int_{\theta = - \infty}^{\theta = \hat{\theta}} + 1 p(\theta | y) d\theta + \int_{\theta = \hat{\theta}}^{\theta = + \infty} -p(\theta | y) d \theta
+\\
+&= P(\theta < \hat{\theta} | y) - (1 - P(\theta < \hat{\theta} | y)) = 0
+\\
+\Rightarrow 2P(\theta < \hat{\theta} | y) = 1
+\\
+\Rightarrow P(\theta < \hat{\theta} | y) = \frac{1}{2} 
+\end{aligned}
+$$
+
+| Depends on the sign of that difference
+|
+| If we are integrating from $-\infty$ to $\hat{\theta}$ then this: $\int_{\theta = - \infty}^{\theta = \hat{\theta}} + 1 p(\theta | y) d\theta$ will integrate to: $P(\theta < \hat{\theta} | y)$
+|
+| We have a $\hat{\theta}$ that minimizes the Bayes risk, 
+|       - and this $\hat{\theta}$ **is the posterior median**
+|       - Bayes Estimator for absolute loss
+
+### Loss Functions in Practice
+
+* In the real world we need to specify our prior and our loss function, we can't just reliably default to one loss function or another.
+
+* Squared error and absolute error are good default loss functions
+  * Motivated largely by mathematical considerations
+  
+* In practice we should define a loss function specific to our problem
+
+* Loss in dollars? Loss in “quality of life”?
+  * Are we optimizing our market share? 
+    * If so, if we become a monopoly then we don't have to really care about how much capital we invest or money we lose in the short term.
+  * These questions are important in deciding what loss function we are using
+
+### Decision Making: Flu Example
+
+| We need to produce flu vaccines since the flu keeps mutating so,
+| The CDC produces estimates of the expected prevalence and severity of flu during flu season
+|  
+| - Assume $\theta$ represents severity of the flu
+|     - e.g.,  $\theta$ is the Poisson rate
+|
+| - $p(\theta | y)$ is CDC posterior dist based on initial data about the upcoming flu season
+|
+| - $\hat{\theta}$ determines how much flu vaccine to make. How do we determine $L(\hat{\theta}, \theta)$?
+|     - $L(\hat{\theta}, \theta)$ must account for:
+|             - Shelf life of vaccine
+|             - Too little = death
+|             - Too much is wasted money
+|     - In reality don't be surprised when your loss function won't match the absolute loss or squared error loss (it won't have a nice analytical problem)
+|             - We can still solve for $\hat{\theta}$
+
+## Known Mean, Unknown Variance
+
+* Assume we have $n$ mean-$\mu$ normal obs with var $\sigma^2$
+
+* Define $d_i = (y_i - \mu)$ for notation convenience
+
+* What is $p(\sigma^2 | \mu, d_1, \ldots, d_n)$?
+  * $\tau = \frac{1}{\sigma^2}$
+
+$$
+\begin{aligned}
+Y \sim N(\mu, \frac{1}{\tau}), \quad \mu \text{ is known}
+\\
+L(\tau) \propto \prod_{i=1}^n p(y_i | \mu, \tau)
+\\
+= \prod_{i=1}^n \frac{1}{\sqrt{2\pi}} \sqrt{\tau} e^{-\tau \frac{d_i^2}{2}}
+\\
+\propto (\tau)^{n/2} e^{-\tau \frac{\sum_i d_i^2}{2}}
+\end{aligned}
+$$
+
+| This is really our normal density
+|
+| Recall $d_i$ is a constant
+|
+| **What about our improper prior**
+
+$$
+\begin{aligned}
+p(\tau) 
+&\propto \text{ const.    (improper prior)}
+\\
+p(\tau | y_1, \ldots, y_n, \mu) 
+&\propto L(\tau) p(\tau)
+\\
+&\propto \tau^{n/2} e^{-\tau \frac{\sum d_i^2}{2}} \times \text{ const.}
+\\
+&\propto (\tau)^{a - 1} e^{-b \tau}
+\\
+a = \frac{n}{2} + 1\\
+b = \frac{\sum d_i^2}{2}
+\\
+\tau &\propto \text{Gamma}(a,b)
+\end{aligned}
+$$
+
+| So the Gamma prior is conjugate for the precision w/ known $\mu$
+|
+| The problem is that we are still in the one parameter family since we are assuming $\mu$ is known.
+|
+| Next we will focus on Bayes inference with more than one parameters.
+
+# Lecture 15 Joint Model Inference
+
+## Joint Inference for Normal Parameters
+
+* In practice, both $\mu$ and $\sigma$ are unknown in the normal model
+
+* We've considered models where $\mu$ is unknown and $\sigma$ is known, or vice versa.
+  * In practice neither is known
+  
+* When neither are known we will need to specify a joint prior dist: $p(\mu, \sigma)$
+
+* This is our first look at multi-parameter models
+
+### ... For the Mean and Variance
+
+| In the normal model we typically factorize the prior dist
+
+$$
+p(\mu, \sigma) = p(\mu | \sigma) p(\sigma) = p(\sigma | \mu) p(\mu) \stackrel{?}{=} p(\mu)p(\sigma)
+$$
+
+| Specifically:
+
+$$
+\begin{aligned}
+\sigma 
+&\propto \frac{1}{\sigma^2}
+\\
+\mu | \sigma
+&\sim \text{normal}(\mu_0, \sigma^2 / \kappa_0)
+\\
+Y_1, \ldots, Y_n | \mu, \sigma
+&\sim i.i.d  \text{ normal}(\mu, \sigma^2)
+\end{aligned}
+$$
+
+### Example: Midge Wing Length
+
+* Modeling wing length of diff species of midge flies
+
+* From prior studies: mean wing length close to 1.9mm
+
+* Prior mean for $\mu$ is $\mu_0 = 1.9$ and non-informative prior for $\sigma$.
+  * Since we want to choose a non info prior for sigma we chose $\frac{1}{\sigma^2}$
+
+* Prior sample sizes: choose $\kappa_0 = 1$
+
+* $(\bar{y}, s^2) = (1.804, 0.0169)$ are the sufficient statistics
+
+$$
+\begin{aligned}
+P(\mu, \sigma)
+\begin{cases}
+p(\sigma) \propto \frac{1}{\sigma^2}
+\\
+p(\mu | \sigma) \sim N(1.9, \sigma^2 / \kappa_0)
+\end{cases}
+\end{aligned}
+$$
+
+$$
+\begin{aligned}
+p(\mu, \sigma | y_1, \ldots, y_n) 
+&\propto L(\mu, \sigma) p(\mu, \sigma)
+\\
+&\propto \left[ \prod_{i=1}^n \frac{1}{\sqrt{2\pi \sigma^2}} e^{- \frac{(y_i - \mu)^2}{2 \sigma^2}}  \right] 
+\end{aligned}
+$$
+
+| $L(\mu, \sigma) p(\mu, \sigma)$: likelihood times the joint prob
+
+
+## Working with the Log Posterior 
+
+* As always we will write down $p(\theta | y) \propto p(y | \theta) p(\theta)$
+
+* In code we always work with the **log-posterior** for numerical reasons
+  * Matematically it makes no difference, but computationally it is important
+  * $L(\theta) \propto \prod p(y_i | \theta)$ which is the product of a lot of smalle numbers and so it will approach 0. This is very small for a moderate sample size (underflow)
+  * $l(\theta) = \sum \log(p(y_i | \theta))$ is the sum of moderately sized negative numbers and so it is numerically stable. Let's say we have a 1/2, then applying log we get a moderately sized negative number.
+  
+* Monte Carlo methods only require that we can evaluate the log posterior.
+
+### Grid Approximation to Posterior Dist
+
+![GridApprox_Code.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GridApprox_Code.png)
+
+| Heatmap but think about like a contour map. With when its closer to the posterior mean $\mu$ will be where the warmest or brightest color:
+
+![GridApprox.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/GridApprox.png)
+
+### Contour Plot (Standard Deviation)
+
+![ContourCode.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ContourCode.png)
+
+![ContourPlot.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ContourPlot.png)
+
+
+| Remember that our goal is to visualize a whole range of statistics of the distribution in a variety of ways
+|
+| If we want to find $E[\mu | y]$ then we measure from the $\mu$ axis and the hottest color is the mean.
+|
+| If we want to find $P(\sigma < 0.1 | y)$? (The standard deviation is less than 0.1) We look at the lower range of the graph below the $0.10$ line of the $\sigma$ axis.
+| - If there is low variance the contours would be more concentrated within the mean.
+| 
+|
+| Now, if we plot the precision (the inverse of the variance: $\frac{1}{var}$)
+
+![ContourPrecision.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/ContourPrecision.png)
+
+| $\bar{Y} \sim N(\mu, \frac{\sigma^2}{n})$
+| $p(\mu, \frac{1}{\sigma^2} | \bar{y}$)
+| The precision: $\frac{1}{\sigma^2}$
+| - This makes sense since if we have a low precision given the data then I'm less certain of where thigns are
+| - If we are conditioning on $P(\mu | \frac{1}{\sigma^2} = 25 ,\bar{y})$, then we look at the bottom of the triangle contour shape ($\frac{1}{\sigma^2} = 25$), we see that the expectation is spread out. 
+| - If we look at $P(\mu | \frac{1}{\sigma^2} =140, \bar{y})$ (at the top of the shape) then we see that the mean or expectation is more narrowed.
+|
+| **When the precision is high, then the variance is low and we expect the data to be closer to the mean**
+| **When the precision is low, then the variance is high and the data is more diffuse around the mean**
+| 
+|
+| We can ask questions that condition on different parameters and see how the random variables interact with each other.
+|
+| If we don't already have a decent idea of where to look, we may run into issues and we would have to keep readjusting our plot to catch our information
+
+## Sampling From the Joint Posterior
+
+* Contour and raster plots allow us to visualize the posterior (in two dimensions)
+  * Need to know approximately where the high posterior density is (not easy)
+
+*  When we have more than 2 parameters, visualization isn’t feasible (if 4 dimensions it is not easy if we are not using time as the fourth)
+
+* How do we summarize the posterior?
+  * e.g. posterior means, posterior probabilities, intervals, etc.
+    * This can be expressed as integrals
+    * This means that we can do Monte Carlo instead of integrals to summarize high dimension posteriors.
+    
+* One approach: convert multi-parameter dist into the product of many one parameter distributions:
+
+$$
+\begin{aligned}
+\underbrace{p(\mu, \sigma^2 | y)}_{\text{2 param}} = \underbrace{p(\mu | \sigma^2, y)}_{\text{1 param}} \underbrace{p(\sigma^2 | y)}_{\text{1 param}}
+\\
+\underbrace{p(\theta_1, \theta_2,\ldots, \theta_p | y)}_{\text{p-dim}} = p(\theta_1| y) p(\theta_2 | \theta_1, y) \ldots p(\theta_p | \theta_{p-1}, \ldots, \theta_1, y)
+\end{aligned}
+$$
+
+
+| We may think we can get away from integration but we can't
+
+$$
+p(\sigma^2 | y) = \int p(\mu, \sigma^2 | y) d \mu
+$$
+
+| We still need to come up with this piece, and completing this integral is hard. 
+| In higher dimensinons, what is $p(\theta_1 | y)$?
+
+$$
+p(\theta_1 | y) = \int \int \ldots \int p(\theta_1, \theta_2, \ldots, \theta_p | y) d \theta_p d \theta_{p-1} \ldots d \theta_2
+$$
+
+| This will only be useful if we have easier lower dimensions and conjugate distributions
+| 
+| Instead we will do:
+
+## Markov Chain Monte Carlo (MCMC)
+
+* Markove Monte Carlo
+  * A solution for sampling from high dimensional posteriors
+  
+* More effective approach to sampling from multi-parameter distributions
+
+* Samples in MCMC are **not** independent samples
+
+### MCMC Sampling with Stan
+
+| Stan is a platform for implementing MCMC algorithm
+| - state-of-the-art platform for statistical modeling and high-performance statistical computation
+| 
+| Having any experience or exposure to Stan is valuable to Resume and CV. LOOK INTO IT
+|
+| An alternative for Python is: **numpyro**
+
+* Stan is a "probabilistic programming language" with its own simple syntax
+
+* **R** interfaces with Stan via `rstan` package, but `cmdstan` is way way faster
+  * We will code up our model in `.stan` files
+  * The point is to draw a bunch of samples from our complicated posteriors with Monte Carlo
+
+
+* We want to visualize and summarize our posterior with log posterior density which we get from sampling from our complicated posteriors using Monte Carlo. The steps:
+
+
+1. Define parameters $\theta$ and datatypes $y$
+
+2. Provide sampling model $p(y | \theta)$ and prior $p(\theta)$
+
+3. Stan translates model syntax into the log posterior density $\log(p(\theta | y))$ and automatically generates samples from this density
+
+4. Visualize the parameters in `R`
+
+
+### Example Stan File
+
+| Midge Fly example:
+
+$$
+\begin{aligned}
+Y \sim N (\mu,\sigma^2)
+\\
+p(\mu , \sigma^2)
+\\
+p(\mu, \sigma^2 | y)
+\end{aligned}
+$$
+
+```{r, eval=FALSE}
+## 1
+# THe input data is a vector 'y' of length 'N'
+data {
+  int<lower=0> N; # num of flies
+  real<lower=0> k0; # prior param
+  vector[N] y; #wing lengths
+} 
+
+## 2
+# The parameters caccepted by the model our model 
+# accepts two parameters 'mu' and 'sigma
+parameters{
+  real mu;
+  real<lower=0> sigma;
+}
+
+## 3
+# The model to be estimated We model the output
+# 'y' to be normally distributed with mean 'mu'
+# and standard deviation 'sigma'
+
+model{
+  target += 2*log(sigma); # sigma prior 
+  mu ~ normal(1.9, sigma/sqrt(k0)); #mu prior 
+}
+Y ~ normal(mu, sigma); # likelihood
+```
+
+| Stan needs things in standard deviation
+|
+| `target += - 2*log(sigma)` Increments the log posterior by $-2\log(\sigma) = \log(\frac{1}{\sigma^2})$
+| - This is the log of our prior
+| - we bump the log by a little bit and plug in the values
+
+### The Stan File
+
+* A stan file ends in `.stan`
+
+* Three important program blocks in a stan file
+  * Data block
+  * Parameter block
+  * Model block
+  * Each block encapsulated in brackets, `{...}`
+
+* Stan needs data types:
+  * int: integer valued data
+  * real: continuous data or parameters
+
+* Need to end every line with a semi-colon!
+
+* Need to compile the Stan program before running.
+
+### Defining the Model Parameters in Stan
+
+```{r, eval=FALSE}
+# The model to be estimated We model the output
+# 'y' to be normally distributed with mean 'mu'
+# and standard deviation 'sigma'
+
+model{
+  target += 2*log(sigma); # sigma prior 
+  mu ~ normal(1.9, sigma/sqrt(k0)); #mu prior 
+}
+Y ~ normal(mu, sigma); # likelihood
+```
+
+
+### Running Stan in R
+
+```{r, eval=FALSE}
+## Load the rstan library
+library(rstan)
+
+# compile stan model. This may take a minute
+stan_model <- stan_model(file = "normal_model.stan") # this compiles the stan file and turns it into an R object sta_model
+
+## Data is a list, arguments must match
+
+# convert stan output to a list of MC samples
+samples <- extract(stan_fit)
+
+names(samples)
+##output: "mu" "sigma" "lp_"
+# mu and sigma are the list of posterior samples for each parameter
+# We wanted to approximate theta given the data. This is what we got
+# lp_ is the log posterior
+# Getting the samples makes our life easy
+
+mu_samples <- samples$mu
+sigma_samples <- samples$sigma
+
+## By default there will be 4000 samples
+length(mu_samples)
+
+# Information about MC samples
+summary(mu_samples)
+##Output: "Min." "1st Qu" "Median" "Mean" "3rd Qu" "Max"
+
+# We are given the posterior median and posterior mean of our mu
+
+summary(sigma_samples)
+
+# we also get mean of our standard deviatoin
+
+summary(1/sigma_samples^2)
+
+# we are given the mean of the precision as well
+
+```
+
+| Mean of precision: $E[\frac{1}{\sigma^2}| y]$
+
+
+### Visualizing Posterior Samples From Stan
+
+```{r, eval=FALSE}
+tibble(Mean = mu_samples, Precision=1/sigma_samples^2) %>%
+  ggplot() + 
+  geom_point(aes(x))
+```
+
+| High Precision, low posterior variability in $|mu$
+|
+| Low Precision, High Uncertainty about $\mu$
+|
+| We can find $P(\mu < 1.8, \frac{1}{\sigma^2} < 50 | y)$
+| - All we need to count the data points in this region (the region left of $\mu = 1.8$ and below $\frac{1}{\sigma^2} = 50$)
+
+## Markov Chain Monte Carlo Estimation
+
+| PSTA 160A!!! 
+
+* $\bar{\theta} \sum_{s=1}^S \theta^{(s)}/S \to E[\theta | y_1, \ldots, y_n] = \int \theta p(\theta | y) d\theta$
+
+* $\sum_{s=1}^S (\theta^{(s)} - \bar{\theta})^2 / (S - 1) \to \text{Var}[\theta | y_1, \ldots, y_n] = \int (\theta - E[\theta | y])^2 p (\theta | y) d \theta$
+
+* #$(\theta^{(s)} \le c)/S \to PR(\theta \le c| y_1,\ldots, y_n) = \int I_{[\theta \le c]} p(\theta | y) d \theta$
+
+* The $\alpha$-percentile of $\{\theta^{(1)}, \ldots, \theta^{(S)} \} \to \theta_\alpha$
+
+### Sampling from the Posterior Distributions
+
+* The Monte Carlo methods we discussed previously assumed we could easily get samples from the post, e.g., with `rnorm`
+
+* In general, sampling from a general prob dist is hard
+
+* We want to call `rcomplicatedDistribution()` but we don't have it
+  * Inversion and rejection can work well for low dimensional posteriors
+  
+* In high dimensions, these approaches aren't sufficient
+  * Near impossible to find good proposal distributions that envelope the target
+  * Or rejection rate is extremely high
+  
+### Markov Chain Monte Carlo
+
+* We want independent random samples, $\theta^{(s)}$ from $p(\theta | y_1, \ldots y_n)$
+
+* But there is no good way to get independent samples
+
+* Alternative: create a sequence of correlated samples with the correct limiting distribution
+  * It is a way to get a time series of samples to get our parameter of interest
+
+* Markov Chain Monte Carlo gives us a way to generate correlated samples from a distribution
+
+$$
+\theta^{(s)} \sim MCMC \text{(correlated samples)}
+E[\frac{1}{n} \sum \theta^{(s)}] \stackrel{\lim}{\to} E[\theta |y] \text{(linearity of epxectation)}
+\\
+\boxed{\text{Correlation doesn't hurt us in this particular regard}}
+$$
+
+| As long $E[\theta^{(S)}] = E[\frac{1}{n} \sum \theta^{(s)}]$
+
+### Monte Carlo Error
+
+
+* Reminder $\bar{\theta} = \sum_{s=1}^S \theta^{(s)}/S$ and $S$ is the number of samples
+
+* If the sampes are independent,
+  * Var$(\bar{\theta)}) = \frac{1}{S^2} \sum_{s=1}^S Var(\theta^{(s)}) = \frac{Var(\theta|y_1,\ldots, y_n)}{S}$ which scales as: $= O(\frac{1}{S})$
+  
+* If the samples are positively correlated
+  * Var$(\bar{\theta}) = \frac{1}{S^2} \sum_{s,t} Cov(\theta^{(s)}, \theta^{(t)}) > \frac{Var(\theta | y_1, \ldots, y_n}{S}$
+  $\frac{1}{S^2} \sum_{s,t} Cov(\theta^{(s)}, \theta^{(t)}) =\frac{1}{S^2} \left( \sum_{s=1}^S \text{Var}(\theta^s) + \sum_{i \ne j} Cov( \theta^i, \theta^j) \right)$
+
+## Basics of Markov Chain
+
+* For standard Monte Carlo, we make use of the law of large numbers to approx post quantities
+
+* The law of large numbers can still apply to random variables that are not independent
+
+* We have a sequence of random variables indexed in time, $\theta_t$
+
+* We'll be using a *discrete-time* Markov Chain: $t \in 0,1,\ldots, T$
+
+* The observations $\theta^{(t)}$ can be discrete or continuous ("discrete-state" or "continuous-state" Markove Chain)
+
+### Discrete-state Markov Chains
+
+* Let $\theta^{(t)} \in 1,2,\ldots, M$ be the state space for the Markov CHain
+
+* A sequence is called a Markov chain if
+
+$$
+Pr(\theta^{(t+1)} | \theta^{(t)} , \theta^{(t-1)}, \ldots, \theta^{(1)}) = Pr(\theta^{(t + 1)} | \theta%{(t)})
+$$
+
+for all $t \ge 0$
+
+* The **Markov Property**: Given the entire past history, $\theta^{(1)}, \ldots, \theta^{(t)}$ the most recent $\theta_{(t+1)}$ depends only on the immediate past, $\theta^(t)$
+  * Only has memory of 1 time period
+  
+### The Transition Matrix
+
+* Define $q_{ij} = Pr(\theta^{(t+1)} | \theta^{(t)})$ is the transition probability from state $i$ to state $j$
+
+* The $M \times M$ matrix $Q = (q_{ij})$ is called the *transition matrix* of the markov chain
+
+$$
+Q =
+\begin{bmatrix}
+q_{11} & q_{12} & q_{13}
+\\
+q_{21} & q_{22} & q_{23}
+\\
+q_{31} & q_{32} & q_{33}
+\end{bmatrix}
+$$
+  
+| Recall from PSTAT 160, the rows are the present and the columns are the future. From $\times$ to
+
+* The rows of the transition matrix sum to 1
+
+* Note: $Q^n = (q_{ij}^{(n)})$ is the prob of transitioning from $i$ to $j$ in $n$ steps
+  * Landing in state $j$ given you start $i$ in $n$ steps
+  
+* A Markov chain is **regular** if $Q^n$ has strictly positive entries for some value of $n >1$
+
+* A Markov Chain is **irreducible** if for any two states $i$ and $j$, it is possible to go from $i$ to $j$ in a finite number of steps
+  * The graph is connected, if every state is reachable to all the other states
+  * If a state can't talk to other states it is reducible
+  
+### The Limiting Distribution
+
+* A regular, irreducible Markov chain has a **limiting probability distribution**
+
+* Describes the long-run fraction of time the Markov chain spends in each state (in the long-run)
+  * Does not depend on where the chain starts
+
+* Let $\pi = (\pi_,\ldots,\pi_{M})$ be a row vector of probabilities associated with each state, s.t $\sum_{i=1}^M \pi_i = 1$
+  * The limiting distribution converges to $\pi$, which is said to be **stationary** because $\pi \mathbf{Q}^\top = \pi$
+  * If you sample from the limiting distribution and then transition, the result is still distributed according to the limiting distribution.
+  * e.g. $\pi = (1/4, 1/4, 1/2)$
+  * The long term proportion of being in state $j$
+  * We want this to be the posterior, that is the thing we want to limit to.
+    * If it the simulations go long enough it will look like the stationary distribution
+
+### Markov Chain Example
+
+* Sociologists often study social mobility using a Markov Chain
+
+* In this example, the state space is {low income, middle income, and high income} of families
+
+* Let $\mathbf{Q}$ the parent be the transition matrix from parent's income to childdren's income. The Row are parents the columns are the child
+
+$$
+\mathbf{Q} = 
+\begin{array}{c|c|c|c}
+& \text{lower} & \text{middle} & \text{upper} \\ \hline 
+\text{lower}& 0.40 & 0.50 & 0.10 \\
+\text{middle} & 0.05 & 0.70 & 0.25\\
+\text{upper} & 0.05 & 0.50 & 0.45
+\end{array}
+$$
+  
+| We can find the stationary probability by using eigen vectors (taking $\infty$ steps:)
+  
+$$
+\mathbf{Q}^\infty = \mathbf{1} \pi =
+\begin{bmatrix}
+\pi_1 & \pi_2 & \pi_3 
+\\
+\pi_1 & \pi_2 & \pi_3 
+\\
+\pi_1 & \pi_2 & \pi_3
+\end{bmatrix}
+$$
+  
+```{r, eval=FALSE}
+Q <- matrix(c( 0.4, 0.05, 0.05,
+               0.5, 0.7, 0.5,
+               0.1, 0.25, 0.45),
+            ncol=3)
+
+p <- eigen(t(Q))$vectors[,1]
+stationary_probs <- p/sum(p)
+stationary_probs
+```
+
+| Or we can take install a package to do matrix mult for us:
+
+```{r, eval=FALSE}
+stationary_probs %*% Q
+```
+
+
+# Lecture 17 Markov Chain Monte Carlo Pt. 2
+
+* Create a Markov Chain with the desired limiting distribution
+  * Want the limiting distribution to be the posterior 
+
+* We will mostly work with infinite state space
+  
+* Instead of a transition matrix we have a transition kernel which is a conditional probability, $p(\theta^{(t + 1)} | \theta^{(t)})$
+
+* Want $p(\theta^{(t + 1)} | \theta^{(t)})$ to have limiting distribution $p(\theta | y)$
+  * If we run the Random Walk for long enough, $\theta^{(t)}$ will be dist approx according to $p(\theta|y)$
+  
+* The Metropolis algorithm tells us how to construct such a transition kernel
+
+## Generalizing the Rejection Sampler
+
+* Make a small tweak to the rejection sampler
+  * If it falls under my posterior dist, keep it, if not throw it away and try again
+  
+* Sample from a proposal, $q(\theta)$, doesn't have to envelope $p(\theta | y)$!
+
+* We need the same support: if $p(\theta | y) > 0$ the n we need $q(\theta) > 0$
+  * If we sample from a greater support  (e.g., a truncated Poisson which can go from 0 to $\infty$ but we truncated to a finite limit to  make it make sense)
+  * If the target needs to be positive then the proposal must also be positive
+  
+* Unlike the rejection sampler, we never "throw out" samples
+
+* Instead, at each iteration we have a choice
+  * Accept the new proposed sample
+  * Or **repeat** the previous sample again
+    * We are not drawing again to replace the rejected, we are keeping the previous sample for our current and then try a new sample for the next one. 
+    * Instead of throwing out the sample and draw a new sample, we just keep the previous sample and then move on
+  
+1. Initialize $\theta_0$ to be the starting point for your Markov Chain
+
+2. Choose a *proposal distribution*, $J(\theta^*)$
+  * Propose a candidate value for the next sample
+  * Best performance if density is very similar to target
+    * In other words, if our proposal is similar to our target it is better.
+
+3. Generate the candidate $\theta^*$ from the proposal distribution, $J$
+
+4. Compute $r = \min \left( 1 , \frac{p(\theta^* | y)}{p(\theta_t | y)} \right)$
+  * This $r$ is our acceptance probability, so we accept 100% of the time when the sample is better
+  
+5. Set $\theta_{t+1} \leftarrow \theta^*$ with prob $r$
+  * We we will accept the new sample with probability $r$
+  * Generate a uniform random number $u \sim Unif(0,1)$
+  * If $u < r$ we accept $\theta^*$ as our next sample
+  * Else $\theta_{t+1} \leftarrow \theta_t$ (we do not update the sample this time)
+  * Very similar to rejection sampling
+  
+### Intuition
+
+* If $p(\theta^* | y) > p(\theta_t | y)$ accept with prob 1
+  * The proposed sample has higher posterior density than the previous sample
+  * Always accept if we increase the posterior prob density
+  
+* If $p(\theta^* | y) < p(\theta_t | y)$ accept with prob $r < 1$
+  * Accept with prob less than $1$ if prob density would decrease
+  * Relative frequency of $\theta^*$ vs $\theta_t$ in our samples should be $\frac{p(\theta^* | y)}{p(\theta_t | y)}$
+  
+## Independence Sampler
+
+
+* The previous algorithm is known as an "Independence Sampler"
+  * The samples ARE NOT INDEPENDENT
+  
+* Let $p(\theta | y)$ be a Beta($5,10$) posterior distribution
+
+* Propose from a distribution $J(\theta^*) \sim N(0.5,1)$
+
+* Our Beta has support from $0,1$
+
+![IndSampler.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/IndSampler.png)
+
+$$
+\frac{p(\theta^* | y)}{\theta_0 | y}
+$$
+
+
+
+![SampleOverTime.png](C:/Classes/25-26/Winter26/PSTAt 115/imgs/SampleOverTime.png)
+
+
+| We want our Markov chain to explore the entire thing/space
+| - so the flat parts show that we're staying in a state or being stuck
+
+![IndSamplerLogPost.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/IndSamplerLogPost.png)
+
+
+| The values below show that we are staying only 10 or so iterations, not very long
+| The top right are spending more time, they are there more often , so they are more probable.
+|
+| **Comparing the true distribution**
+
+![SmoothingCurve.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmoothingCurve.png)
+
+
+## The Metropolis Algorithm
+
+* The Metro Alg generalizes the ind sampler
+
+* Allow the proposal dist to depend on the most recent sample
+  * Ind: $J*\theta^* | \theta_t)$, e.g. $\theta^* \sim N(0.5, 1)$
+    * Our proposal dist is always coming from normal: $N(0.5,1)$ and does not depend on $\theta_t$
+  * Metropolis: $J(\theta^* | \theta_t)$, e.g. $\theta^* \sim N(\theta_t, 1)$
+    * We are allowing the algorithm depend on $\theta_t$ and moves the proposal desity based on time
+    
+* Independence sampler: “Independence” refers to the proposal being fixed (not independent samples!!!)
+
+*  Metropolis sampler: a “moving” proposal distribution Proposal density changes in time
+
+1. Initialize $\theta_0$ to be the starting point for your Markov Chain
+
+2. Choose a proposal distribution, $J(\theta^* | \theta_t)$
+  * Propose a candidate value for the next sample
+  * Must have symmetry: $J(\theta^*  | \theta_t) = J(\theta_t | \theta^*)$
+    * The prob of the density of $\theta^* | \theta_t$ must equal the density of $\theta_t | \theta^*$ so this limits us by what we can choose
+
+3. Generate the candidate $\theta^*$ from the proposal, $J$
+
+4. Compute $r = \min \left( 1, \frac{p(\theta^* | y)}{p(\theta_t | y)} \right)$
+
+5. Set $\theta_{t+1} \leftarrow \theta^*$ with prob $r$
+  * Generate a random uniform value $u \sim Unif(0,1)$
+  
+  
+* Let $P(\theta | y)$ be a $Beta(5,10)$ posterior dist
+
+* 1-d sampling: Let's try sampling from the Beta using the Metroplis Algorithm
+
+|
+|
+
+
+* Initialize $\theta_0$ to $0.9$
+  * Note: The prob of drawing a value larger than $0.9$ from a $Beta(5,10)$ is smaller than $1e - 8$
+  * Our initial value is far from the high posterior desity
+  * In the long run, this won’t matter
+  * Define the transition kernel: $J(\theta_{t+1} | \theta_t)$ as $\theta^* \sim N(\theta_t, \tau^2)$
+    * How does choice of $\tau^2$ effect performance of MC sampler?
+    * $\tau^2$ will effect how well it works, how much variance is there? How sure our guess are we?
+
+### Demo
+
+```{r, eval=FALSE}
+# 3. The Metro-Hastings step
+metropolis_hastings_step <- function(current_x, target, proposal, proposal_sd){
+  samples <- numeric(n_iterations)
+  current_x <- initial_x
+  
+  # running for n iterations
+  
+  for (i in 1: n_iterations){
+    # print(i) # this was to check it was performing correctly
+    current_x <- metropolis_hastings_step(current_x, target, proposal, proposal_sd)
+    samples[i] <- current_x
+  }
+}
+
+# 5. Run the Algorithm
+n_iterations
+}
+```
+
+## Autocorrelation of the Markov Chain
+
+![AutoCorrelMC.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/AutoCorrelMC.png)
+
+| Small $\tau^2$ means that the next proposal should be close to the current
+| - We don't want things to be correlated if we can help it
+|
+| There seems to be correlation as time goes on
+|
+
+### Small $\tau^2$
+
+![SmallJumps.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmallJumps.png)
+
+| It takes a lot of steps to explore the entire area
+| It is very erratic when plotted
+|
+| 
+
+
+
+![SmallTau2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmallTau2.png)
+
+
+| We want the plot to fall off quickly, as it will lead to a better effective sample size
+| - the sample size of 1000 is equivalent to 99.47 independent samples
+| - the rejection rate is 0.20
+| 
+| We want to keep the samples that look close to our target distribution
+|
+
+### Large $\tau^2$
+
+![LargeTau.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/LargeTau.png)
+
+| If variance is large we will be sampling all over the place
+| 
+| Big steps, we are taking too big of a step
+|
+| We are sampling farther away
+|
+| It is still exlporing the entirety of all the states, but it is getting stuck since it is taking large steps and can't get to other states in reasonable steps
+
+![Largetau2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/Largetau2.png)
+
+| The effective sample size is so big because there is so much correlation.
+| The rejection rate is large since we keep overstepping
+| - Since we are "rejecting" so much we are keeping the same previous sample so much which causes high correlation
+
+
+### Medium $\tau^2$
+
+![MedTau.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MedTau.png)
+
+| The algorithm gets less stuck but we see it still gets all over the parameters
+
+![MedTau2.png](C:/Classes/25-26/Winter26/PSTAt 115/imgs/MedTau2.png)
+
+| We have a larger effective sample size
+| A moderate rejection rate
+|
+| We can still tune the variance to be better
+
+
+### Small, Moderate, and Large Proposal Variance
+
+| BE FAMILIAR WITH TRACE PLOTS:
+
+![SmallMedLargeVar.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/SmallMedLargeVar.png)
+
+| In the middle left graph it means that it'll take a lot of samples (to the right side of the graph) to start accepting samples for our target distribution
+
+## MCMC Diagnositcs
+
+* Diagnose the chain performance by examining:
+  * Rejection Rate 
+    * Not too high, not too low
+  * Autocorrelation
+    * Want low $\to$ closer to independence
+  * Effective sample size
+    * How many independent samples is your MCMC equivalent to.
+  * Want as high as possible
+  * low MC error
+
+* **Rejection rate**: if rejection rate is high, the proposal density is proposing “too far away” from the current sample
+
+*  Means we are often keeping the previous sample
+
+*  Sample is “sticky”. Traceplots look like cityscapes.
+
+
+* **Effective sample size**: correlated chain of samples is equivalent to this number of independent samples.
+  * High rejection rate implies a lot of duplicate samples so effective size is smaller than number of iterations
+  * High aotocorrelation means neighboring samples are very similar (even if not exactly the same)
+  * In STAN,
+  * $\hat{N}_{eff} = \frac{N}{1 + \sum_{t=1}^\infty \rho_t}$, where $\rho_t$ is the autocorrelation at lag $t \ge 0$.
+  
+* Autocorrelation: if samples are highly correlated, the proposal density is proposing “too close” to the current sample
+  * Highly correlated implies Markov chain is mixing slowly
+
+* **Autocorrelation**: if ssamples are highly correlated, the proposal density is proposing "too close" to the current sample
+  * Highly correlated implies Markov chain is mixing slowly
+  * The mixing time of a Markov chain is the time until the Markov chain is“close” to its limiting distribution.
+  * If the autocorrelation is too high it'll take a long time to mix
+
+## Metropolis Hastings
+
+1. The Metropolis-Hasting algorithm allows us to use non-symmetric proposals
+
+2. The Hastings correction is needed when $J(\theta^* | \theta_t) \ne J(\theta_t | \theta^*)$
+
+$$
+r = \min( 1, \frac{p(\theta^* | y) j(\theta_t | \theta^*)}{p(\theta_t | y) j(\theta^* | \theta_t)})
+$$
+
+3. If it is symmetric then it becomes 1
+
+## Multiple Chains in Stan
+
+* How do we know when a sampler has converged to the limiting distribution?
+  *  Hard to know for sure.
+
+* Idea: run multiple chains at very different initial locations
+  * If the chains are very far apart we haven’t converged
+    * If they are far apart we should probably want to run our model for a longer time (higher iteration, + 1000 times maybe)
+  * If the chains end up in the same place, we have confidence that it has reached
+convergence
+
+### Plotting Stan Draws
+
+![PlottingSanSamples.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/PlottingSanSamples.png)
+
+
+### MCMC Diagnositcs: Traceplots
+
+![MCMCDiagnosticsTracePlots.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MCMCDiagnosticsTracePlots.png)
+
+| There's some decen variability
+
+![MCMCDiagTrace2.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MCMCDiagTrace2.png)
+
+| We see that Chain 1 and Chain 2 are close to each other
+
+![MCMCDiagnosis.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/MCMCDiagnosis.png)
+
+
+## R-Hat
+
+![R-Hat.png](C:/Classes/25-26/Winter26/PSTAT 115/imgs/R-Hat.png)
+
+| For C we see that it is not very well mixed, and they are not in the same place
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
